@@ -1,7 +1,5 @@
 # Liferig
 
-**Time, money, and mind. One rig.**
-
 Liferig is a private life dashboard that runs in your browser.
 
 - **Calendar:** events, reminders, and upcoming bills
