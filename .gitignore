@@ -1,0 +1,21 @@
+# Dependencies and local tool state
+node_modules/
+.wrangler/
+
+# Secrets and local Cloudflare config
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+
+# Personal data exports — never commit these
+Backups/
+backups/
+*.backup.json
+*-backup-*.json
+*-transactions-*.csv
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+*.log
