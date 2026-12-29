@@ -37,16 +37,16 @@ When you install Liferig as an app, your browser/OS may make requests to the hos
    ```
 
    This runs the storage/backup tests and `scripts/verify-privacy.mjs`, which verifies among other things:
-   - the CSP allows no external sources;
-   - `index.html` and `liferig-data.js` contain no absolute URLs and no network/storage APIs beyond local `localStorage`;
+   - the CSP allows no external sources and no inline scripts;
+   - the page, its styles, and its scripts contain no absolute URLs and no network/storage APIs beyond local `localStorage`;
    - `sw.js` ignores cross-origin and non-GET requests and does not touch cookies/storage;
    - `wrangler.jsonc` is assets-only: no Worker script, KV, D1, R2, Durable Objects, queues, analytics engine, services, vars, or routes;
    - `public/` contains only the expected static files on an explicit allowlist;
    - `.gitignore` excludes backups, exports, and credentials, and no backup/credential-looking files are present in the repo.
 
-2. **Read the shipped files.** The entire app is in `public/`: `index.html` has all the runtime code, and `liferig-data.js` has the storage/backup logic. Search them for `fetch`, `XMLHttpRequest`, `sendBeacon`, `https://`, `cookie`, or `analytics` — there are none.
+2. **Read the shipped files.** The entire app is in `public/`: `index.html` has the markup, `css/app.css` the styles, `js/` the app code, and `liferig-data.js` the storage/backup logic. Search them for `fetch`, `XMLHttpRequest`, `sendBeacon`, `https://`, `cookie`, or `analytics` — there are none. The one other script, `sw.js`, uses `fetch` only to load the app's own files for offline use.
 
-3. **Watch the Network tab.** Open DevTools → Network, hard-reload the app, and use every feature. Requests should stay on the app's own origin and only fetch static files (the page, `liferig-data.js`, service worker, manifest, icons). Exports create local downloads.
+3. **Watch the Network tab.** Open DevTools → Network, hard-reload the app, and use every feature. Requests should stay on the app's own origin and only fetch static files (the page, styles, scripts, service worker, manifest, icons). Exports create local downloads.
 
 4. **Watch the Storage tab.** Application → Local Storage shows only `liferig-*` keys on the app's origin (plus temporary `lifeos-*` keys from older versions, which are migrated on load). No cookies are created.
 

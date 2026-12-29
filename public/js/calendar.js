@@ -1,0 +1,652 @@
+/* ============================================================
+   Calendar
+   - Month grid (Monday-first, always 6 weeks), selected-day
+     panel and "Coming up" list with Prev / Next / Today
+   - Local events: title, date, optional time, type and notes
+     (types: Event, Reminder, Bill, Birthday, Other)
+   - Read-only overlays: journal entries (click to open in the
+     Journal) and projected debt payoff milestones from the
+     Debt Calculator (payoff month = 1st of that month)
+   - Data: localStorage "liferig-calendar-v1" (see liferig-data.js)
+   ============================================================ */
+(function () {
+  "use strict";
+  const KEY = window.LiferigData.STORAGE.calendar;
+  const { esc, uid, plural, toast, money } = window.Liferig;
+  const TYPES = [
+    { key: "event", label: "Event" },
+    { key: "reminder", label: "Reminder" },
+    { key: "bill", label: "Bill" },
+    { key: "birthday", label: "Birthday" },
+    { key: "other", label: "Other" }
+  ];
+  const TYPE_LABELS = {};
+  TYPES.forEach((t) => { TYPE_LABELS[t.key] = t.label; });
+
+  const state = { events: [], view: "month" };
+  let calMonth = "";       // "YYYY-MM" shown in the grid
+  let selectedDate = "";   // "YYYY-MM-DD" shown in the day panel
+  let editingId = null;
+  let pendingDeleteId = null;
+  let deleteTimer = null;
+
+  const $ = (id) => document.getElementById(id);
+  const els = {
+    grid: $("cal-grid"), month: $("cal-month"), selectedLabel: $("cal-selected-label"),
+    dayItems: $("cal-day-items"), dayEmpty: $("cal-day-empty"),
+    upcoming: $("cal-upcoming"), upcomingEmpty: $("cal-upcoming-empty"),
+    title: $("cal-title"), type: $("cal-type"), date: $("cal-date"), time: $("cal-time"), end: $("cal-end"), notes: $("cal-notes"),
+    save: $("cal-save"), error: $("cal-error"), main: $("cal-main-view"), editor: $("cal-editor-view"),
+    del: $("cal-delete"), delConfirm: $("cal-delete-confirm"), delCancel: $("cal-delete-cancel")
+  };
+
+  // ---------- date helpers ----------
+  const pad2 = (n) => (n < 10 ? "0" : "") + n;
+  function isoOf(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+  function todayIso() { return isoOf(new Date()); }
+  function isoToDate(iso) { const p = String(iso).split("-").map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+  function validIso(iso) {
+    const m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return false;
+    const dt = new Date(+m[1], +m[2] - 1, +m[3]);
+    return dt.getFullYear() === +m[1] && dt.getMonth() === +m[2] - 1 && dt.getDate() === +m[3];
+  }
+  function monthLabel(key) {
+    const p = String(key).split("-").map(Number);
+    if (p.length < 2) return key;
+    return new Date(p[0], p[1] - 1, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  }
+  function shiftMonthKey(key, delta) {
+    const p = String(key).split("-").map(Number);
+    return isoOf(new Date(p[0], p[1] - 1 + delta, 1)).slice(0, 7);
+  }
+  function formatFullDate(iso) {
+    return isoToDate(iso).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+  }
+  function formatShortDate(iso) {
+    return isoToDate(iso).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+  }
+  function formatTime(hhmm) {
+    const p = String(hhmm).split(":").map(Number);
+    const d = new Date(2000, 0, 1, p[0] || 0, p[1] || 0);
+    return d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  }
+  const mins = (hhmm) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
+  // An end earlier than the start means it runs past midnight
+  const lengthOf = (e) => (e.time && e.end ? (mins(e.end) - mins(e.time) + 1440) % 1440 : 0);
+  const formatRange = (e) => (!e.time ? "All day" : formatTime(e.time) + (e.end ? " \u2013 " + formatTime(e.end) + (mins(e.end) < mins(e.time) ? " (next day)" : "") : ""));
+  const formatWhen = (e) => formatShortDate(e.date) + " \u00b7 " + formatRange(e);
+  function formatLength(m) { const h = Math.floor(m / 60), r = m % 60; return [h ? h + " hr" : "", r ? r + " min" : ""].filter(Boolean).join(" "); }
+
+  // ---------- persistence ----------
+  function load() {
+    let raw = {};
+    try { raw = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) {}
+    const list = Array.isArray(raw.events) ? raw.events : [];
+    state.view = ["day", "week", "month"].indexOf(raw.view) >= 0 ? raw.view : "month";
+    const clock = (t) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(String(t)) ? t : "");
+    state.events = list.map((e) => {
+      const created = Number(e && e.createdAt);
+      const updated = Number(e && e.updatedAt);
+      const c = isFinite(created) && created > 0 ? created : Date.now();
+      const title = String((e && e.title) || "").trim().slice(0, 100) || "Untitled";
+      return {
+        id: String((e && e.id) || ("cal_" + uid())),
+        title: title,
+        date: validIso(e && e.date) ? e.date : e && e.type === "reminder" ? "" : todayIso(), // reminders can be for anytime
+        done: !!(e && e.type === "reminder" && e.done),
+        time: clock(e && e.time),
+        end: clock(e && e.time) && clock(e.end) !== e.time ? clock(e.end) : "",
+        type: TYPE_LABELS[e && e.type] ? e.type : "event",
+        notes: String((e && e.notes) || "").slice(0, 500),
+        createdAt: c,
+        updatedAt: isFinite(updated) && updated > 0 ? updated : c
+      };
+    });
+  }
+  function save() {
+    window.Liferig.store(KEY, { version: 1, events: state.events, view: state.view });
+  }
+
+  const evTitle = (e) => (e.done && e.type === "reminder" ? "\u2713 " : "") + e.title;
+  function compareEvents(a, b) {
+    if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+    const ta = a.time || "", tb = b.time || ""; // all-day first
+    if (ta !== tb) return ta < tb ? -1 : 1;
+    return (a.createdAt || 0) - (b.createdAt || 0);
+  }
+  function byDate(items, field) {
+    const map = {};
+    items.forEach((it) => {
+      const k = it[field];
+      (map[k] = map[k] || []).push(it);
+    });
+    return map;
+  }
+  function journalMarksFor(fromIso, toIso) {
+    if (!window.Liferig.moduleOn("journal")) return [];
+    try {
+      return window.Liferig.getJournalEntriesForRange
+        ? window.Liferig.getJournalEntriesForRange(fromIso, toIso)
+        : [];
+    } catch (e) { return []; }
+  }
+  function debtMilestones() {
+    if (!window.Liferig.moduleOn("spending")) return [];
+    try {
+      return window.Liferig.getDebtMilestones ? window.Liferig.getDebtMilestones() : [];
+    } catch (e) { return []; }
+  }
+
+  // Bills and debt payments are worked out from their own pages, not stored here
+  function moneyMarks(from, to) {
+    if (!window.Liferig.moduleOn("spending")) return [];
+    return window.Liferig.getBillDates(from, to).map((x) => Object.assign({ kind: "bill" }, x))
+      .concat(window.Liferig.getDebtPayments(from, to).map((x) => Object.assign({ kind: "debt" }, x)));
+  }
+  function moneyRowHtml(m, showDate) {
+    return '<button type="button" class="cal-row cal-row-btn" data-cal-money="' + m.kind + '">' +
+      '<span class="cal-dot t-' + m.kind + '"></span>' +
+      '<div class="cal-row-main">' +
+        '<div class="cal-row-title">' + esc(m.title) + '</div>' +
+        '<div class="cal-row-sub">' + esc((showDate ? formatShortDate(m.date) + " \u00b7 " : "") + money(m.amount, 2) + " \u00b7 " + (m.kind === "bill" ? "Bill" : "Debt payment")) + '</div>' +
+      '</div>' +
+    '</button>';
+  }
+  const openMoney = (kind) => (kind === "bill" ? window.Liferig.openBills() : window.Liferig.openFinances("debt"));
+
+  // ---------- month grid ----------
+  function monthCells(monthKey) {
+    const p = monthKey.split("-").map(Number);
+    const first = new Date(p[0], p[1] - 1, 1);
+    const offset = (first.getDay() + 6) % 7; // Monday = 0
+    const cells = [];
+    for (let i = 0; i < 42; i++) {
+      const d = new Date(p[0], p[1] - 1, 1 - offset + i);
+      cells.push({ date: isoOf(d), inMonth: d.getMonth() === p[1] - 1 && d.getFullYear() === p[0] });
+    }
+    return cells;
+  }
+
+  // ---------- rows ----------
+  function eventRowHtml(e, withActions) {
+    const meta = formatRange(e) + " \u00b7 " + (TYPE_LABELS[e.type] || "Event");
+    const sub = meta + (e.notes ? " \u00b7 " + e.notes : "");
+    const actions = withActions
+      ? '<div class="cal-row-actions">' +
+          (pendingDeleteId === e.id
+            ? '<button type="button" class="btn small danger" data-cal-del="' + esc(e.id) + '">Delete?</button>' +
+              '<button type="button" class="btn secondary small" data-cal-nodel="' + esc(e.id) + '">Cancel</button>'
+            : '<button type="button" class="btn secondary small" data-cal-edit="' + esc(e.id) + '">Edit</button>' +
+              '<button type="button" class="btn secondary small" data-cal-del="' + esc(e.id) + '">Delete</button>') +
+        '</div>'
+      : "";
+    return '<div class="cal-row">' +
+      '<span class="cal-dot t-' + esc(e.type) + '"></span>' +
+      '<div class="cal-row-main">' +
+        '<div class="cal-row-title">' + esc(evTitle(e)) + '</div>' +
+        '<div class="cal-row-sub">' + esc(sub) + '</div>' +
+      '</div>' +
+      actions +
+    '</div>';
+  }
+  function upcomingEventHtml(e) {
+    return '<button type="button" class="cal-row cal-row-btn" data-cal-goto="' + esc(e.date) + '">' +
+      '<span class="cal-dot t-' + esc(e.type) + '"></span>' +
+      '<div class="cal-row-main">' +
+        '<div class="cal-row-title">' + esc(e.title) + '</div>' +
+        '<div class="cal-row-sub">' + esc(formatWhen(e) + " \u00b7 " + (TYPE_LABELS[e.type] || "Event")) + '</div>' +
+      '</div>' +
+    '</button>';
+  }
+  function journalRowHtml(j) {
+    return '<button type="button" class="cal-row cal-row-btn" data-cal-journal="' + esc(j.id) + '">' +
+      '<span class="cal-dot t-journal"></span>' +
+      '<div class="cal-row-main">' +
+        '<div class="cal-row-title">Journal entry</div>' +
+      '</div>' +
+    '</button>';
+  }
+  function debtRowHtml(m, asButton) {
+    const inner = '<span class="cal-dot t-debt"></span>' +
+      '<div class="cal-row-main">' +
+        '<div class="cal-row-title">' + esc(m.title) + '</div>' +
+        '<div class="cal-row-sub">' + esc(m.sub) + '</div>' +
+      '</div>';
+    return asButton
+      ? '<button type="button" class="cal-row cal-row-btn" data-cal-goto="' + esc(m.date) + '">' + inner + '</button>'
+      : '<div class="cal-row">' + inner + '</div>';
+  }
+
+  // ---------- main render ----------
+  const addDays = (d, n) => { const x = isoToDate(d); x.setDate(x.getDate() + n); return isoOf(x); };
+  const weekOf = (d) => { const m = addDays(d, -((isoToDate(d).getDay() + 6) % 7)); return Array.from({ length: 7 }, (_, i) => addDays(m, i)); };
+  const wide = () => $("cal-card").clientWidth >= 460;
+
+  // Everything on the given days: timed events, and the things that last all day
+  function dayParts(days) {
+    const from = days[0], to = days[days.length - 1], parts = {};
+    days.forEach((d) => { parts[d] = { timed: [], all: [] }; });
+    const put = (d, type, title, attr, sub) => { if (parts[d]) parts[d].all.push({ type, title, attr, sub }); };
+    state.events.slice().sort(compareEvents).forEach((e) => {
+      const attr = 'data-cal-edit="' + esc(e.id) + '"';
+      if (!e.time) { put(e.date, e.type, evTitle(e), attr, ""); return; }
+      const a = mins(e.time), len = lengthOf(e), item = { type: e.type, title: evTitle(e), attr: attr, when: formatRange(e) };
+      if (parts[e.date]) parts[e.date].timed.push(Object.assign({ a: a, b: Math.min(1440, a + (len || 45)) }, item));
+      const next = addDays(e.date, 1);
+      if (a + len > 1440 && parts[next]) parts[next].timed.push(Object.assign({ a: 0, b: a + len - 1440, carried: true }, item));
+    });
+    moneyMarks(from, to).forEach((m) => put(m.date, m.kind, m.title, 'data-cal-money="' + m.kind + '"', money(m.amount, 2)));
+    debtMilestones().forEach((m) => put(m.date, "debt", m.title, 'data-cal-money="debt"', ""));
+    journalMarksFor(from, to).forEach((j) => put(j.date, "journal", "Journal entry", 'data-cal-journal="' + esc(j.id) + '"', ""));
+    return parts;
+  }
+  // Events at the same time share the width
+  function sideBySide(list) {
+    list.sort((x, y) => x.a - y.a || y.b - x.b);
+    let group = [], end = -1;
+    const close = () => { const n = Math.max(0, ...group.map((e) => e.lane)) + 1; group.forEach((e) => { e.lanes = n; }); group = []; };
+    list.forEach((e) => {
+      const stop = Math.max(e.b, e.a + 30); // short ones still need room to tap
+      if (e.a >= end) { close(); end = -1; }
+      let lane = 0;
+      while (group.some((g) => g.lane === lane && g.stop > e.a)) lane++;
+      e.lane = lane; e.stop = stop; group.push(e); end = Math.max(end, stop);
+    });
+    close();
+    return list;
+  }
+  const pillHtml = (p) => '<button type="button" class="tg-pill t-' + p.type + '" ' + p.attr + ">" + esc(p.title) + (p.sub ? " <span>" + esc(p.sub) + "</span>" : "") + "</button>";
+  const dayName = (d, len) => isoToDate(d).toLocaleDateString(undefined, { weekday: len || "short" });
+
+  function timeGridHtml(days) {
+    const parts = dayParts(days), today = todayIso(), now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes();
+    let first = 7, last = 21;
+    days.forEach((d) => parts[d].timed.forEach((e) => { first = Math.min(first, Math.floor(e.a / 60)); last = Math.max(last, Math.ceil(e.b / 60)); }));
+    if (days.indexOf(today) >= 0) { first = Math.min(first, now.getHours()); last = Math.max(last, now.getHours() + 1); }
+    const at = (m) => "calc(var(--hour) * " + ((m - first * 60) / 60).toFixed(4) + ")";
+    let html = '<div style="--days:' + days.length + '">';
+    if (days.length > 1) html += '<div class="tg-head"><span></span>' + days.map((d) => '<button type="button" class="' + (d === today ? "today" : "") + '" data-cal-day="' + d + '" aria-label="' + esc(formatFullDate(d)) + '">' + dayName(d) + "<strong>" + Number(d.slice(8)) + "</strong></button>").join("") + "</div>";
+    if (days.some((d) => parts[d].all.length)) html += '<div class="tg-all"><div class="tg-label">All day</div>' + days.map((d) => "<div>" + parts[d].all.map(pillHtml).join("") + "</div>").join("") + "</div>";
+    html += '<div class="tg-body"><div class="tg-hours" style="height:calc(var(--hour) * ' + (last - first) + ')">';
+    for (let h = first; h < last; h++) html += '<span style="top:' + at(h * 60) + '">' + new Date(2000, 0, 1, h).toLocaleTimeString(undefined, { hour: "numeric" }) + "</span>";
+    html += "</div>" + days.map((d) => '<div class="tg-col" data-cal-slot="' + d + '" data-first="' + first + '">' +
+      sideBySide(parts[d].timed).map((e) => {
+        const w = 100 / e.lanes, long = e.b - e.a;
+        return '<button type="button" class="tg-ev t-' + e.type + (long < 45 ? " short" : "") + '" ' + e.attr + ' style="top:' + at(e.a) + ";height:calc(var(--hour) * " + (Math.max(long, 30) / 60).toFixed(4) + ");left:" + (e.lane * w).toFixed(2) + "%;width:" + w.toFixed(2) + '%"><strong>' + esc(e.title) + "</strong><span>" + esc((e.carried ? "From the day before, " : "") + e.when) + "</span></button>";
+      }).join("") + (d === today ? '<div class="tg-now" style="top:' + at(nowMin) + '"></div>' : "") + "</div>").join("") + "</div></div>";
+    return html;
+  }
+  function weekListHtml(days) {
+    const parts = dayParts(days), today = todayIso();
+    return days.map((d) => '<div class="wk-row' + (d === today ? " today" : "") + '"><button type="button" class="wk-day" data-cal-day="' + d + '" aria-label="' + esc(formatFullDate(d)) + '">' + dayName(d) + "<strong>" + Number(d.slice(8)) + '</strong></button><div class="wk-items">' +
+      parts[d].all.map(pillHtml).join("") +
+      parts[d].timed.map((e) => '<button type="button" class="tg-pill t-' + e.type + '" ' + e.attr + ">" + esc(e.title) + " <span>" + esc((e.carried ? "until " : "") + (e.carried ? e.when.split("\u2013 ")[1].replace(" (next day)", "") : e.when)) + "</span></button>").join("") +
+      "</div></div>").join("");
+  }
+  function weekLabel(days) {
+    const a = isoToDate(days[0]), b = isoToDate(days[6]), f = (d) => d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+    return f(a) + " \u2013 " + (a.getMonth() === b.getMonth() ? b.getDate() : f(b)) + (b.getFullYear() === new Date().getFullYear() || a.getFullYear() === new Date().getFullYear() ? "" : ", " + b.getFullYear());
+  }
+
+  function renderCalendar() {
+    const today = todayIso(), view = state.view;
+    if (!calMonth) calMonth = today.slice(0, 7);
+    if (!selectedDate) selectedDate = today;
+    if (view !== "month") calMonth = selectedDate.slice(0, 7);
+    const week = weekOf(selectedDate);
+    els.month.textContent = view === "month" ? monthLabel(calMonth) : view === "week" ? weekLabel(week) : selectedDate.slice(0, 4) === today.slice(0, 4) ? formatShortDate(selectedDate) : formatFullDate(selectedDate);
+    document.querySelectorAll("[data-calview]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.calview === view);
+      b.setAttribute("aria-pressed", String(b.dataset.calview === view));
+    });
+    const early = view === "week" ? week[6] < today : selectedDate < today, late = view === "week" ? week[0] > today : selectedDate > today;
+    $("cal-today").hidden = !early && !late && (view !== "month" || calMonth === today.slice(0, 7));
+    $("cal-prev").classList.toggle("dir-on", early);
+    $("cal-next").classList.toggle("dir-on", late);
+    $("cal-prev").setAttribute("aria-label", "Previous " + view);
+    $("cal-next").setAttribute("aria-label", "Next " + view);
+    $("cal-month-view").hidden = view !== "month";
+    $("cal-time-view").hidden = view === "month";
+    $("cal-time-view").innerHTML = view === "day" ? timeGridHtml([selectedDate]) : view === "week" ? (wide() ? timeGridHtml(week) : weekListHtml(week)) : "";
+
+    const cells = monthCells(calMonth);
+    const rangeStart = cells[0].date, rangeEnd = cells[41].date;
+    const jMarks = journalMarksFor(rangeStart, rangeEnd);
+    const allMilestones = debtMilestones();
+    const dMarks = allMilestones.filter((m) => m.date >= rangeStart && m.date <= rangeEnd);
+    const evByDate = byDate(state.events, "date");
+    const jByDate = byDate(jMarks, "date");
+    const dByDate = byDate(dMarks, "date");
+    const mByDate = byDate(moneyMarks(rangeStart, rangeEnd), "date");
+
+    // grid
+    els.grid.innerHTML = cells.map((c) => {
+      const classes = [];
+      (evByDate[c.date] || []).forEach((e) => classes.push("t-" + e.type));
+      if (jByDate[c.date]) classes.push("t-journal");
+      const mm = mByDate[c.date] || [];
+      mm.forEach((m) => { if (m.kind === "bill") classes.push("t-bill"); });
+      if (dByDate[c.date] || mm.some((m) => m.kind === "debt")) classes.push("t-debt");
+      const names = (evByDate[c.date] || []).slice().sort(compareEvents).map((e) => [e.type, evTitle(e)]).concat(mm.map((m) => [m.kind, m.title]), (dByDate[c.date] || []).map((m) => ["debt", m.title]));
+      const chips = names.slice(0, names.length > 3 ? 2 : 3).map((n) => '<span class="cal-chip t-' + n[0] + '">' + esc(n[1]) + "</span>").join("") + (names.length > 3 ? '<span class="cal-more">+' + (names.length - 2) + " more</span>" : "");
+      const dots = classes.slice(0, 4).map((cl) => '<span class="cal-dot ' + cl + '"></span>').join("") +
+        (classes.length > 4 ? '<span class="cal-more">+' + (classes.length - 4) + "</span>" : "");
+      const cls = "cal-cell" +
+        (c.inMonth ? "" : " other-month") +
+        (c.date === today ? " today" : "") +
+        (c.date === selectedDate ? " selected" : "");
+      return '<button type="button" class="' + cls + '" data-cal-date="' + c.date + '" aria-label="' + esc(formatFullDate(c.date)) + '" aria-pressed="' + (c.date === selectedDate ? "true" : "false") + '">' +
+        '<span class="cal-daynum">' + Number(c.date.slice(8, 10)) + '</span>' +
+        (jByDate[c.date] ? '<span class="cal-dot t-journal cal-jdot"></span>' : "") +
+        '<span class="cal-dots">' + dots + '</span><span class="cal-chips">' + chips + '</span>' +
+      '</button>';
+    }).join("");
+
+    // selected day panel
+    els.selectedLabel.textContent = formatFullDate(selectedDate);
+    const dayEvents = (evByDate[selectedDate] || []).slice().sort(compareEvents);
+    const dayJournal = jByDate[selectedDate] || [];
+    const dayDebt = dByDate[selectedDate] || [];
+    const rows = []
+      .concat(dayEvents.map((e) => eventRowHtml(e, true)))
+      .concat((mByDate[selectedDate] || []).map((m) => moneyRowHtml(m, false)))
+      .concat(dayJournal.map(journalRowHtml))
+      .concat(dayDebt.map((m) => debtRowHtml(m, false)));
+    els.dayEmpty.hidden = rows.length > 0;
+    els.dayItems.innerHTML = rows.join("");
+
+    // coming up: upcoming events + future projected debt milestones (max 8)
+    const upcomingEvents = state.events.filter((e) => e.date >= today && !e.done).sort(compareEvents);
+    const upcomingMarks = allMilestones.filter((m) => m.date >= today);
+    const soon = isoOf(new Date(Date.now() + 14 * 86400000));
+    const combined = []
+      .concat(moneyMarks(today, soon).map((m) => ({ date: m.date, time: "", html: moneyRowHtml(m, true), order: 0 })))
+      .concat(upcomingEvents.map((e) => ({ date: e.date, time: e.time || "", html: upcomingEventHtml(e), order: 1 })))
+      .concat(upcomingMarks.map((m) => ({ date: m.date, time: "", html: debtRowHtml(m, true), order: 0 })))
+      .sort((a, b) => (a.date !== b.date ? (a.date < b.date ? -1 : 1) : (a.time !== b.time ? (a.time < b.time ? -1 : 1) : a.order - b.order)))
+      .slice(0, 8);
+    els.upcomingEmpty.hidden = combined.length > 0;
+    els.upcoming.innerHTML = combined.map((c) => c.html).join("");
+  }
+
+  // ---------- editor ----------
+  function setEditorDeleteArmed(armed) {
+    els.del.hidden = armed;
+    els.delConfirm.hidden = !armed;
+    els.delCancel.hidden = !armed;
+  }
+  function calError(msg, field) {
+    els.error.textContent = msg;
+    els.error.hidden = false;
+    if (field) field.focus();
+  }
+  let endLength = 0; // keeps an event the same length when its start moves
+  function showSpan() {
+    const t = els.time.value, e = els.end.value;
+    els.end.disabled = !t;
+    if (!t) els.end.value = "";
+    const m = lengthOf({ time: t, end: els.end.value });
+    endLength = m;
+    $("cal-span").textContent = m ? formatLength(m) + (mins(e) < mins(t) ? ", ends the next day" : "") : "";
+  }
+  els.time.addEventListener("change", () => {
+    if (els.time.value && endLength) {
+      const m = (mins(els.time.value) + endLength) % 1440;
+      els.end.value = pad2(Math.floor(m / 60)) + ":" + pad2(m % 60);
+    }
+    showSpan();
+  });
+  els.end.addEventListener("change", showSpan);
+  function openNewEvent(dateIso, hour) {
+    clearPendingDelete();
+    editingId = null;
+    $("cal-editor-title").textContent = "New event";
+    els.save.textContent = "Add event";
+    els.title.value = "";
+    els.type.value = "event";
+    els.date.value = validIso(dateIso) ? dateIso : (validIso(selectedDate) ? selectedDate : todayIso());
+    els.time.value = typeof hour === "number" ? pad2(hour) + ":00" : "";
+    els.end.value = typeof hour === "number" && hour < 23 ? pad2(hour + 1) + ":00" : "";
+    showSpan();
+    els.notes.value = "";
+    els.error.hidden = true;
+    els.error.textContent = "";
+    setEditorDeleteArmed(false);
+    els.del.hidden = true; // nothing to delete until the event is saved
+    if (els.editor.hidden) window.Liferig.openSub(showMainView);
+    els.main.hidden = true;
+    els.editor.hidden = false;
+    window.scrollTo(0, 0);
+    els.title.focus();
+  }
+  function openEditEvent(id) {
+    const e = state.events.find((x) => x.id === id);
+    if (!e) return;
+    clearPendingDelete();
+    editingId = id;
+    $("cal-editor-title").textContent = "Edit event";
+    els.save.textContent = "Save changes";
+    els.title.value = e.title;
+    els.type.value = e.type;
+    els.date.value = e.date;
+    els.time.value = e.time || "";
+    els.end.value = e.end || "";
+    showSpan();
+    els.notes.value = e.notes || "";
+    els.error.hidden = true;
+    els.error.textContent = "";
+    setEditorDeleteArmed(false);
+    els.del.hidden = false;
+    if (els.editor.hidden) window.Liferig.openSub(showMainView);
+    els.main.hidden = true;
+    els.editor.hidden = false;
+    window.scrollTo(0, 0);
+    els.title.focus();
+  }
+  function showMainView() {
+    window.Liferig.closeSub(showMainView);
+    editingId = null;
+    clearPendingDelete();
+    els.editor.hidden = true;
+    els.main.hidden = false;
+    renderCalendar();
+  }
+  function saveEvent() {
+    const title = els.title.value.trim().replace(/\s+/g, " ").slice(0, 100);
+    const date = els.date.value;
+    const time = els.time.value || "";
+    const end = time ? els.end.value || "" : "";
+    const type = TYPE_LABELS[els.type.value] ? els.type.value : "event";
+    const notes = els.notes.value.trim().slice(0, 500);
+    if (!title) return calError("Give the event a title.", els.title);
+    if (!validIso(date)) return calError("Pick a valid date.", els.date);
+    if (time && !/^\d{2}:\d{2}$/.test(time)) return calError("Pick a valid time or leave it blank.", els.time);
+    if (end && end === time) return calError("The end has to be different from the start.", els.end);
+    if (editingId) {
+      const e = state.events.find((x) => x.id === editingId);
+      if (e) { e.title = title; e.date = date; e.time = time; e.end = end; e.type = type; if (type !== "reminder") e.done = false; e.notes = notes; e.updatedAt = Date.now(); }
+      editingId = null;
+      save();
+      selectedDate = date; calMonth = date.slice(0, 7);
+      showMainView();
+      toast("Event updated");
+    } else {
+      const now = Date.now();
+      state.events.push({ id: "cal_" + uid(), title, date, time, end, type, notes, createdAt: now, updatedAt: now });
+      save();
+      selectedDate = date; calMonth = date.slice(0, 7);
+      showMainView();
+      toast("Event added");
+    }
+  }
+
+  // ---------- pending delete (day panel) ----------
+  function clearPendingDelete() {
+    clearTimeout(deleteTimer);
+    pendingDeleteId = null;
+  }
+
+  // ---------- events ----------
+  els.grid.addEventListener("click", (e) => {
+    const cell = e.target.closest("button[data-cal-date]");
+    if (!cell) return;
+    selectedDate = cell.dataset.calDate;
+    calMonth = selectedDate.slice(0, 7);
+    renderCalendar();
+  });
+  els.dayItems.addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    if (btn.dataset.calMoney) {
+      openMoney(btn.dataset.calMoney);
+    } else if (btn.dataset.calEdit) {
+      openEditEvent(btn.dataset.calEdit);
+    } else if (btn.dataset.calJournal) {
+      window.Liferig.openJournalEntry(btn.dataset.calJournal);
+    } else if (btn.dataset.calNodel) {
+      clearPendingDelete();
+      renderCalendar();
+    } else if (btn.dataset.calDel) {
+      const ev = state.events.find((x) => x.id === btn.dataset.calDel);
+      if (!ev) return;
+      if (pendingDeleteId !== ev.id) {
+        clearPendingDelete();
+        pendingDeleteId = ev.id;
+        renderCalendar();
+        deleteTimer = setTimeout(() => {
+          if (pendingDeleteId === ev.id) { pendingDeleteId = null; renderCalendar(); }
+        }, 4000);
+        return;
+      }
+      clearPendingDelete();
+      state.events = state.events.filter((x) => x.id !== ev.id);
+      save();
+      renderCalendar();
+      toast("Event removed");
+    }
+  });
+  els.upcoming.addEventListener("click", (e) => {
+    const mon = e.target.closest("button[data-cal-money]");
+    if (mon) { openMoney(mon.dataset.calMoney); return; }
+    const btn = e.target.closest("button[data-cal-goto]");
+    if (!btn) return;
+    selectedDate = btn.dataset.calGoto;
+    calMonth = selectedDate.slice(0, 7);
+    renderCalendar();
+    const card = state.view === "month" ? $("cal-day-card") : $("cal-card");
+    if (card && card.scrollIntoView) card.scrollIntoView({ block: "nearest" });
+  });
+  function step(n) {
+    if (state.view === "month") {
+      const today = todayIso();
+      calMonth = shiftMonthKey(calMonth, n);
+      selectedDate = calMonth === today.slice(0, 7) ? today : calMonth + "-01";
+    } else selectedDate = addDays(selectedDate, state.view === "week" ? n * 7 : n);
+    renderCalendar();
+  }
+  $("cal-prev").addEventListener("click", () => step(-1));
+  $("cal-next").addEventListener("click", () => step(1));
+  function setView(view) { state.view = view; save(); calMonth = selectedDate.slice(0, 7); renderCalendar(); }
+  document.querySelector(".cal-views").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-calview]");
+    if (b) setView(b.dataset.calview);
+  });
+  $("cal-time-view").addEventListener("click", (e) => {
+    const b = e.target.closest("button"), slot = e.target.closest("[data-cal-slot]");
+    if (b) {
+      const d = b.dataset;
+      if (d.calDay) { selectedDate = d.calDay; setView("day"); }
+      else if (d.calEdit) openEditEvent(d.calEdit);
+      else if (d.calMoney) openMoney(d.calMoney);
+      else if (d.calJournal) window.Liferig.openJournalEntry(d.calJournal);
+    } else if (slot) {
+      // Tap an empty hour to add something there
+      const box = slot.getBoundingClientRect(), hour = parseFloat(getComputedStyle(slot).backgroundSize.split(" ")[1]) || 48;
+      openNewEvent(slot.dataset.calSlot, Math.min(23, Number(slot.dataset.first) + Math.floor((e.clientY - box.top) / hour)));
+    }
+  });
+  let wasWide = null;
+  window.addEventListener("resize", () => {
+    if ($("page-calendar").hidden || els.main.hidden || state.view !== "week") return;
+    if (wide() !== wasWide) { wasWide = wide(); renderCalendar(); }
+  });
+  $("cal-today").addEventListener("click", () => {
+    const today = todayIso();
+    calMonth = today.slice(0, 7);
+    selectedDate = today;
+    renderCalendar();
+  });
+  $("cal-new-btn").addEventListener("click", () => openNewEvent(selectedDate));
+
+  els.save.addEventListener("click", saveEvent);
+  $("cal-cancel").addEventListener("click", () => { editingId = null; showMainView(); });
+  $("cal-back").addEventListener("click", () => { editingId = null; showMainView(); });
+  els.title.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); saveEvent(); } });
+  els.del.addEventListener("click", () => setEditorDeleteArmed(true));
+  els.delCancel.addEventListener("click", () => setEditorDeleteArmed(false));
+  els.delConfirm.addEventListener("click", () => {
+    if (editingId) state.events = state.events.filter((x) => x.id !== editingId);
+    editingId = null;
+    save();
+    setEditorDeleteArmed(false);
+    showMainView();
+    toast("Event removed");
+  });
+
+  // Entering the Calendar page (nav, logo, Home card) shows the month view refreshed
+  document.addEventListener("liferig:pagechange", (e) => {
+    if (e.detail && e.detail.page === "calendar") showMainView();
+  });
+
+  // Re-read saved data after a backup import / full reset
+  window.Liferig.onReload(() => {
+    clearPendingDelete();
+    editingId = null;
+    load();
+    const today = todayIso();
+    calMonth = today.slice(0, 7);
+    selectedDate = today;
+    els.editor.hidden = true;
+    els.main.hidden = false;
+    renderCalendar();
+  });
+
+  // ---------- API + init ----------
+  window.Liferig.calendarNewEvent = openNewEvent;
+  // Daybook's Reminders are the calendar's reminders
+  const keep = () => { save(); if (!els.main.hidden) renderCalendar(); };
+  window.Liferig.reminders = {
+    list: () => state.events.filter((e) => e.type === "reminder").sort(compareEvents).map((e) => ({ id: e.id, title: e.title, date: e.date, time: e.time, done: !!e.done,
+      late: !e.done && !!e.date && (e.date < todayIso() || (e.date === todayIso() && !!e.time && mins(e.time) < new Date().getHours() * 60 + new Date().getMinutes())),
+      when: e.date ? formatShortDate(e.date) + (e.time ? " \u00b7 " + formatRange(e) : "") : "" })),
+    save: (r) => {
+      const now = Date.now(), old = state.events.find((e) => e.id === r.id), date = validIso(r.date) ? r.date : "", time = date && r.time ? r.time : "";
+      if (old) Object.assign(old, { title: r.title.slice(0, 100), date: date, time: time, end: time && old.end !== time ? old.end : "", updatedAt: now });
+      else state.events.push({ id: "cal_" + uid(), title: r.title.slice(0, 100), date: date, time: time, end: "", type: "reminder", notes: "", done: false, createdAt: now, updatedAt: now });
+      keep();
+    },
+    toggle: (id) => { const e = state.events.find((x) => x.id === id); if (e) { e.done = !e.done; e.updatedAt = Date.now(); keep(); } },
+    remove: (id) => { state.events = state.events.filter((x) => x.id !== id); keep(); }
+  };
+  window.Liferig.calendarEditing = () => !els.editor.hidden;
+  window.Liferig.getCalendarSummary = () => {
+    const today = todayIso();
+    const upcoming = state.events.filter((e) => e.date >= today && !e.done).sort(compareEvents);
+    const next = upcoming[0];
+    return {
+      count: state.events.length,
+      upcomingCount: upcoming.length,
+      todayCount: state.events.filter((e) => e.date === today).length,
+      next: next ? { title: next.title, meta: formatWhen(next) + " \u00b7 " + (TYPE_LABELS[next.type] || "Event") } : null
+    };
+  };
+
+  els.type.innerHTML = TYPES.map((t) => '<option value="' + t.key + '">' + esc(t.label) + "</option>").join("");
+  load();
+  const startToday = todayIso();
+  calMonth = startToday.slice(0, 7);
+  selectedDate = startToday;
+  renderCalendar();
+  window.Liferig.refreshDaybook();
+})();
