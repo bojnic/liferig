@@ -45,7 +45,12 @@ const EXPECTED_PUBLIC = [
   "manifest.webmanifest",
   "sw.js"
 ];
-const actualPublic = readdirSync(PUBLIC).filter((f) => statSync(path.join(PUBLIC, f)).isFile()).sort();
+// Cloudflare deploys subfolders too, so list every file at any depth.
+const listFiles = (dir) => readdirSync(dir).flatMap((entry) => {
+  const full = path.join(dir, entry);
+  return statSync(full).isDirectory() ? listFiles(full) : [path.relative(PUBLIC, full).split(path.sep).join("/")];
+});
+const actualPublic = listFiles(PUBLIC).sort();
 check(
   JSON.stringify(actualPublic) === JSON.stringify(EXPECTED_PUBLIC),
   "public/ contains exactly the expected public app files",
