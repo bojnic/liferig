@@ -63,15 +63,15 @@
 
   // Returns "" when the envelope is valid, otherwise a user-facing problem.
   function validateBackup(obj) {
-    if (!isObject(obj)) return "That file doesn't look like a Liferig backup.";
+    if (!isObject(obj)) return "That file doesn't look like a LifeRig backup.";
     const legacy = isLegacyBackup(obj);
-    if (obj.app !== BACKUP_APP_ID && !legacy) return "That file isn't a Liferig backup.";
+    if (obj.app !== BACKUP_APP_ID && !legacy) return "That file isn't a LifeRig backup.";
     if (typeof obj.formatVersion !== "number" || !isFinite(obj.formatVersion) || obj.formatVersion < 1) {
       return "The backup is missing its format version.";
     }
     const newest = legacy ? 1 : BACKUP_FORMAT_VERSION;
     if (obj.formatVersion > newest) {
-      return "This backup was made by a newer version of Liferig than this page understands.";
+      return "This backup was made by a newer version of LifeRig than this page understands.";
     }
     if (!isObject(obj.data)) return "The backup doesn't contain any data.";
     for (const sec of SECTIONS) {

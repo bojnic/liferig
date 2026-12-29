@@ -263,7 +263,7 @@
   $("backup-file").addEventListener("change", () => {
     const f = $("backup-file").files && $("backup-file").files[0];
     if (!f) return;
-    if (f.size > 5 * 1024 * 1024) { showImportError("That file is too large to be a Liferig backup (limit 5 MB)."); $("backup-file").value = ""; return; }
+    if (f.size > 5 * 1024 * 1024) { showImportError("That file is too large to be a LifeRig backup (limit 5 MB)."); $("backup-file").value = ""; return; }
     const reader = new FileReader();
     reader.onload = () => handleImportText(String(reader.result || ""));
     reader.onerror = () => showImportError("Could not read that file.");

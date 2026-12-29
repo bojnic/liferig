@@ -1,6 +1,6 @@
-# Liferig privacy promise
+# LifeRig privacy promise
 
-**Liferig does not collect, transmit, sell, or share your data. Your life stays in your browser.**
+**LifeRig does not collect, transmit, sell, or share your data. Your life stays in your browser.**
 
 This is meant to be checkable, not just believed. The source is public and the repository includes automated checks that fail if the shipped app starts talking to the network, adds tracking, or gains a server/database.
 
@@ -9,16 +9,16 @@ This is meant to be checkable, not just believed. The source is public and the r
 - Everything you enter — settings, transactions, accounts, bills, debts, journal entries, notes, reminders, calendar events, menu order — is stored only in your browser's `localStorage` on your device.
 - There are no accounts, sign-ups, analytics, ads, trackers, cookies, fingerprinting, or session recording.
 - The app makes no third-party requests. Its Content Security Policy denies everything by default and allows network connections only to its own origin; the app code contains no `fetch`, XHR, WebSocket, `sendBeacon`, or other network calls.
-- Backups and CSV exports are files your browser generates and saves to your device. They are never uploaded anywhere by Liferig.
+- Backups and CSV exports are files your browser generates and saves to your device. They are never uploaded anywhere by LifeRig.
 - The service worker only caches the app's own static files so it can open offline. It does not read, store, or send your personal data.
 
 ## Hosting
 
-Liferig is served as static files by Cloudflare Workers. There is no application server, database, or server-side code in this repository — `wrangler.jsonc` is assets-only and the privacy check enforces that.
+LifeRig is served as static files by Cloudflare Workers. There is no application server, database, or server-side code in this repository — `wrangler.jsonc` is assets-only and the privacy check enforces that.
 
-Like any web host, Cloudflare processes standard request information (such as IP address, browser headers, and requested URL) to deliver and protect the service. Liferig has no backend, bindings, or logging configuration that receives or stores that information. No Liferig-specific analytics or tracking is configured.
+Like any web host, Cloudflare processes standard request information (such as IP address, browser headers, and requested URL) to deliver and protect the service. LifeRig has no backend, bindings, or logging configuration that receives or stores that information. No LifeRig-specific analytics or tracking is configured.
 
-When you install Liferig as an app, your browser/OS may make requests to the host to check for app updates. Those are ordinary requests for the static app files.
+When you install LifeRig as an app, your browser/OS may make requests to the host to check for app updates. Those are ordinary requests for the static app files.
 
 ## Tracking and third parties
 
@@ -55,8 +55,8 @@ When you install Liferig as an app, your browser/OS may make requests to the hos
 ## Limits of this promise
 
 - Your data is only as private as the device and browser you use it on. Anyone with access to your unlocked browser profile may be able to open the app. Use your device's screen lock and browser protections.
-- Clearing browser site data or uninstalling the browser removes the app's local data. Export backups if you want to keep it. Liferig cannot recover data for you because it never has it.
-- Hosting providers and network operators still see standard connection metadata as described above. Liferig's promise is that the app itself collects and transmits no personal data and has no server-side store of it.
+- Clearing browser site data or uninstalling the browser removes the app's local data. Export backups if you want to keep it. LifeRig cannot recover data for you because it never has it.
+- Hosting providers and network operators still see standard connection metadata as described above. LifeRig's promise is that the app itself collects and transmits no personal data and has no server-side store of it.
 
 ## Changes to this promise
 

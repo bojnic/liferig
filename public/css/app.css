@@ -286,7 +286,9 @@ main > div:not(#page-home) { --card-edge: var(--card-edge-small); }
 .home-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: calc(3.9rem + 4px); margin-bottom: 20px; }
 .home-top .btn { flex-shrink: 0; }
 .home-top > h1 { margin-bottom: 0; }
-.home-top:has(> h1) { flex-wrap: wrap; }
+/* With large text the button drops below instead of leaving the screen */
+.home-top { flex-wrap: wrap; }
+.home-top > div:first-child { flex: 1 1 8rem; }
 .home-top-acts { display: flex; gap: 8px; }
 .save-warning {
   position: sticky; top: 0; z-index: 70; padding: 12px 16px;
@@ -1165,6 +1167,7 @@ main:has(#jr-editor-view:not([hidden])):has(#page-journal:not([hidden])) { paddi
   nav, .nav-backdrop { touch-action: pan-y; }
   nav button[data-page] { white-space: normal; }
   .nav-head { margin-bottom: 12px; padding-left: 12px; justify-content: flex-start; }
+  .nav-head .brand-name { font-size: min(1.8rem, 34px); } /* leaves room for the close button */
   .nav-close { display: inline-flex; align-items: center; justify-content: center; }
   .nav-backdrop {
     display: block;

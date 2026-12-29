@@ -1,12 +1,12 @@
-# Liferig: project instructions
+# LifeRig: project instructions
 
-Liferig is a local-first life dashboard for young adults: dump your life in and track **time, money, and mind**. Tagline: *Time, money, and mind. One rig.*
+LifeRig is a local-first life dashboard for young adults: dump your life in and track **time, money, and mind**. Tagline: *Time, money, and mind. One rig.*
 
 This is the single source of truth for how the project works and the rules for anyone, human or AI, changing it. Read it before making changes. `CLAUDE.md` only points here.
 
 ## Non-negotiables
 
-1. **Privacy is a product promise and a tested invariant.** Liferig does not collect, transmit, sell, or share user data. No accounts, analytics, ads, trackers, cookies, or third-party requests. User data stays in browser `localStorage`; backups are files the user downloads. See `PRIVACY.md`.
+1. **Privacy is a product promise and a tested invariant.** LifeRig does not collect, transmit, sell, or share user data. No accounts, analytics, ads, trackers, cookies, or third-party requests. User data stays in browser `localStorage`; backups are files the user downloads. See `PRIVACY.md`.
 2. **The Worker is static assets only.** `wrangler.jsonc` must keep targeting the existing Worker `life-app-tester`, with no `main`, bindings, databases, routes, or server code. If a task seems to need a backend, stop and get explicit user approval first.
 3. **Do not break existing user data or old backups.** Data saved under `lifeos-*` keys must keep migrating, and backups with `app: "life-os"` must keep restoring. This compatibility lives only in `public/liferig-data.js` and its tests.
 4. **Keep the existing Worker and origin.** Renaming or recreating the Worker changes the origin and orphans local data. See "Origins and data" before touching the domain.
@@ -20,6 +20,7 @@ This is the single source of truth for how the project works and the rules for a
 - Live app: <https://life-app-tester.andreibojoiu.workers.dev/>
 - Repository: <https://github.com/bojnic/liferig>
 - Domain: `liferig.app` is registered but not connected.
+- The name is written **LifeRig** anywhere people see it. Code, storage keys, file names, and the backup app id keep `Liferig` / `liferig`; do not rename those.
 - Formerly named Arda Wallet / Life OS, which is why old keys and backups use `lifeos` and `life-os`.
 - Node 22 or newer is used only for tests, local preview, and deployment tooling.
 
@@ -63,7 +64,7 @@ Service workers register only on `https:` or `localhost`, so use a local server 
 
 ## Architecture
 
-Liferig is one page with no build step. `public/index.html` loads `liferig-data.js`, then these plain scripts from `public/js/`. The order matters:
+LifeRig is one page with no build step. `public/index.html` loads `liferig-data.js`, then these plain scripts from `public/js/`. The order matters:
 
 1. **`boot.js`** (in `<head>`): runs the storage migration and sets theme and text size before first paint.
 2. **`core.js`:** settings, shared utilities, and navigation. Defines `window.Liferig` (escaping, money and currency helpers, `store`, `toast`, `navigate`, `onReload`, `reloadAllData`, sub-editor helpers, menu ordering).
@@ -90,7 +91,7 @@ Update all three, or `npm test` fails: the reference in `index.html`, `FILES` in
 - `window.LiferigData` is the pure data contract; `window.Liferig` is the shared API.
 - Share data between modules through `Liferig` getters and events. Do not reach into another module's private state or duplicate its math.
 - Events: `liferig:currencychange`, `pagechange`, `tabchange`, `datachange`, `orderchange`, and `resume` (all with the `liferig:` prefix).
-- Escape all user text with `Liferig.esc` or build it through DOM APIs. Journal HTML must go through `sanitizeJournalHtml` before storing or rendering. Insert pasted content as plain text, except Liferig's own clipboard format (`application/x-liferig`, or the older `application/x-lifeos`).
+- Escape all user text with `Liferig.esc` or build it through DOM APIs. Journal HTML must go through `sanitizeJournalHtml` before storing or rendering. Insert pasted content as plain text, except LifeRig's own clipboard format (`application/x-liferig`, or the older `application/x-lifeos`).
 - Do not weaken the sanitizer, clipboard safeguards, CSP, or headers to make a feature easier.
 
 ## Data contract
@@ -148,7 +149,7 @@ Browser storage belongs to one exact origin, so `liferig.app` will start empty. 
 - `public/` contains only allowlisted files;
 - `_headers` keeps its security headers, and no backup or credential files are in the repository.
 
-When describing hosting, be accurate: Cloudflare, like any web host, processes standard request data to serve and protect the site. Liferig has no server code, database, or logging configuration that receives or stores it.
+When describing hosting, be accurate: Cloudflare, like any web host, processes standard request data to serve and protect the site. LifeRig has no server code, database, or logging configuration that receives or stores it.
 
 ## Workflow
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * Verifies Liferig's public privacy promises against the actual shipped files:
+ * Verifies LifeRig's public privacy promises against the actual shipped files:
  *   - the browser app cannot talk to third parties and contains no network code,
  *   - the Cloudflare Worker is static-assets-only (no server, KV, D1, R2, ...),
  *   - the deployed folder contains only the known public app files,
@@ -157,7 +157,7 @@ for (const file of PAGE_FILES.filter((f) => f !== "index.html")) {
 }
 
 // ---------- 4. Service worker scope ----------
-check(/const CACHE = "liferig-[a-z0-9-]+";/.test(swJs), "service worker cache is namespaced to Liferig");
+check(/const CACHE = "liferig-[a-z0-9-]+";/.test(swJs), "service worker cache is namespaced to LifeRig");
 check(/new URL\(e\.request\.url\)\.origin !== location\.origin/.test(swJs), "service worker ignores cross-origin requests");
 check(/e\.request\.method !== "GET"/.test(swJs), "service worker only handles GET requests");
 check(!/\b(localStorage|sessionStorage|indexedDB|document\.cookie)\b/.test(swJs), "service worker does not read browser storage or cookies");
@@ -178,7 +178,7 @@ if (filesMatch) {
 }
 
 // ---------- 5. Manifest ----------
-check(manifest.name === "Liferig" && manifest.short_name === "Liferig", "manifest names the app Liferig");
+check(manifest.name === "LifeRig" && manifest.short_name === "LifeRig", "manifest names the app LifeRig");
 check(manifest.start_url === "./" && manifest.scope === "./", "manifest stays within its own origin");
 for (const icon of manifest.icons || []) {
   check(!/^(?:[a-z]+:)?\/\//i.test(icon.src), `manifest icon is local: ${icon.src}`);
@@ -241,7 +241,7 @@ if (failures.length) {
   for (const f of failures) console.error("  - " + f);
   process.exit(1);
 }
-console.log(`Liferig privacy check passed: ${passed} checks.`);
+console.log(`LifeRig privacy check passed: ${passed} checks.`);
 console.log("  - Static assets only: no Worker script, no server-side storage, no third-party origins.");
 console.log("  - App code: no network APIs, no cookies, no sessionStorage, no IndexedDB, no analytics hooks.");
 console.log("  - public/ contains only the expected files listed in scripts/verify-privacy.mjs.");
