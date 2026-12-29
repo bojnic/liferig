@@ -27,14 +27,16 @@ This is the single source of truth for how the project works and the rules for a
 
 ```text
 public/                  Everything deployed to Cloudflare. Nothing else is uploaded.
-  index.html             Single-page app: markup, inline CSS, and inline scripts
+  index.html             Markup for every screen; loads the files below
+  css/app.css            All styles
+  js/                    One script per module (see Architecture)
   liferig-data.js        Pure data contract: storage keys, migration, backup validation
   sw.js                  Service worker (offline cache, same-origin only)
   manifest.webmanifest   PWA manifest
   _headers               Security and cache headers applied by Cloudflare
   icon-*.png             App icons
 scripts/verify-privacy.mjs   Executable privacy and assets-only checks
-tests/                   Storage migration and backup-compatibility tests
+tests/                   Data contract and service worker tests
 .github/                 CI workflow and pull request template
 wrangler.jsonc           Cloudflare Worker config (assets-only)
 ```
@@ -47,7 +49,7 @@ Run from the repository root. If PowerShell blocks `npm`, use `npm.cmd`.
 | --- | --- |
 | Install tooling | `npm ci` |
 | All tests and privacy checks | `npm test` |
-| Data and backup tests only | `node --test tests` |
+| Data and offline-cache tests only | `node --test tests` |
 | Privacy checks only | `node scripts/verify-privacy.mjs` |
 | Local preview (Wrangler) | `npm run preview` |
 | Local preview without Wrangler | `py -3 -m http.server 8080 --directory public` |
@@ -57,21 +59,30 @@ Service workers register only on `https:` or `localhost`, so use a local server 
 
 ## Architecture
 
-`public/index.html` contains one `<style>` block and ten inline scripts, in this order:
+Liferig is one page with no build step. `public/index.html` loads `liferig-data.js`, then these plain scripts from `public/js/`. The order matters:
 
-1. **Head boot:** runs the storage migration and sets theme and text size before first paint.
-2. **Settings, shared utilities, navigation:** defines `window.Liferig` (escaping, money and currency helpers, `store`, `toast`, `navigate`, `onReload`, `reloadAllData`, sub-editor helpers, menu ordering).
-3. **Debt payoff math:** pure simulation helpers on `Liferig.debtMath`. Keep free of DOM code.
-4. **Debt calculator UI:** debts, strategies, payoff plan, minimum-payment baseline.
-5. **Finances:** overview, transactions, accounts, bills, budget, CSV import, summary getters.
-6. **Daybook:** journal entries, notes, rich-text editor and sanitizer, categories, reminders UI.
-7. **Calendar:** month, week, and day views, event editor, upcoming list, read-only overlays from Daybook and Finances.
-8. **Home:** read-only cards driven by the modules' `get*Summary()` getters.
-9. **Backup and restore:** JSON export/import, transactions CSV export, reset.
-10. **Service worker registration.**
+1. **`boot.js`** (in `<head>`): runs the storage migration and sets theme and text size before first paint.
+2. **`core.js`:** settings, shared utilities, and navigation. Defines `window.Liferig` (escaping, money and currency helpers, `store`, `toast`, `navigate`, `onReload`, `reloadAllData`, sub-editor helpers, menu ordering).
+3. **`debt-math.js`:** pure simulation helpers on `Liferig.debtMath`. Keep free of DOM code.
+4. **`debts.js`:** debts, strategies, payoff plan, minimum-payment baseline.
+5. **`finances.js`:** overview, transactions, accounts, bills, budget, CSV import, summary getters.
+6. **`daybook.js`:** journal entries, notes, rich-text editor and sanitizer, categories, reminders UI.
+7. **`calendar.js`:** month, week, and day views, event editor, upcoming list, read-only overlays from Daybook and Finances.
+8. **`home.js`:** read-only cards driven by the modules' `get*Summary()` getters.
+9. **`export-import.js`:** backup and restore, JSON export/import, transactions CSV export, reset.
+10. **`sw-register.js`:** registers the service worker and asks the browser to keep the app's data.
+
+### Adding or renaming a file in `public/`
+
+Update all three, or `npm test` fails: the reference in `index.html`, `FILES` in `sw.js`, and `EXPECTED_PUBLIC` in `scripts/verify-privacy.mjs`. File names there cannot contain "backup", because the check treats those as leaked personal data.
+
+### Offline cache
+
+`sw.js` loads all files as one set, so a page never mixes old and new versions. Online, each load uses the newest set. Offline, or after 3 seconds, it uses the saved one. Ordinary releases do not need a cache version bump.
 
 ### Module rules
 
+- Each script is a self-contained function. No inline scripts or inline event handlers: the CSP blocks them.
 - `window.LiferigData` is the pure data contract; `window.Liferig` is the shared API.
 - Share data between modules through `Liferig` getters and events. Do not reach into another module's private state or duplicate its math.
 - Events: `liferig:currencychange`, `pagechange`, `tabchange`, `datachange`, `orderchange`, and `resume` (all with the `liferig:` prefix).
@@ -127,7 +138,7 @@ Browser storage belongs to one exact origin, so `liferig.app` will start empty. 
 
 `npm test` runs `scripts/verify-privacy.mjs`, which checks that:
 
-- the CSP allows no external sources, and app code has no absolute URLs, network APIs, cookies, `sessionStorage`, or IndexedDB;
+- the CSP allows no external sources or inline scripts, and app code has no absolute URLs, network APIs, cookies, `sessionStorage`, or IndexedDB;
 - `sw.js` ignores cross-origin and non-GET requests and never touches user data;
 - `wrangler.jsonc` stays assets-only;
 - `public/` contains only allowlisted files;
