@@ -140,7 +140,7 @@ Browser storage belongs to one exact origin, so `liferig.app` will start empty. 
 
 - the CSP allows no external sources or inline scripts, and app code has no absolute URLs, network APIs, cookies, `sessionStorage`, or IndexedDB;
 - `sw.js` ignores cross-origin and non-GET requests and never touches user data;
-- `wrangler.jsonc` stays assets-only;
+- `wrangler.jsonc` stays assets-only, for the live app and previews;
 - `public/` contains only allowlisted files;
 - `_headers` keeps its security headers, and no backup or credential files are in the repository.
 
@@ -149,8 +149,11 @@ When describing hosting, be accurate: Cloudflare, like any web host, processes s
 ## Workflow
 
 - `main` is the production branch. Merging to it deploys automatically through Cloudflare Workers Builds (`npm ci`, then `npx wrangler deploy`). Build history is in the Worker's Deployments area.
-- `main` is protected: changes need a pull request with a passing `test` check. Force-pushes and deletion are blocked.
-- Use short-lived branches and small, focused PRs. Complete the pull request template, including what you verified.
+- `test` is the working branch. Send changes there first, never straight to `main`. It is long-lived, so do not delete it.
+- To release, open a pull request from `test` to `main`, complete the template, and merge it with a merge commit (not squash) once CI passes and the change has been tried out. Only release when the maintainer asks.
+- Neither branch is protected, so nothing enforces this. Check which branch you are on before committing, and never force-push either one.
+- For large or risky work, use a short-lived branch and merge it into `test`. Do not stack pull requests on each other.
+- When Cloudflare preview builds are on, `test` has its own address and its own empty browser storage. It never shares data with the live app. Use sample data there; preview addresses are public.
 - Before finishing, run `npm test`. If the UI changed, check the affected screens at desktop and mobile widths.
 - One writer per checkout at a time. Use separate worktrees only for genuinely parallel work.
 - Commit messages are short imperative summaries; explain the "why" in the PR.
@@ -164,4 +167,4 @@ When describing hosting, be accurate: Cloudflare, like any web host, processes s
 - When and how to connect `liferig.app` and move existing users' data.
 - When to retire `lifeos-*` migration and `life-os` backup support.
 - Final logo and icon artwork. The current art is provisional.
-- Whether to enable Cloudflare preview builds for PRs.
+- When to protect `main` (require a pull request and passing CI).

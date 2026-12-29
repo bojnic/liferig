@@ -197,6 +197,7 @@ check(wrangler.name === "life-app-tester", "wrangler.jsonc targets the existing 
 check(wrangler.assets && wrangler.assets.directory === "./public", "wrangler.jsonc serves ./public as static assets");
 check(!("main" in wrangler), "wrangler.jsonc has no Worker script (assets-only, no server code)");
 check(wrangler.workers_dev === true, "wrangler.jsonc keeps workers.dev routing enabled");
+check(JSON.stringify(wrangler.previews) === "{}", "wrangler.jsonc previews block is empty (test builds are static too)");
 const FORBIDDEN_WRANGLER = [
   "kv_namespaces", "d1_databases", "r2_buckets", "durable_objects", "queues", "workflows",
   "analytics_engine_datasets", "services", "ai", "hyperdrive", "vectorize", "browser",
