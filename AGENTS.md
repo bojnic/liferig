@@ -1,122 +1,106 @@
-# Liferig — project instructions
+# Liferig: project instructions
 
-Liferig is a local-first life dashboard for young adults: dump your life in and track the three things that matter — **time, money, and mind**. Tagline: *Time, money, and mind. One rig.*
+Liferig is a local-first life dashboard for young adults: dump your life in and track **time, money, and mind**. Tagline: *Time, money, and mind. One rig.*
 
-This file is the single source of truth for how the project works and the rules for anyone — human or AI — changing it. Read it before making changes. Local agent tooling and role briefs are kept on the maintainer's machine and are not part of this public repository; `CLAUDE.md` only points back here.
+This is the single source of truth for how the project works and the rules for anyone, human or AI, changing it. Read it before making changes. `CLAUDE.md` only points here.
 
 ## Non-negotiables
 
-1. **Privacy is a product promise and a tested invariant.** Liferig does not collect, transmit, sell, or share user data. There are no accounts, analytics, ads, trackers, cookies, or third-party requests. User data stays in browser `localStorage`; backups are files the user downloads. See `PRIVACY.md`.
-2. **The Worker is static assets only.** `wrangler.jsonc` must stay assets-only, targeting the existing Worker `life-app-tester` with no `main`, bindings, databases, routes, or server code. `npm test` enforces this. If a task seems to need a backend, stop and get explicit user approval first.
-3. **Do not break existing user data or old backups.** Local data saved as `lifeos-*` migrates automatically to `liferig-*`. Backup files with `app: "life-os"` (old Arda Wallet exports) must still validate and restore. Compatibility lives only in `public/liferig-data.js` and its tests.
-4. **Keep the existing Cloudflare Worker and origin.** The live app is at <https://life-app-tester.andreibojoiu.workers.dev/>. Renaming or recreating the Worker changes the origin and orphans local data. The custom domain `liferig.app` is purchased; do not switch the app to it without planning export/import migration (see "Origins and data").
-5. **No emojis in the UI.** Use plain text labels, inline SVG where an icon is truly needed, and the existing CSS variables/tokens.
-6. **Public repository.** Everything committed here is public. Never commit backups, personal exports, credentials, `.env`, `.dev.vars`, API tokens, or Cloudflare account details. `.gitignore` and `scripts/verify-privacy.mjs` help enforce this.
-7. **Do not silently weaken the privacy tests.** If a legitimate change requires changing what `scripts/verify-privacy.mjs` checks, update `PRIVACY.md`, explain why in the PR, and get user approval.
+1. **Privacy is a product promise and a tested invariant.** Liferig does not collect, transmit, sell, or share user data. No accounts, analytics, ads, trackers, cookies, or third-party requests. User data stays in browser `localStorage`; backups are files the user downloads. See `PRIVACY.md`.
+2. **The Worker is static assets only.** `wrangler.jsonc` must keep targeting the existing Worker `life-app-tester`, with no `main`, bindings, databases, routes, or server code. If a task seems to need a backend, stop and get explicit user approval first.
+3. **Do not break existing user data or old backups.** Data saved under `lifeos-*` keys must keep migrating, and backups with `app: "life-os"` must keep restoring. This compatibility lives only in `public/liferig-data.js` and its tests.
+4. **Keep the existing Worker and origin.** Renaming or recreating the Worker changes the origin and orphans local data. See "Origins and data" before touching the domain.
+5. **No emojis in the UI.** Use plain text labels, inline SVG where an icon is truly needed, and the existing CSS variables.
+6. **This repository is public.** Never commit backups, personal exports, credentials, `.env`, `.dev.vars`, API tokens, or Cloudflare account details.
+7. **Do not weaken the privacy tests.** If a legitimate change alters what `scripts/verify-privacy.mjs` checks, update `PRIVACY.md`, explain why in the PR, and get user approval.
+8. **No new runtime dependencies or build step** without explicit approval. Plain static files keep the privacy story auditable.
 
-## Project status and links
+## Project facts
 
-- Product name: **Liferig** (formerly Arda Wallet / Life OS).
-- Domain: `liferig.app` — registered; DNS/Worker connection not yet configured at initial setup.
-- Current production URL: <https://life-app-tester.andreibojoiu.workers.dev/>
-- Cloudflare Worker name: `life-app-tester` (assets-only), connected to this repository's `main` branch through Workers Builds. Pushing to `main` triggers a deploy; check the Worker's Deployments area for build history.
-- Repository: public GitHub repository <https://github.com/bojnic/liferig>.
-- License: not chosen yet. Public visibility is not a license; do not add one without the user's decision.
-- No app build step and no runtime dependencies. Node is used only for tests, local preview, and deployment tooling.
+- Live app: <https://life-app-tester.andreibojoiu.workers.dev/>
+- Repository: <https://github.com/bojnic/liferig>
+- Domain: `liferig.app` is registered but not connected.
+- Formerly named Arda Wallet / Life OS, which is why old keys and backups use `lifeos` and `life-os`.
+- Node 22 or newer is used only for tests, local preview, and deployment tooling.
 
 ## Repository layout
 
 ```text
 public/                  Everything deployed to Cloudflare. Nothing else is uploaded.
-  index.html             Single-page app: markup, inline CSS, and module scripts
+  index.html             Single-page app: markup, inline CSS, and inline scripts
   liferig-data.js        Pure data contract: storage keys, migration, backup validation
   sw.js                  Service worker (offline cache, same-origin only)
   manifest.webmanifest   PWA manifest
-  _headers               Security/cache headers applied by Cloudflare
-  icon-*.png             App icons (provisional art; logo is not final)
-scripts/
-  verify-privacy.mjs     Executable privacy / assets-only checks
-tests/
-  liferig-data.test.mjs  Storage migration and backup-compatibility tests
-.github/workflows/ci.yml CI: npm ci + npm test
-AGENTS.md                This file
-CLAUDE.md                Pointer to this file
-README.md                Human quick start
-PRIVACY.md               Plain-language privacy promise and how to verify it
-package.json             Scripts and pinned Wrangler dev dependency
-package-lock.json        Locked dependency tree (commit this)
+  _headers               Security and cache headers applied by Cloudflare
+  icon-*.png             App icons
+scripts/verify-privacy.mjs   Executable privacy and assets-only checks
+tests/                   Storage migration and backup-compatibility tests
+.github/                 CI workflow and pull request template
 wrangler.jsonc           Cloudflare Worker config (assets-only)
-.gitignore               Excludes dependencies, secrets, local state, backups
 ```
 
 ## Commands
 
-Run from the repository root. On Windows PowerShell, if `npm` is blocked by the execution policy, use `npm.cmd` instead.
+Run from the repository root. If PowerShell blocks `npm`, use `npm.cmd`.
 
 | Task | Command |
 | --- | --- |
-| Run all tests + privacy checks | `npm test` |
-| Data/backup tests only | `node --test tests` |
-| Privacy/static checks only | `node scripts/verify-privacy.mjs` |
+| Install tooling | `npm ci` |
+| All tests and privacy checks | `npm test` |
+| Data and backup tests only | `node --test tests` |
+| Privacy checks only | `node scripts/verify-privacy.mjs` |
 | Local preview (Wrangler) | `npm run preview` |
-| Simple static preview | `py -3 -m http.server 8080 --directory public` then open `http://localhost:8080/` |
-| Deploy manually (emergencies only) | `npm run deploy` |
+| Local preview without Wrangler | `py -3 -m http.server 8080 --directory public` |
+| Manual deploy (emergencies only) | `npm run deploy` |
 
-Service workers only register on `https:` or `localhost`, not `file://`. Use a local server for PWA behavior.
+Service workers register only on `https:` or `localhost`, so use a local server rather than opening the file directly.
 
-CI (`.github/workflows/ci.yml`) runs `npm ci` and `npm test` on every push and pull request. Cloudflare is expected to build with `npm ci` and deploy with `npx wrangler deploy`; repository setup/Cloudflare Git integration is a one-time user-assisted step.
+## Architecture
 
-## Runtime architecture
+`public/index.html` contains one `<style>` block and ten inline scripts, in this order:
 
-`public/index.html` is deliberately a single-page, dependency-free app. It contains one `<style>` block and ten inline scripts, in this order:
+1. **Head boot:** runs the storage migration and sets theme and text size before first paint.
+2. **Settings, shared utilities, navigation:** defines `window.Liferig` (escaping, money and currency helpers, `store`, `toast`, `navigate`, `onReload`, `reloadAllData`, sub-editor helpers, menu ordering).
+3. **Debt payoff math:** pure simulation helpers on `Liferig.debtMath`. Keep free of DOM code.
+4. **Debt calculator UI:** debts, strategies, payoff plan, minimum-payment baseline.
+5. **Finances:** overview, transactions, accounts, bills, budget, CSV import, summary getters.
+6. **Daybook:** journal entries, notes, rich-text editor and sanitizer, categories, reminders UI.
+7. **Calendar:** month, week, and day views, event editor, upcoming list, read-only overlays from Daybook and Finances.
+8. **Home:** read-only cards driven by the modules' `get*Summary()` getters.
+9. **Backup and restore:** JSON export/import, transactions CSV export, reset.
+10. **Service worker registration.**
 
-1. **Head boot:** loads `liferig-data.js`, runs `LiferigData.migrateLegacyStorage(localStorage)`, sets `window.liferigTheme` / `window.liferigText` before first paint.
-2. **Settings + shared utilities + navigation:** defines `window.Liferig` (esc, uid, plural, num, money helpers, currency, `store`, `toast`, `navigate`, `onReload`, `reloadAllData`, sub-editor helpers, mobile menu, menu ordering).
-3. **Debt payoff math:** pure simulation helpers exposed on `Liferig.debtMath`. Keep free of DOM code.
-4. **Debt Calculator UI:** debts, strategies, payoff plan, minimum-payment baseline.
-5. **Spending / Finances:** overview, transactions, accounts, bills, debts, budget, CSV import/export mapping, summary getters.
-6. **Daybook (Journal + reminders):** entries/notes, rich-text editor with sanitization, list/reading views, categories, reminders. Data: `liferig-journal-v1`.
-7. **Calendar:** month grid, day/week views, event editor, upcoming list, read-only overlays from Daybook and Finances. Data: `liferig-calendar-v1`.
-8. **Home dashboard:** read-only cards driven by the modules' `get*Summary()` getters; must not duplicate module math.
-9. **Backup & restore:** JSON export/import, legacy backup compatibility, transactions CSV export, reset all data / clear one module. Uses `LiferigData` sections and validation.
-10. **Service worker registration** (guarded; not on `file:`).
+### Module rules
 
-### Shared API and events
+- `window.LiferigData` is the pure data contract; `window.Liferig` is the shared API.
+- Share data between modules through `Liferig` getters and events. Do not reach into another module's private state or duplicate its math.
+- Events: `liferig:currencychange`, `pagechange`, `tabchange`, `datachange`, `orderchange`, and `resume` (all with the `liferig:` prefix).
+- Escape all user text with `Liferig.esc` or build it through DOM APIs. Journal HTML must go through `sanitizeJournalHtml` before storing or rendering. Insert pasted content as plain text, except Liferig's own clipboard format (`application/x-liferig`, or the older `application/x-lifeos`).
+- Do not weaken the sanitizer, clipboard safeguards, CSP, or headers to make a feature easier.
 
-- `window.Liferig` replaces the old `window.LifeOS`. There is no `LifeOS` alias.
-- `window.LiferigData` (from `public/liferig-data.js`) is the pure data contract.
-- Events are renamed from `lifeos:*` to `liferig:*`: `currencychange`, `pagechange`, `tabchange`, `datachange`, `orderchange`, `resume`.
-- Journal rich-text clipboard marker is now `application/x-liferig`; paste still accepts the old `application/x-lifeos` marker.
-- All user text must be escaped with `Liferig.esc` (or built via DOM APIs). Journal HTML must go through `sanitizeJournalHtml` before storing/rendering. Pasted content is inserted as plain text.
+## Data contract
 
-### Storage keys (`liferig-*`)
+### Storage keys
 
-Defined in `public/liferig-data.js` → `STORAGE`:
+Defined in `public/liferig-data.js` as `STORAGE`. Read them from there; never hard-code them.
 
-- `liferig-settings-v1`
-- `liferig-debt-v1`
-- `liferig-spending-v1`
-- `liferig-journal-v1`
-- `liferig-calendar-v1`
-- `liferig-nav-order-v1`
-- `liferig-backup-meta-v1` (device-local `lastBackupAt`; not in backup files)
-- `liferig-last-v1` (last page/tab/time)
-- `liferig-welcome-v1` (legacy cleanup; cleared on reset)
+- Durable, included in backups: `liferig-settings-v1`, `liferig-debt-v1`, `liferig-spending-v1`, `liferig-journal-v1`, `liferig-calendar-v1`, `liferig-nav-order-v1`
+- Device-local, not in backups: `liferig-backup-meta-v1` (last backup time), `liferig-last-v1` (last page), `liferig-welcome-v1` (legacy cleanup)
 
-Modules must read keys through `LiferigData.STORAGE` rather than hard-coded strings. When adding a durable module, add it to `STORAGE`, `SECTIONS`, `LEGACY_STORAGE` only if it existed under the old prefix, tests, and this file.
+A new durable module needs entries in `STORAGE` and `SECTIONS`, tests, and a line here. `LEGACY_STORAGE` is only for keys that existed under the old prefix.
 
-### Migration from `lifeos-*` (temporary compatibility)
+### Migration from `lifeos-*`
 
-`LiferigData.migrateLegacyStorage(storage)` runs before first read on every load. For each old/new key pair:
+`LiferigData.migrateLegacyStorage(storage)` runs on every load before anything reads storage:
 
-- If the new key exists, it wins and the stale old key is removed.
+- If the new key exists, it wins and the old key is removed.
 - If only the old key exists, its value is copied to the new key, then the old key is removed.
-- If storage is full on copy, the old entry is swapped in place; non-quota write errors leave old data untouched and report the key in `failed`.
-- Reset all data also clears every old key, metadata key, and any leftover legacy keys.
+- If storage is full, each entry is swapped in place. Any other write error leaves the old data untouched and reports the key in `failed`.
+- "Reset all data" also clears any leftover old keys.
 
-This compatibility can be removed later in one change: delete `LEGACY_STORAGE` and the head migration call, then update tests/docs. Old backups (`app: "life-os"`) remain a separate compatibility decision.
+To retire this later, delete `LEGACY_STORAGE` and the boot migration call, then update tests and docs. Support for old backup files is a separate decision.
 
-### Backup format (currently `app: "liferig"`, `formatVersion: 1`)
+### Backup format
 
 ```json
 {
@@ -129,46 +113,44 @@ This compatibility can be removed later in one change: delete `LEGACY_STORAGE` a
 }
 ```
 
-- Section keys are unchanged from Arda Wallet (`settings`, `debt`, `spending`, `journal`, `calendar`, `nav`).
-- Import accepts the current envelope and legacy envelopes with `app: "life-os"` and `formatVersion: 1`. `LiferigData.validateBackup` checks app id, format version, `data` object, and that every present known section is an object.
-- Legacy backups show "Older Arda Wallet backup from …" in the preview and restore into the new `liferig-*` keys.
-- Export filenames are `liferig-backup-YYYY-MM-DD.json` and `liferig-transactions-YYYY-MM-DD.csv`.
-- Reminders live in the calendar data with `type: "reminder"` and are managed through Daybook's UI/API. They are part of the `calendar` section of backups.
-- Do not change section keys or value shapes without bumping `BACKUP_FORMAT_VERSION` and adding migration/compatibility tests.
+- Import also accepts `app: "life-os"` with `formatVersion: 1`, labelled "Older Arda Wallet backup" in the preview.
+- `LiferigData.validateBackup` checks the app id, format version, `data` object, and that every known section present is an object.
+- Files are named `liferig-backup-YYYY-MM-DD.json` and `liferig-transactions-YYYY-MM-DD.csv`.
+- Reminders are stored in the `calendar` section with `type: "reminder"` and managed through Daybook.
+- Do not change section keys or value shapes without bumping `BACKUP_FORMAT_VERSION` and adding migration and compatibility tests.
 
 ### Origins and data
 
-Browser `localStorage` is scoped to the exact origin. The current origin is the `workers.dev` address. `liferig.app` will be a new, empty origin when first connected. Do not point it at the live app until the user has exported backups from the old origin and is ready to import them on the new one (and old-origin data is dealt with). This is a release/data migration, not a casual config tweak.
+Browser storage belongs to one exact origin, so `liferig.app` will start empty. Do not point it at the live app until there is an agreed plan for users to export from the old origin and import on the new one. This is a data migration, not a config tweak.
 
-## Privacy guarantees and how they are verified
+## Privacy enforcement
 
-- `index.html` has a strict CSP (`default-src 'none'`, `connect-src 'self'`, `form-action 'none'`, `base-uri 'none'`, no external sources). App code contains no absolute URLs, `fetch`, XHR, WebSocket, EventSource, sendBeacon, WebRTC, cookies, `sessionStorage`, or IndexedDB.
-- `sw.js` caches only the app's own static files; it ignores cross-origin requests and non-GET requests and stores no user data.
-- `wrangler.jsonc` is assets-only (no `main`, KV, D1, R2, Durable Objects, queues, analytics engine, services, vars, or routes).
-- `public/` may contain only the files on the allowlist in `scripts/verify-privacy.mjs`. Do not deploy docs/tests or put arbitrary files there.
-- `_headers` sets `noindex`, `nosniff`, frame denial, `no-referrer`, no-cache, and a `Permissions-Policy` that disables camera, microphone, geolocation, payment, and USB.
-- `.gitignore` excludes backups, exports, env files, local Wrangler state, and dependencies; the verifier also scans for suspicious backup/credential filenames in the repo.
-- Explain the hosting caveat accurately: Cloudflare, like any web host, processes standard request data to serve and protect the site; Liferig has no server code, database, or logging configuration to receive or store it.
+`npm test` runs `scripts/verify-privacy.mjs`, which checks that:
 
-## Working agreements
+- the CSP allows no external sources, and app code has no absolute URLs, network APIs, cookies, `sessionStorage`, or IndexedDB;
+- `sw.js` ignores cross-origin and non-GET requests and never touches user data;
+- `wrangler.jsonc` stays assets-only;
+- `public/` contains only allowlisted files;
+- `_headers` keeps its security headers, and no backup or credential files are in the repository.
 
-- `main` is always deployable and is the Cloudflare production branch. Work on short-lived branches; open a pull request; merge when CI passes and the change is reviewed/tested.
-- One writer per checkout at a time. Use separate worktrees only when genuinely parallel.
-- Expose data between modules through `Liferig` getters/events. Do not reach into another module's private state or duplicate its math.
-- Keep each module's markup, script IIFE, and related CSS together. A small UI-only pass may follow a feature change, but don't let two writers edit the same checkout concurrently.
-- Update `AGENTS.md` only when facts about architecture, commands, storage/deploy, or rules change. Keep task notes in issues/PRs.
-- Prefer small, focused PRs. Include a "Verified" section (tests run, manual checks, screenshots for UI) and complete `.github/pull_request_template.md`.
-- Before finishing: run `npm test`; when UI changed, check the affected screens at desktop and mobile widths and report what you verified.
-- No new runtime dependencies or build step without explicit approval. A single static HTML app is a feature: it keeps the privacy story auditable.
-- Do not weaken `sanitizeJournalHtml`, clipboard safeguards, CSP, or headers to make a feature easier.
-- Git commit messages: short imperative summary; explain the "why" in the PR.
-- Never force-push `main`, never commit on a detached head, and never rewrite shared history without explicit maintainer approval.
-- Local agent prompts/tooling are intentionally untracked. Do not add them, or references to them, to this repository.
+When describing hosting, be accurate: Cloudflare, like any web host, processes standard request data to serve and protect the site. Liferig has no server code, database, or logging configuration that receives or stores it.
+
+## Workflow
+
+- `main` is the production branch. Merging to it deploys automatically through Cloudflare Workers Builds (`npm ci`, then `npx wrangler deploy`). Build history is in the Worker's Deployments area.
+- `main` is protected: changes need a pull request with a passing `test` check. Force-pushes and deletion are blocked.
+- Use short-lived branches and small, focused PRs. Complete the pull request template, including what you verified.
+- Before finishing, run `npm test`. If the UI changed, check the affected screens at desktop and mobile widths.
+- One writer per checkout at a time. Use separate worktrees only for genuinely parallel work.
+- Commit messages are short imperative summaries; explain the "why" in the PR.
+- Never commit on a detached head or rewrite shared history without explicit maintainer approval.
+- Update this file only when architecture, commands, storage, deployment, or rules change. Keep task notes in issues and PRs.
+- Personal AI agent configuration stays untracked. Do not commit it.
 
 ## Open decisions
 
-- Choose a license before inviting reuse/contributions (public ≠ open source).
-- When and how to connect `liferig.app` and migrate users/data from the existing `workers.dev` origin.
-- When to retire `lifeos-*` local migration and legacy `life-os` backup support.
-- Final logo/icon artwork (current wordmark is a typographic placeholder with the existing mark; icons use the old mark).
-- Whether to enable Cloudflare PR preview builds (production Workers Builds is connected and working).
+- License. Public is not the same as open source; do not add one without the user's decision.
+- When and how to connect `liferig.app` and move existing users' data.
+- When to retire `lifeos-*` migration and `life-os` backup support.
+- Final logo and icon artwork. The current art is provisional.
+- Whether to enable Cloudflare preview builds for PRs.
