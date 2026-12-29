@@ -18,6 +18,8 @@ LifeRig is served as static files by Cloudflare Workers. There is no application
 
 Like any web host, Cloudflare processes standard request information (such as IP address, browser headers, and requested URL) to deliver and protect the service. LifeRig has no backend, bindings, or logging configuration that receives or stores that information. No LifeRig-specific analytics or tracking is configured.
 
+Cloudflare also adds its own network error reporting headers (`NEL` and `Report-To`) to the site. Because of them, some browsers may tell Cloudflare when a connection to the site fails. These reports come from the browser, not from LifeRig's code. They describe the failed connection, such as the address requested and the type of error, and never include anything you enter in the app.
+
 When you install LifeRig as an app, your browser/OS may make requests to the host to check for app updates. Those are ordinary requests for the static app files.
 
 ## Tracking and third parties

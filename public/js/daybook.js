@@ -761,17 +761,23 @@
     window.Liferig.navigate("journal"); // entering Journal shows the list first
     openEntry(id);
   };
+  window.Liferig.openNote = (id) => {
+    state.kind = "note"; catFilter = "all"; save();
+    window.Liferig.openJournalEntry(id);
+  };
   window.Liferig.getJournalSummary = () => {
     let lastEntryAt = 0, wroteToday = false, thisWeek = 0;
     const todayKey = dayKey(Date.now());
     const ws = weekStartTs(Date.now());
-    const mine = state.entries.filter((e) => e.kind === "journal");
+    const mine = active(state.entries).filter((e) => e.kind === "journal");
     mine.forEach((e) => {
       if (e.createdAt > lastEntryAt) lastEntryAt = e.createdAt;
       if (dayKey(e.createdAt) === todayKey) wroteToday = true;
       if (e.createdAt >= ws) thisWeek++;
     });
-    return { count: mine.length, hasAny: mine.length > 0, wroteToday: wroteToday, thisWeek: thisWeek, lastEntryAt: lastEntryAt };
+    const notes = active(state.entries).filter((e) => e.kind === "note").sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 8)
+      .map((e) => ({ id: e.id, title: e.title || "Untitled", snippet: snippetOf(e) || "No text yet" }));
+    return { count: mine.length, hasAny: mine.length > 0, wroteToday: wroteToday, thisWeek: thisWeek, lastEntryAt: lastEntryAt, notes: notes };
   };
 
   load();

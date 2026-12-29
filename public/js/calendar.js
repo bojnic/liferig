@@ -356,18 +356,25 @@
     els.dayEmpty.hidden = rows.length > 0;
     els.dayItems.innerHTML = rows.join("");
 
-    // coming up: upcoming events + future projected debt milestones (max 8)
+    const coming = upcomingRows();
+    els.upcomingEmpty.hidden = coming.length > 0;
+    els.upcoming.innerHTML = coming.join("");
+  }
+
+  // Coming up: events, bills and debt payments, and projected debt milestones (max 8).
+  // Home shows the same rows.
+  function upcomingRows() {
+    const today = todayIso();
     const upcomingEvents = state.events.filter((e) => e.date >= today && !e.done).sort(compareEvents);
-    const upcomingMarks = allMilestones.filter((m) => m.date >= today);
+    const upcomingMarks = debtMilestones().filter((m) => m.date >= today);
     const soon = isoOf(new Date(Date.now() + 14 * 86400000));
-    const combined = []
+    return []
       .concat(moneyMarks(today, soon).map((m) => ({ date: m.date, time: "", html: moneyRowHtml(m, true), order: 0 })))
       .concat(upcomingEvents.map((e) => ({ date: e.date, time: e.time || "", html: upcomingEventHtml(e), order: 1 })))
       .concat(upcomingMarks.map((m) => ({ date: m.date, time: "", html: debtRowHtml(m, true), order: 0 })))
       .sort((a, b) => (a.date !== b.date ? (a.date < b.date ? -1 : 1) : (a.time !== b.time ? (a.time < b.time ? -1 : 1) : a.order - b.order)))
-      .slice(0, 8);
-    els.upcomingEmpty.hidden = combined.length > 0;
-    els.upcoming.innerHTML = combined.map((c) => c.html).join("");
+      .slice(0, 8)
+      .map((c) => c.html);
   }
 
   // ---------- editor ----------
@@ -526,7 +533,7 @@
       toast("Event removed");
     }
   });
-  els.upcoming.addEventListener("click", (e) => {
+  function openUpcoming(e) {
     const mon = e.target.closest("button[data-cal-money]");
     if (mon) { openMoney(mon.dataset.calMoney); return; }
     const btn = e.target.closest("button[data-cal-goto]");
@@ -536,7 +543,12 @@
     renderCalendar();
     const card = state.view === "month" ? $("cal-day-card") : $("cal-card");
     if (card && card.scrollIntoView) card.scrollIntoView({ block: "nearest" });
-  });
+  }
+  els.upcoming.addEventListener("click", openUpcoming);
+  window.Liferig.openUpcoming = (e) => {
+    if (e.target.closest("button[data-cal-goto]")) window.Liferig.navigate("calendar");
+    openUpcoming(e);
+  };
   function step(n) {
     if (state.view === "month") {
       const today = todayIso();
@@ -633,12 +645,11 @@
   window.Liferig.getCalendarSummary = () => {
     const today = todayIso();
     const upcoming = state.events.filter((e) => e.date >= today && !e.done).sort(compareEvents);
-    const next = upcoming[0];
     return {
       count: state.events.length,
       upcomingCount: upcoming.length,
       todayCount: state.events.filter((e) => e.date === today).length,
-      next: next ? { title: next.title, meta: formatWhen(next) + " \u00b7 " + (TYPE_LABELS[next.type] || "Event") } : null
+      rows: upcomingRows()
     };
   };
 
