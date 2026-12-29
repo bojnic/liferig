@@ -622,6 +622,26 @@
     if (window.innerWidth > 700) closeMenu();
   });
 
+  // ---------- tab names ----------
+  // The card's title sits under the current tab, as far as the card's edges allow
+  const tabTitles = Array.from(document.querySelectorAll(".tab-title"));
+  function placeTabTitles() {
+    tabTitles.forEach((title) => {
+      const tab = title.closest("[id^='page-']").querySelector(".tab-btn.active");
+      if (!tab || !tab.offsetWidth || !title.offsetWidth) return; // not on screen
+      const head = title.parentNode, box = head.getBoundingClientRect(), css = getComputedStyle(head);
+      const at = tab.getBoundingClientRect(), width = title.getBoundingClientRect().width;
+      const left = box.left + parseFloat(css.paddingLeft), room = box.right - parseFloat(css.paddingRight) - width - left;
+      const x = Math.max(0, Math.min(at.left + at.width / 2 - width / 2 - left, room));
+      title.style.transform = "translateX(" + x.toFixed(1) + "px)";
+    });
+  }
+  // Runs when any of these appears or changes size: a new tab, page, text size or screen width
+  const tabWatch = new ResizeObserver(placeTabTitles);
+  tabTitles.forEach((title) => { tabWatch.observe(title); tabWatch.observe(title.parentNode); });
+  document.querySelectorAll(".tab-btn").forEach((b) => tabWatch.observe(b, { box: "border-box" }));
+  document.querySelectorAll(".tab-bar").forEach((b) => b.addEventListener("scroll", placeTabTitles, { passive: true }));
+
   // ---------- toast (shared with the other modules) ----------
   let toastTimer = null;
   function toast(msg, always) {

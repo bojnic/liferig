@@ -224,6 +224,7 @@
       const on = b.dataset.jrkind === state.kind;
       b.classList.toggle("active", on);
       b.setAttribute("aria-selected", String(on));
+      if (on) $("jr-head").textContent = b.textContent;
     });
     renderCats();
     const rem = state.kind === "reminder";

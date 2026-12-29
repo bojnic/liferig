@@ -30,17 +30,13 @@
   --danger-soft: #FAEAE8;
   --warning: #8A5400;
   --warning-soft: #FBF1D6;
-  --cal-event: #37719B;
-  --cal-reminder: #0F766E;
-  --cal-bill: #B5382C;
-  --cal-birthday: #7C3AED;
-  --cal-other: #6B7280;
-  --cal-journal: #5B9440;
-  --cal-debt: #9A5B00;
+  /* Calendar colors. The choices are named, and each works on light and dark. */
+  --pal-blue: #37719B; --pal-cyan: #0B7C97; --pal-teal: #0F766E; --pal-green: #4F8636; --pal-gold: #9A5B00; --pal-orange: #BF4E0B; --pal-brown: #7A5540; --pal-red: #B5382C; --pal-pink: #B3307A; --pal-purple: #7C3AED; --pal-indigo: #4450B8; --pal-gray: #6B7280;
+  --cal-event: var(--pal-blue); --cal-reminder: var(--pal-teal); --cal-birthday: var(--pal-purple); --cal-bill: var(--pal-red);
+  --cal-debt: var(--pal-gold); --cal-journal: var(--pal-green); --cal-other: var(--pal-gray);
   --shadow: 0 1px 3px rgba(20,30,35,.07);
-  /* Card frames: thick on main cards, thinner on small ones */
-  --card-edge: 6px;
-  --card-edge-small: 4px;
+  /* Card frame thickness, the same on Home and inside modules */
+  --card-edge: 4px;
   --card-radius: 16px;
   --gap: 18px; /* space between cards, everywhere */
   --frame: var(--border);
@@ -68,13 +64,7 @@
   --danger-soft: #43292A;
   --warning: #EFC25E;
   --warning-soft: #3D3420;
-  --cal-event: #7FB4DB;
-  --cal-reminder: #4FC4B8;
-  --cal-bill: #F2907F;
-  --cal-birthday: #C79BFA;
-  --cal-other: #9AA1AD;
-  --cal-journal: #A6D26A;
-  --cal-debt: #EFC25E;
+  --pal-blue: #7FB4DB; --pal-cyan: #67D3EE; --pal-teal: #4FC4B8; --pal-green: #A6D26A; --pal-gold: #EFC25E; --pal-orange: #F7A35C; --pal-brown: #CBA68C; --pal-red: #F2907F; --pal-pink: #F48FC0; --pal-purple: #C79BFA; --pal-indigo: #9AA6F7; --pal-gray: #9AA1AD;
   --shadow: 0 1px 3px rgba(0,0,0,.3);
   --frame-calendar: #62639A;
   --frame-journal: #94793A;
@@ -267,10 +257,7 @@ main { flex: 1; padding: 32px 40px; max-width: 920px; min-width: 0; }
 h1 { font-size: 1.6rem; margin-bottom: 4px; }
 .subtitle { color: var(--text-muted); }
 /* On big screens every page starts beside the sidebar and is the same width: two cards
-   across. Home gets a third column when all three cards fit in one row. */
-@media (min-width: 1372px) {
-  :root:not([data-off~="calendar"], [data-off~="journal"], [data-off~="spending"]) main:has(> #page-home:not([hidden])) { max-width: 1350px; }
-}
+   across, including on Home. */
 /* Card grid: cards are one column (.half) or the full width, and cards that share a
    row share a height. A leftover half card fills its row. */
 .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(19rem, 40%)), 1fr)); gap: var(--gap); margin-bottom: var(--gap); }
@@ -279,9 +266,7 @@ h1 { font-size: 1.6rem; margin-bottom: 4px; }
 .card-grid > .half { grid-column: auto; }
 .card-grid > .half:nth-last-child(1 of .half:not([hidden])):nth-child(odd of .half:not([hidden])) { grid-column: 1 / -1; }
 @media (min-width: 701px) { .half .row input:not([type="checkbox"]), .half .row select { width: 48%; min-width: 0; flex: none; } }
-/* Thick frames are for Home. Cards inside a module use the thinner one. */
-main > div:not(#page-home) { --card-edge: var(--card-edge-small); }
-/* Every page header is as tall as Home's, which has the date under its title */
+/* Every page header is the same height. Home's can have a name under its title. */
 .home-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: calc(3.9rem + 4px); margin-bottom: 20px; }
 .home-top .btn { flex-shrink: 0; }
 .home-top > h1 { margin-bottom: 0; }
@@ -298,6 +283,7 @@ main > div:not(#page-home) { --card-edge: var(--card-edge-small); }
 .min-section:not([open]) > summary { margin-bottom: -7px; }
 
 .section {
+  --card-head-bg: color-mix(in srgb, var(--frame) 32%, var(--surface));
   background: var(--surface);
   --frame-line: color-mix(in srgb, var(--frame) 80%, var(--text));
   border: var(--card-edge) solid var(--frame);
@@ -306,10 +292,17 @@ main > div:not(#page-home) { --card-edge: var(--card-edge-small); }
   margin-bottom: var(--gap);
   box-shadow: inset 0 0 0 1px var(--frame-line), 0 0 0 1px var(--frame-line), var(--shadow);
 }
-/* The title sits in its own strip, like the name bar on a trading card */
-.section > h2:first-child:not(.jr-read-title), .section > .section-head:first-child, .section > .home-card-head, .min-section > summary {
+/* The title sits in its own strip, like the name bar on a trading card.
+   It fills the card up to the border on top and both sides. */
+.section > h2:first-child:not(.jr-read-title), .section > .section-head:first-child, .section > .home-card-head {
+  min-height: 42px; margin: -17px -19px 14px; padding: 8px 19px;
+  background: var(--card-head-bg);
+  border: none; border-bottom: 1px solid var(--frame-line);
+  border-radius: calc(var(--card-radius) - var(--card-edge)) calc(var(--card-radius) - var(--card-edge)) 0 0;
+}
+.min-section > summary {
   min-height: 42px; margin: -7px -9px 14px; padding: 6px 12px;
-  background: color-mix(in srgb, var(--frame) 32%, var(--surface));
+  background: var(--card-head-bg);
   border: 1px solid var(--frame-line); border-radius: 8px;
 }
 .section > .section-head:first-child:has(> .btn:not([hidden])) { padding-right: 6px; }
@@ -410,6 +403,9 @@ textarea { resize: vertical; width: 100%; display: block; }
   margin-bottom: var(--gap);
 }
 .section > .summary-grid { gap: 10px; margin-bottom: 0; }
+#bill-stats, #debt-summary { margin-bottom: 14px; }
+.fold-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 12px; margin-bottom: 8px; }
+.fold-head h3 { margin: 0; font-size: 1rem; }
 .stat {
   background: var(--bg);
   border: 1px solid var(--border);
@@ -591,6 +587,7 @@ textarea { resize: vertical; width: 100%; display: block; }
    current tab can open into it; the others stop just above. */
 .tab-bar {
   --frame-line: color-mix(in srgb, var(--frame) 80%, var(--text));
+  --card-head-bg: color-mix(in srgb, var(--frame) 32%, var(--surface));
   position: relative; z-index: 1; display: flex; align-items: flex-end; gap: 5px;
   margin-bottom: calc(-1px - var(--card-edge)); padding: 1px 18px 0; overflow-x: auto; scrollbar-width: none;
 }
@@ -605,9 +602,14 @@ textarea { resize: vertical; width: 100%; display: block; }
 @media (hover: hover) and (pointer: fine) { .tab-btn:not(.active):hover { background: color-mix(in srgb, var(--frame) 60%, var(--surface)); } }
 .tab-btn.active {
   margin: 0 1px; padding: 8px 16px calc(var(--card-edge) + 6px); border: var(--card-edge) solid var(--frame); border-bottom: none; border-radius: 12px 12px 0 0;
-  background: var(--surface); font-weight: 700;
-  box-shadow: 0 0 0 1px var(--frame-line), inset 0 1px var(--frame-line), inset 1px 0 var(--frame-line), inset -1px 0 var(--frame-line);
+  background: var(--card-head-bg); font-weight: 700; color: transparent;
+  box-shadow: inset 0 1px var(--frame-line), inset 1px 0 var(--frame-line), inset -1px 0 var(--frame-line);
 }
+/* core.js moves the title sideways to sit under the current tab */
+.tab-title { white-space: nowrap; }
+/* The add button has its own line, between the totals and the list */
+.add-line { margin: 14px 0; }
+.add-line:has(+ :is([hidden], :empty)) { margin-bottom: 0; }
 .stat-value.val-pos { color: var(--success); }
 .stat-value.val-neg { color: var(--danger); }
 .amt-income { color: var(--success); }
@@ -801,30 +803,36 @@ main .editor { padding: 16px; border: 2px solid var(--accent); border-radius: 10
 .logo-home:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
 
 /* Card order is driven by the sidebar/drawer order (see orderHomeCards() in JS).
-   3 columns on wide screens, 2 on medium, 1 on phones. Every card is the same size:
-   as tall as the fullest one, and never shorter than 32rem. */
-.home-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(19rem, 30%)), 1fr)); grid-auto-rows: 1fr; gap: 30px var(--gap); padding-bottom: 20px; }
-.home-grid > .home-card { min-height: 32rem; }
-/* Rows fill the space between a card's picture and its buttons. Rows that don't fit
-   wrap into a second column, which is cut off (see fitRows in home.js). */
-.home-list { flex: 1 1 0; min-height: calc(5.1rem + 50px); display: flex; flex-flow: column wrap; align-content: flex-start; gap: 8px; overflow: hidden; }
+   At most 2 columns; each card is as tall as its own content. Rows are 1px tracks
+   and each card spans its height (see layoutCards in home.js), so a short card lets
+   the next one rise into the space below it instead of stretching or leaving a gap. */
+.home-grid {
+  --home-row-gap: 30px;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(19rem, 40%)), 1fr));
+  grid-auto-rows: 1px; column-gap: var(--gap); row-gap: 0; align-items: start; padding-bottom: 20px;
+}
+.home-list { display: flex; flex-direction: column; gap: 8px; }
 .home-list > .cal-row { flex: none; width: 100%; }
 .home-list > .cal-row-btn:focus-visible { outline-offset: -2px; }
 .home-list .cal-row-title, .home-list .cal-row-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .home-list .t-note { background: var(--frame); }
+/* Calendar: today's events look the way they do in the week view */
+.wk-items.home-day { flex-flow: column nowrap; justify-content: flex-start; }
+.home-day .tg-pill { flex: none; width: 100%; }
+#home-cal-empty:not([hidden]) + .home-day { margin-top: 10px; }
+.home-count { margin-top: 8px; }
 .home-rem.late .cal-row-title, .home-rem.late .cal-row-sub, .home-due.late { color: var(--danger); }
 .home-rem.late .cal-dot { background: var(--danger); }
 .home-line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; margin-bottom: 10px; }
 /* On phones the shape turns on its side: wider than tall, with a slimmer picture.
    Finances shows only the month there; debts are one tap away. */
 @media (max-width: 700px) {
-  .home-grid > .home-card { min-height: 18rem; }
   .home-grid .card-art { aspect-ratio: 340 / 56; margin-bottom: 10px; }
   .home-grid .home-card-foot { padding-top: 10px; }
-  .home-list { min-height: calc(5.1rem + 32px); gap: 6px; }
+  .home-list { gap: 6px; }
+  .wk-items.home-day .tg-pill { padding: 6px 10px; }
   .home-list > .cal-row { padding: 5px 10px; }
   .home-line { margin-bottom: 6px; }
-  .home-rem ~ .home-rem { display: none; }
   #home-sp-count, #home-debt-date, #home-debt-interest, #home-debt-body .home-pair,
   #home-sp-body:not([hidden]) ~ :is(.home-split, #home-debt-empty, #home-debt-body) { display: none; }
   #home-sp-body { display: grid; grid-template-columns: 1fr auto; align-items: baseline; }
@@ -873,6 +881,9 @@ main .editor { padding: 16px; border: 2px solid var(--accent); border-radius: 10
 .home-card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
 .home-card-head h2 { margin-bottom: 0; }
 .home-card-tag { font-size: .8rem; font-weight: 600; color: var(--text); }
+.home-cal-date { padding: 0; border: none; background: none; font: inherit; font-size: .8rem; font-weight: 600; color: var(--text); cursor: pointer; white-space: nowrap; }
+.home-cal-date:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+@media (hover: hover) and (pointer: fine) { .home-cal-date:hover { text-decoration: underline; } }
 .home-metric-label { font-size: .8rem; font-weight: 600; color: var(--text-muted); }
 .home-metric { font-size: 1.75rem; font-weight: 700; line-height: 1.2; margin: 2px 0 4px; overflow-wrap: anywhere; }
 .home-metric.val-pos { color: var(--success); }
@@ -922,7 +933,7 @@ main .editor { padding: 16px; border: 2px solid var(--accent); border-radius: 10
 .jr-item-top { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 10px; flex-wrap: wrap; }
 .jr-item-title { font-weight: 700; font-size: 1rem; overflow-wrap: anywhere; }
 .jr-item-title.untitled { color: var(--text-muted); font-weight: 600; }
-.jr-item-date { font-size: .8rem; color: var(--text-muted); white-space: nowrap; }
+.jr-item-date { font-size: .8rem; color: var(--text-muted); }
 .jr-item-snippet { font-size: .86rem; color: var(--text-muted); margin-top: 4px; overflow-wrap: anywhere; line-height: 1.5; }
 
 .jr-editor-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
@@ -985,7 +996,7 @@ main:has(#jr-editor-view:not([hidden])):has(#page-journal:not([hidden])) { paddi
 .jr-format-bar .jr-word-count { margin-left: auto; padding: 0 8px; white-space: nowrap; }
 @media (max-width: 460px) { .jr-format-bar .jr-word-count { display: none; } .jr-format-bar .ed-btn { flex: 1 0 auto; } }
 #page-journal:has(#jr-editor-view:not([hidden])) > .home-top, #page-journal:has(#jr-read-view:not([hidden])) > .home-top { display: none; }
-#page-calendar:has(#cal-editor-view:not([hidden])) #cal-new-btn { display: none; }
+#page-calendar:has(:is(#cal-editor-view, #cal-kinds-view):not([hidden])) #cal-new-btn { display: none; }
 .jr-write input[type="text"].jr-title-input { background: transparent; border: none; border-bottom: 1px solid var(--border); border-radius: 0; padding: 6px 0; font-size: 1.35rem; }
 .jr-write input[type="text"].jr-title-input:focus { outline: none; border-bottom-color: var(--accent); }
 .jr-read-title { font-size: 1.4rem !important; line-height: 1.3; margin-bottom: 4px !important; overflow-wrap: anywhere; }
@@ -1034,6 +1045,7 @@ main:has(#jr-editor-view:not([hidden])):has(#page-journal:not([hidden])) { paddi
 }
 .t-event { --c: var(--cal-event); } .t-reminder { --c: var(--cal-reminder); } .t-bill { --c: var(--cal-bill); } .t-birthday { --c: var(--cal-birthday); }
 .t-other { --c: var(--cal-other); } .t-journal { --c: var(--cal-journal); } .t-debt { --c: var(--cal-debt); }
+.t-pal-blue { --c: var(--pal-blue); } .t-pal-cyan { --c: var(--pal-cyan); } .t-pal-teal { --c: var(--pal-teal); } .t-pal-green { --c: var(--pal-green); } .t-pal-gold { --c: var(--pal-gold); } .t-pal-orange { --c: var(--pal-orange); } .t-pal-brown { --c: var(--pal-brown); } .t-pal-red { --c: var(--pal-red); } .t-pal-pink { --c: var(--pal-pink); } .t-pal-purple { --c: var(--pal-purple); } .t-pal-indigo { --c: var(--pal-indigo); } .t-pal-gray { --c: var(--pal-gray); }
 
 /* Day and week by the hour */
 .tg-head, .tg-all, .tg-body { display: grid; grid-template-columns: 3.1rem repeat(var(--days), minmax(0, 1fr)); }
@@ -1048,7 +1060,7 @@ main:has(#jr-editor-view:not([hidden])):has(#page-journal:not([hidden])) { paddi
 .tg-col { position: relative; border-left: 1px solid var(--border); background-image: linear-gradient(var(--border) 1px, transparent 1px); background-size: 100% var(--hour); cursor: pointer; }
 .tg-body { margin-top: 10px; border-bottom: 1px solid var(--border); --hour: 3rem; }
 .tg-ev { position: absolute; overflow: hidden; padding: 3px 6px; border: 1px solid var(--surface); border-left: 4px solid var(--c); border-radius: 7px; background: color-mix(in srgb, var(--c) 22%, var(--surface)); color: var(--text); font: inherit; font-size: .82rem; line-height: 1.3; text-align: left; cursor: pointer; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; }
-.tg-ev strong { font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.tg-ev strong { flex-shrink: 0; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .tg-ev.short { flex-direction: row; gap: 6px; align-items: center; padding-top: 0; padding-bottom: 0; white-space: nowrap; }
 .tg-ev span { color: var(--text-muted); font-size: .8rem; }
 .tg-ev.short strong { flex: 0 1 auto; min-width: 3em; }
@@ -1088,18 +1100,26 @@ main:has(#jr-editor-view:not([hidden])):has(#page-journal:not([hidden])) { paddi
 }
 .cal-cell.today .cal-daynum { background: var(--accent); color: var(--on-accent); font-weight: 700; }
 .cal-dots { display: flex; gap: 2px; flex-wrap: wrap; justify-content: center; min-height: 6px; }
-.cal-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; flex-shrink: 0; background: var(--cal-other); }
-.cal-dot.t-event { background: var(--cal-event); }
-.cal-dot.t-reminder { background: var(--cal-reminder); }
-.cal-dot.t-bill { background: var(--cal-bill); }
-.cal-dot.t-birthday { background: var(--cal-birthday); }
-.cal-dot.t-other { background: var(--cal-other); }
-.cal-dot.t-journal { background: var(--cal-journal); }
-.cal-dot.t-debt { background: var(--cal-debt); }
+.cal-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; flex-shrink: 0; background: var(--c, var(--cal-other)); }
 .cal-more { font-size: .7rem; line-height: 1; color: var(--text-muted); }
 
-.cal-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: .8rem; color: var(--text-muted); }
-.cal-legend-item { display: inline-flex; align-items: center; gap: 5px; }
+.cal-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 14px; font-size: .8rem; color: var(--text-muted); }
+.cal-legend-item { display: inline-flex; align-items: center; gap: 5px; overflow-wrap: anywhere; }
+.cal-legend .link-btn { padding: 4px 6px; margin: -4px 0; font-weight: 600; }
+
+/* Calendars list */
+.kind-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 60px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.kind-swatch { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--control); border-radius: 10px; background: var(--bg); cursor: pointer; }
+.kind-swatch span, .kind-colors span { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--c); }
+.kind-name { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.kind-name span { font-size: .8rem; color: var(--text-muted); }
+.kind-row > input[type="text"] { flex: 1 1 110px; width: auto; min-width: 0; }
+.kind-colors { flex: 1 0 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(7.2rem, 1fr)); gap: 6px; padding-bottom: 6px; }
+.kind-colors button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text); font: inherit; font-size: .88rem; text-align: left; cursor: pointer; }
+.kind-colors button[aria-pressed="true"] { border: 2px solid var(--accent); padding: 5px 9px; font-weight: 700; }
+.kind-swatch:focus-visible, .kind-colors button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.kind-new { margin-top: 14px; }
+#cal-kinds-title:focus { outline: none; }
 
 .cal-day-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
 .cal-day-head h2 { margin-bottom: 0; font-size: 1rem; }
@@ -1198,7 +1218,10 @@ main:has(#jr-editor-view:not([hidden])):has(#page-journal:not([hidden])) { paddi
   .row { flex-direction: column; align-items: flex-start; }
   input[type="text"], input[type="email"], input[type="number"], input[type="date"], input[type="time"], select, textarea { width: 100%; min-width: 0; }
   .section { padding: 13px 11px; }
-  .section > h2:first-child:not(.jr-read-title), .section > .section-head:first-child, .section > .home-card-head, .min-section > summary { margin-left: -5px; margin-right: -5px; }
+  .section > h2:first-child:not(.jr-read-title), .section > .section-head:first-child, .section > .home-card-head {
+    margin: -13px -11px 12px; padding: 7px 11px;
+  }
+  .min-section > summary { margin-left: -5px; margin-right: -5px; }
   .card-art { width: calc(100% + 10px); margin-left: -5px; margin-right: -5px; }
   .btn.small, .seg-btn, .ed-btn, .nav-close { min-height: 40px; }
   .plan-controls { grid-template-columns: 1fr; }

@@ -1,7 +1,7 @@
 {
  "app": "liferig",
  "formatVersion": 1,
- "exportedAt": "2026-12-29T08:40:14.849Z",
+ "exportedAt": "2026-12-29T11:39:29.701Z",
  "data": {
   "settings": {
    "name": "Pat Placeholder",
@@ -3178,6 +3178,45 @@
     },
     {
      "id": "cal_26",
+     "title": "Goose patrol",
+     "date": "2026-12-29",
+     "time": "16:00",
+     "end": "16:30",
+     "type": "event",
+     "notes": "Bring bread. Do not make eye contact.",
+     "done": false,
+     "createdAt": 1795965000000,
+     "updatedAt": 1795965000000,
+     "cal": "own_goose"
+    },
+    {
+     "id": "cal_27",
+     "title": "Ukulele practice (windows closed)",
+     "date": "2027-01-01",
+     "time": "18:00",
+     "end": "19:00",
+     "type": "event",
+     "notes": "",
+     "done": false,
+     "createdAt": 1795965000000,
+     "updatedAt": 1795965000000,
+     "cal": "own_uke"
+    },
+    {
+     "id": "cal_28",
+     "title": "Ukulele practice (windows closed)",
+     "date": "2027-01-08",
+     "time": "18:00",
+     "end": "19:00",
+     "type": "event",
+     "notes": "",
+     "done": false,
+     "createdAt": 1795965000000,
+     "updatedAt": 1795965000000,
+     "cal": "own_uke"
+    },
+    {
+     "id": "cal_29",
      "title": "Improv class (was not told in advance)",
      "date": "2026-11-25",
      "time": "18:30",
@@ -3188,7 +3227,26 @@
      "createdAt": 1795965000000,
      "updatedAt": 1795965000000
     }
-   ]
+   ],
+   "calendars": [
+    {
+     "id": "own_goose",
+     "name": "Goose watch",
+     "color": "orange"
+    },
+    {
+     "id": "own_uke",
+     "name": "Ukulele",
+     "color": "pink"
+    }
+   ],
+   "colors": {
+    "other": "indigo"
+   },
+   "names": {
+    "other": "Odd occasions"
+   },
+   "removed": []
   }
  }
 }

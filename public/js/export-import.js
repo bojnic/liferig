@@ -5,6 +5,8 @@
    - Import backup: validate, preview, then replace all data and
      reload every module via Liferig.reloadAllData()
    - Older Arda Wallet backups (app "life-os") still import; see liferig-data.js
+   - Load data: the made-up test data from sample-data.js, through the same
+     preview and replace steps as a backup
    - Export transactions as CSV (spreadsheet friendly)
    - Reset all data (two-step inline confirm)
    ============================================================ */
@@ -17,7 +19,7 @@
   const META_KEY = STORAGE.backupMeta;
   const { toast } = window.Liferig;
   const $ = (id) => document.getElementById(id);
-  let pendingBackup = null;
+  let pendingBackup = null, pendingDone = ""; // pendingDone = what to say once it's in
   let resetArmed = false;
 
   // ---------- small helpers ----------
@@ -136,14 +138,27 @@
     catch (e) { showImportError("That file isn't valid JSON, so it can't be read as a backup."); return; }
     const problem = validateBackup(env);
     if (problem) { showImportError(problem); return; }
-    pendingBackup = env;
     const when = env.exportedAt ? new Date(env.exportedAt) : null;
     const whenLabel = when && !isNaN(when.getTime())
       ? when.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) + ", " + when.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })
       : "unknown date";
-    $("backup-preview-title").textContent = (isLegacyBackup(env) ? "Older Arda Wallet backup from " : "Backup from ") + whenLabel;
+    showPreview(env, (isLegacyBackup(env) ? "Older Arda Wallet backup from " : "Backup from ") + whenLabel, "Backup restored");
+  }
+  function showPreview(env, title, done) {
+    pendingBackup = env; pendingDone = done;
+    $("backup-error").hidden = true;
+    $("backup-preview-title").textContent = title;
     $("backup-preview-summary").textContent = summarizeBackup(env.data);
     $("backup-preview").hidden = false;
+  }
+
+  // Looks and module choices stay as they are; everything else is replaced
+  function loadSample() {
+    const env = window.LiferigSample.makeSample(), nav = readStore(STORAGE.nav);
+    env.data.settings = Object.assign({}, readStore(STORAGE.settings), env.data.settings);
+    if (isObject(nav)) env.data.nav = nav;
+    showPreview(env, "Test data (all made up)", "Test data loaded");
+    $("backup-apply").focus();
   }
 
   function cancelImport() {
@@ -177,7 +192,7 @@
     $("backup-file").value = "";
     window.Liferig.reloadAllData();
     renderStatus();
-    toast("Backup restored");
+    toast(pendingDone);
   }
 
   // ---------- transactions CSV export ----------
@@ -245,6 +260,7 @@
     if (m !== "spending") {
       let c = {};
       try { c = JSON.parse(localStorage.getItem(STORAGE.calendar) || "{}") || {}; } catch (e) {}
+      if (m === "calendar") ["calendars", "colors", "names", "removed"].forEach((k) => delete c[k]);
       c.events = (Array.isArray(c.events) ? c.events : []).filter((x) => x && (x.type === "reminder") === (m === "calendar"));
       window.Liferig.store(STORAGE.calendar, c);
     }
@@ -271,6 +287,7 @@
   });
   $("backup-apply").addEventListener("click", applyPendingBackup);
   $("backup-cancel").addEventListener("click", cancelImport);
+  $("backup-sample").addEventListener("click", loadSample);
   $("backup-csv").addEventListener("click", exportTransactionsCsv);
   $("backup-reset").addEventListener("click", () => setResetArmed(true));
   $("backup-reset-cancel").addEventListener("click", () => setResetArmed(false));

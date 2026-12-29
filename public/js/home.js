@@ -26,8 +26,8 @@
     let s = {};
     try { s = JSON.parse(localStorage.getItem(window.LiferigData.STORAGE.settings) || "{}") || {}; } catch (e) {}
     const name = String(s.name || "").trim();
-    const today = new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
-    $("home-sub").textContent = (name ? name + " \u00b7 " : "") + today;
+    $("home-sub").textContent = name;
+    $("home-sub").hidden = !name;
   }
 
   // The eye hides every amount on the card. It resets to your Settings choice
@@ -109,25 +109,39 @@
     return "on " + d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
   }
 
-  // A list shows as many whole rows as its card has room for. The rest wrap into a
-  // column that is out of sight, so keep the keyboard and screen readers out of it.
-  function fitRows(list) {
-    const rows = Array.from(list.children);
-    rows.forEach((r) => { r.inert = r.offsetLeft > rows[0].offsetLeft; });
-  }
   function fillList(list, rows) {
     list.hidden = !rows.length;
     list.innerHTML = rows.join("");
-    fitRows(list);
   }
-  const lists = [$("home-cal-list"), $("home-jr-list")];
-  if (window.ResizeObserver) {
-    const watch = new ResizeObserver((seen) => seen.forEach((x) => fitRows(x.target)));
-    lists.forEach((l) => watch.observe(l));
+
+  // Cards keep the height their own content needs, and sit in two columns. Each card
+  // spans its height in 1px grid rows so the next card can rise under the shorter column.
+  const grid = document.querySelector(".home-grid");
+  function layoutCards() {
+    if (!grid) return;
+    const gap = parseFloat(getComputedStyle(grid).getPropertyValue("--home-row-gap")) || 30;
+    Array.from(grid.querySelectorAll(".home-card")).forEach((card) => {
+      if (!card.offsetParent) return; // its module is turned off
+      const span = Math.max(1, Math.ceil(card.getBoundingClientRect().height + gap));
+      if (card.dataset.rows === String(span)) return;
+      card.dataset.rows = String(span);
+      card.style.gridRowEnd = "span " + span;
+    });
   }
+  if (window.ResizeObserver && grid) {
+    const watch = new ResizeObserver(layoutCards);
+    Array.from(grid.querySelectorAll(".home-card")).forEach((c) => watch.observe(c));
+  }
+  window.addEventListener("resize", layoutCards);
   const rowHtml = (attrs, dot, title, sub) => '<button type="button" ' + attrs + '><span class="cal-dot ' + dot + '"></span><div class="cal-row-main">' +
     '<div class="cal-row-title">' + esc(title) + '</div><div class="cal-row-sub">' + esc(sub) + "</div></div></button>";
 
+  let journalDue = [], journalNotes = [];
+  function paintJournalList(noteCount) {
+    const reminders = journalDue.map((r) => rowHtml('class="cal-row cal-row-btn home-rem' + (r.late ? " late" : "") + '" data-home-rem', "t-reminder", r.title, (r.late ? "Overdue" : "Reminder") + " \u00b7 " + r.when));
+    const notes = journalNotes.slice(0, noteCount).map((x) => rowHtml('class="cal-row cal-row-btn" data-home-note="' + esc(x.id) + '"', "t-note", x.title, "Note \u00b7 " + x.snippet));
+    fillList($("home-jr-list"), reminders.concat(notes));
+  }
   function renderJournalCard() {
     const j = window.Liferig.getJournalSummary();
     $("home-jr-tag").textContent = j.count ? (j.count === 1 ? "1 entry" : j.count + " entries") : "New";
@@ -137,14 +151,37 @@
     else note = "Last entry " + relativeDay(j.lastEntryAt) + ".";
     const due = window.Liferig.reminders.list().filter((r) => !r.done && r.date && r.date <= new Date().toLocaleDateString("en-CA"))
       .sort((a, b) => b.late - a.late); // overdue first
+    journalDue = due;
+    journalNotes = j.notes;
     $("home-jr-note").textContent = note;
     $("home-jr-new").textContent = j.wroteToday ? "Today\u2019s entry" : "New entry";
     $("home-jr-due").hidden = due.length < 2; // a single one is in the list below
     $("home-jr-due").textContent = due.length + " reminders due";
     $("home-jr-due").classList.toggle("late", due.some((r) => r.late));
-    fillList($("home-jr-list"), due.slice(0, 3)
-      .map((r) => rowHtml('class="cal-row cal-row-btn home-rem' + (r.late ? " late" : "") + '" data-home-rem', "t-reminder", r.title, (r.late ? "Overdue" : "Reminder") + " \u00b7 " + r.when))
-      .concat(j.notes.map((x) => rowHtml('class="cal-row cal-row-btn" data-home-note="' + esc(x.id) + '"', "t-note", x.title, "Note \u00b7 " + x.snippet))));
+    paintJournalList(Math.min(5, j.notes.length));
+  }
+
+  // With no reminders due, show 3 to 5 notes, picking the count that ends the Daybook
+  // card closest to the card beside it in its row.
+  function fitJournalNotes() {
+    const card = document.querySelector('.home-card[data-home-card="journal"]');
+    if (!card || !grid || !card.offsetParent || journalDue.length) return;
+    const max = Math.min(5, journalNotes.length);
+    if (max <= 3) { paintJournalList(max); return; }
+    const top = card.getBoundingClientRect().top;
+    const partner = Array.from(grid.querySelectorAll(".home-card")).find((c) => {
+      if (c === card || !c.offsetParent) return false;
+      return Math.abs(c.getBoundingClientRect().top - top) < 4;
+    });
+    if (!partner) { paintJournalList(max); return; }
+    const target = partner.getBoundingClientRect().height;
+    let best = max, bestDiff = Infinity;
+    for (let n = 3; n <= max; n++) {
+      paintJournalList(n);
+      const diff = Math.abs(card.getBoundingClientRect().height - target);
+      if (diff < bestDiff) { bestDiff = diff; best = n; }
+    }
+    paintJournalList(best);
   }
 
   // Reorder the Home cards to match the sidebar / hamburger menu order
@@ -162,12 +199,15 @@
 
   function renderCalendarCard() {
     const c = window.Liferig.getCalendarSummary();
-    $("home-cal-tag").textContent = c.upcomingCount
-      ? (c.upcomingCount === 1 ? "1 upcoming" : c.upcomingCount + " upcoming")
-      : (c.count && !c.rows.length ? "No upcoming" : "No events");
-    $("home-cal-empty").hidden = c.rows.length > 0;
-    $("home-cal-empty").textContent = c.count ? "No upcoming events." : "Nothing scheduled.";
-    fillList($("home-cal-list"), c.rows);
+    $("home-cal-date").textContent = c.today.text;
+    $("home-cal-date").setAttribute("aria-label", "Open Calendar for " + c.today.label);
+    $("home-cal-date").dataset.calDay = c.today.date;
+    $("home-cal-empty").hidden = !!c.day && c.day.today;
+    $("home-cal-empty").textContent = c.day ? "Nothing today. Next up: " + c.day.label : c.count ? "No upcoming events." : "Nothing scheduled.";
+    const items = c.day ? c.day.items : [];
+    $("home-cal-count").hidden = !items.length;
+    $("home-cal-count").textContent = items.length + (items.length === 1 ? " event" : " events") + (c.day && c.day.today ? " today" : "");
+    fillList($("home-cal-list"), items);
   }
 
   function renderHome() {
@@ -179,6 +219,9 @@
       renderSpendingCard();
       renderDebtCard();
       renderEye();
+      layoutCards();
+      fitJournalNotes();
+      layoutCards();
     } catch (e) {
       console.error("Home render failed", e);
     }
@@ -190,7 +233,10 @@
     window.Liferig.calendarNewEvent();
   });
   $("home-jr-open").addEventListener("click", () => window.Liferig.navigate("journal"));
-  $("home-cal-list").addEventListener("click", (e) => window.Liferig.openUpcoming(e));
+  ["home-cal-date", "home-cal-list"].forEach((id) => $(id).addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (b) window.Liferig.openCalendarPart(b.dataset);
+  }));
   $("home-jr-list").addEventListener("click", (e) => {
     const row = e.target.closest("button");
     if (!row) return;

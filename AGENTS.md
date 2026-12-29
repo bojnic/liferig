@@ -38,7 +38,7 @@ public/                  Everything deployed to Cloudflare. Nothing else is uplo
   _headers               Security and cache headers applied by Cloudflare
   icon-*.png             App icons
 scripts/verify-privacy.mjs   Executable privacy and assets-only checks
-scripts/make-sample-data.mjs Writes the made-up test data below
+scripts/make-sample-data.mjs Writes the app's made-up test data to the file below
 tests/                   Data contract, sample data, and service worker tests
   liferig-sample-data.json   Made-up data to load on `test` (Settings > Backup & restore)
 .github/                 CI workflow and pull request template
@@ -74,8 +74,9 @@ LifeRig is one page with no build step. `public/index.html` loads `liferig-data.
 6. **`daybook.js`:** journal entries, notes, rich-text editor and sanitizer, categories, reminders UI.
 7. **`calendar.js`:** month, week, and day views, event editor, upcoming list, read-only overlays from Daybook and Finances.
 8. **`home.js`:** read-only cards driven by the modules' `get*Summary()` getters.
-9. **`export-import.js`:** backup and restore, JSON export/import, transactions CSV export, reset.
-10. **`sw-register.js`:** registers the service worker and asks the browser to keep the app's data.
+9. **`sample-data.js`:** the made-up test data, dated from today. Pure; also used by `scripts/make-sample-data.mjs`.
+10. **`export-import.js`:** backup and restore, JSON export/import, loading the test data, transactions CSV export, reset.
+11. **`sw-register.js`:** registers the service worker and asks the browser to keep the app's data.
 
 ### Adding or renaming a file in `public/`
 
@@ -133,6 +134,7 @@ To retire this later, delete `LEGACY_STORAGE` and the boot migration call, then 
 - `LiferigData.validateBackup` checks the app id, format version, `data` object, and that every known section present is an object.
 - Files are named `liferig-backup-YYYY-MM-DD.json` and `liferig-transactions-YYYY-MM-DD.csv`.
 - Reminders are stored in the `calendar` section with `type: "reminder"` and managed through Daybook.
+- `calendar.calendars` holds people's own calendars (`id`, `name`, `color`) and `calendar.colors` holds changed colors for the built-in ones. `calendar.names` holds new names for `event`, `birthday`, and `other`, and `calendar.removed` lists which of those three were removed; the other built-in calendars belong to modules and keep their names. All four are optional. An event in someone's own calendar keeps `type: "event"` and adds `cal`, so older versions still read it. Colors are names from the list in `calendar.js`, never raw values.
 - Do not change section keys or value shapes without bumping `BACKUP_FORMAT_VERSION` and adding migration and compatibility tests.
 
 ### Origins and data
@@ -158,7 +160,7 @@ When describing hosting, be accurate: Cloudflare, like any web host, processes s
 - To release, open a pull request from `test` to `main`, complete the template, and merge it with a merge commit (not squash) once CI passes and the change has been tried out. Only release when the maintainer asks.
 - Neither branch is protected, so nothing enforces this. Check which branch you are on before committing, and never force-push either one.
 - For large or risky work, use a short-lived branch and merge it into `test`. Do not stack pull requests on each other.
-- When Cloudflare preview builds are on, `test` has its own address and its own empty browser storage. It never shares data with the live app. Load `tests/liferig-sample-data.json` there instead of real data; preview addresses are public. When a feature stores something new, add an example to `scripts/make-sample-data.mjs` and run `npm run sample`.
+- When Cloudflare preview builds are on, `test` has its own address and its own empty browser storage. It never shares data with the live app. Use Settings > Backup & restore > Load data there instead of real data; preview addresses are public. When a feature stores something new, add an example to `public/js/sample-data.js` and run `npm run sample`.
 - Before finishing, run `npm test`. If the UI changed, check the affected screens at desktop and mobile widths.
 - One writer per checkout at a time. Use separate worktrees only for genuinely parallel work.
 - Commit messages are short imperative summaries; explain the "why" in the PR.
