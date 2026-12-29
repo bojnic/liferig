@@ -202,6 +202,7 @@
     const has = state.debts.length > 0;
     els.empty.hidden = has;
     els.tableWrap.hidden = !has || state.folded;
+    $("d-fold-head").hidden = !has;
     $("d-fold").setAttribute("aria-expanded", String(!state.folded));
     $("d-fold-sub").hidden = !has || !state.folded;
     $("d-fold-sub").textContent = plural(state.debts.length, "debt") + " \u00b7 " + money0(state.debts.reduce((t, d) => t + d.balance, 0));

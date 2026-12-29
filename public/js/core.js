@@ -242,6 +242,20 @@
     document.dispatchEvent(new CustomEvent("liferig:pagechange", { detail: { page: name, back: !!fromBack } }));
     remember();
   }
+  // Opening a tab: its name glides from the tab down into the header of the card below
+  Liferig.glideName = (tab, panel) => {
+    const head = Array.from(panel.querySelectorAll(".section-head > h2")).find((h) => h.offsetParent);
+    if (!head || !head.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    head.getAnimations().forEach((x) => x.cancel()); // still moving from the last tab
+    const box = (el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect(); };
+    const a = box(tab), b = box(head), time = { duration: 380, easing: "cubic-bezier(.3,.7,.2,1)" };
+    if (!a.width || !b.width) return;
+    head.animate([
+      { transform: "translate(" + (a.left - b.left) + "px," + (a.top - b.top) + "px) scale(" + a.width / b.width + ")", transformOrigin: "0 0", zIndex: 2 },
+      { transform: "none", transformOrigin: "0 0", zIndex: 2 }
+    ], time);
+    tab.animate([{ color: "transparent" }, { color: "transparent", offset: .5 }, {}], time);
+  };
   Liferig.navigate = (name) => { if (name === "debt" && Liferig.openFinances) Liferig.openFinances("debt"); else showPage(name); };
 
   // ---------- back to Home after a while ----------

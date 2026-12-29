@@ -26,8 +26,8 @@
     let s = {};
     try { s = JSON.parse(localStorage.getItem(window.LiferigData.STORAGE.settings) || "{}") || {}; } catch (e) {}
     const name = String(s.name || "").trim();
-    const today = new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
-    $("home-sub").textContent = (name ? name + " \u00b7 " : "") + today;
+    $("home-sub").textContent = name;
+    $("home-sub").hidden = !name;
   }
 
   // The eye hides every amount on the card. It resets to your Settings choice
@@ -165,16 +165,15 @@
 
   function renderCalendarCard() {
     const c = window.Liferig.getCalendarSummary();
-    $("home-cal-tag").textContent = c.todayCount ? c.todayCount + " today" : c.upcomingCount ? c.upcomingCount + " upcoming" : c.count && !c.day ? "No upcoming" : "No events";
+    $("home-cal-date").innerHTML = c.today.head;
+    $("home-cal-date").setAttribute("aria-label", c.today.label);
+    $("home-cal-date").dataset.calDay = c.today.date;
     $("home-cal-empty").hidden = !!c.day && c.day.today;
-    $("home-cal-empty").textContent = c.day ? "Nothing today. Next up:" : c.count ? "No upcoming events." : "Nothing scheduled.";
-    $("home-cal-day").hidden = !c.day;
-    if (!c.day) return;
-    $("home-cal-day").classList.toggle("today", c.day.today);
-    $("home-cal-date").innerHTML = c.day.head;
-    $("home-cal-date").setAttribute("aria-label", c.day.label);
-    $("home-cal-date").dataset.calDay = c.day.date;
-    fillList($("home-cal-list"), c.day.items);
+    $("home-cal-empty").textContent = c.day ? "Nothing today. Next up: " + c.day.label : c.count ? "No upcoming events." : "Nothing scheduled.";
+    const items = c.day ? c.day.items : [];
+    $("home-cal-count").hidden = !items.length;
+    $("home-cal-count").textContent = items.length + (items.length === 1 ? " event" : " events") + (c.day && c.day.today ? " today" : "");
+    fillList($("home-cal-list"), items);
   }
 
   function renderHome() {
@@ -197,10 +196,10 @@
     window.Liferig.calendarNewEvent();
   });
   $("home-jr-open").addEventListener("click", () => window.Liferig.navigate("journal"));
-  $("home-cal-day").addEventListener("click", (e) => {
+  ["home-cal-date", "home-cal-list"].forEach((id) => $(id).addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (b) window.Liferig.openCalendarPart(b.dataset);
-  });
+  }));
   $("home-jr-list").addEventListener("click", (e) => {
     const row = e.target.closest("button");
     if (!row) return;

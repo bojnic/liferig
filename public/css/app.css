@@ -272,7 +272,7 @@ h1 { font-size: 1.6rem; margin-bottom: 4px; }
 @media (min-width: 701px) { .half .row input:not([type="checkbox"]), .half .row select { width: 48%; min-width: 0; flex: none; } }
 /* Thick frames are for Home. Cards inside a module use the thinner one. */
 main > div:not(#page-home) { --card-edge: var(--card-edge-small); }
-/* Every page header is as tall as Home's, which has the date under its title */
+/* Every page header is the same height. Home's can have a name under its title. */
 .home-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: calc(3.9rem + 4px); margin-bottom: 20px; }
 .home-top .btn { flex-shrink: 0; }
 .home-top > h1 { margin-bottom: 0; }
@@ -401,6 +401,9 @@ textarea { resize: vertical; width: 100%; display: block; }
   margin-bottom: var(--gap);
 }
 .section > .summary-grid { gap: 10px; margin-bottom: 0; }
+#bill-stats, #debt-summary { margin-bottom: 14px; }
+.fold-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 12px; margin-bottom: 8px; }
+.fold-head h3 { margin: 0; font-size: 1rem; }
 .stat {
   background: var(--bg);
   border: 1px solid var(--border);
@@ -803,12 +806,14 @@ main .editor { padding: 16px; border: 2px solid var(--accent); border-radius: 10
 .home-list > .cal-row-btn:focus-visible { outline-offset: -2px; }
 .home-list .cal-row-title, .home-list .cal-row-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .home-list .t-note { background: var(--frame); }
-/* Calendar: one day, just as the week view shows it on a phone */
-.wk-row.home-day { flex: 1 1 0; min-height: calc(5.1rem + 50px); grid-template-rows: minmax(0, 1fr); padding: 0; border: none; }
-.home-day .wk-day { align-self: start; }
-.home-day .wk-items { flex-flow: column wrap; justify-content: flex-start; align-content: flex-start; overflow: hidden; }
+/* Calendar: today's events look the way they do in the week view */
+.wk-items.home-day { flex: 1 1 0; min-height: calc(5.1rem + 50px); flex-flow: column wrap; justify-content: flex-start; align-content: flex-start; overflow: hidden; }
 .home-day .tg-pill { flex: none; width: 100%; }
 #home-cal-empty:not([hidden]) + .home-day { margin-top: 10px; }
+.home-count { margin-top: 8px; }
+.wk-day.home-date { display: flex; align-items: center; gap: 7px; min-height: 40px; margin: -8px -4px -8px 0; padding: 0 4px; border-radius: 8px; color: var(--text); font-size: .88rem; }
+.wk-day.home-date strong { width: 1.9rem; margin: 0; line-height: 1.9rem; font-size: .95rem; background: var(--sun); color: var(--on-sun); }
+.wk-day.home-date:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .home-rem.late .cal-row-title, .home-rem.late .cal-row-sub, .home-due.late { color: var(--danger); }
 .home-rem.late .cal-dot { background: var(--danger); }
 .home-line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; margin-bottom: 10px; }
@@ -818,9 +823,9 @@ main .editor { padding: 16px; border: 2px solid var(--accent); border-radius: 10
   .home-grid > .home-card { min-height: 18rem; }
   .home-grid .card-art { aspect-ratio: 340 / 56; margin-bottom: 10px; }
   .home-grid .home-card-foot { padding-top: 10px; }
-  .home-list, .wk-row.home-day { min-height: calc(5.1rem + 32px); }
+  .home-list, .wk-items.home-day { min-height: calc(5.1rem + 32px); }
   .home-list { gap: 6px; }
-  .home-day .tg-pill { padding: 6px 10px; }
+  .wk-items.home-day .tg-pill { padding: 6px 10px; }
   .home-list > .cal-row { padding: 5px 10px; }
   .home-line { margin-bottom: 6px; }
   .home-rem ~ .home-rem { display: none; }
@@ -921,7 +926,7 @@ main .editor { padding: 16px; border: 2px solid var(--accent); border-radius: 10
 .jr-item-top { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 10px; flex-wrap: wrap; }
 .jr-item-title { font-weight: 700; font-size: 1rem; overflow-wrap: anywhere; }
 .jr-item-title.untitled { color: var(--text-muted); font-weight: 600; }
-.jr-item-date { font-size: .8rem; color: var(--text-muted); white-space: nowrap; }
+.jr-item-date { font-size: .8rem; color: var(--text-muted); }
 .jr-item-snippet { font-size: .86rem; color: var(--text-muted); margin-top: 4px; overflow-wrap: anywhere; line-height: 1.5; }
 
 .jr-editor-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }

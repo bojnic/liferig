@@ -224,6 +224,7 @@
       const on = b.dataset.jrkind === state.kind;
       b.classList.toggle("active", on);
       b.setAttribute("aria-selected", String(on));
+      if (on) $("jr-head").textContent = b.textContent;
     });
     renderCats();
     const rem = state.kind === "reminder";
@@ -664,6 +665,7 @@
     closeRemForm();
     state.kind = b.dataset.jrkind; catFilter = "all";
     save(); renderJournalList();
+    window.Liferig.glideName(b, $("jr-card"));
   });
   $("jr-chips").addEventListener("click", (e) => {
     const b = e.target.closest("[data-chip]");

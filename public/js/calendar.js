@@ -784,17 +784,15 @@
   window.Liferig.calendarEditing = () => !els.editor.hidden;
   window.Liferig.getCalendarSummary = () => {
     const today = todayIso();
-    const upcoming = state.events.filter((e) => e.date >= today && !e.done);
     // Today, or the next day with something on it
     const now = new Date();
     let date = today, items = dayPills(dayParts([today])[today], now.getHours() * 60 + now.getMinutes());
-    const todayCount = items.length, next = todayCount ? null : upcomingRows()[0];
+    const next = items.length ? null : upcomingRows()[0];
     if (next) { date = next.date; items = dayPills(dayParts([date])[date]); }
     return {
       count: state.events.length,
-      upcomingCount: upcoming.length,
-      todayCount: todayCount,
-      day: items.length ? { date: date, today: date === today, head: dayHead(date), label: formatFullDate(date), items: items } : null
+      today: { date: today, head: dayHead(today), label: formatFullDate(today) },
+      day: items.length ? { today: date === today, label: formatFullDate(date), items: items } : null
     };
   };
 

@@ -84,14 +84,12 @@
         <section class="section home-card" data-home-card="calendar" aria-labelledby="home-cal-title">
           <div class="home-card-head">
             <h2 id="home-cal-title">Calendar</h2>
-            <span class="home-card-tag" id="home-cal-tag">No events</span>
+            <button type="button" class="wk-day home-date" id="home-cal-date"></button>
           </div>
           <svg class="card-art art-coast" viewBox="0 0 340 92" preserveAspectRatio="xMidYMin slice" aria-hidden="true" focusable="false"><rect class="a-sky" x="0" y="0" width="340" height="92"/><g class="art-night art-star"><circle cx="92" cy="14" r="1.2"/><circle cx="128" cy="28" r="1.2"/><circle cx="164" cy="10" r="1.2"/><circle cx="200" cy="22" r="1.2"/><circle cx="286" cy="12" r="1.2"/><circle cx="318" cy="24" r="1.2"/></g><circle class="art-day brand-sun" cx="238" cy="28" r="16"/><g class="art-night"><circle class="brand-moon" cx="238" cy="28" r="16"/><g class="brand-crater"><circle cx="232.4" cy="24.8" r="3.84"/><circle cx="243.6" cy="33.6" r="3.2"/><circle cx="242" cy="20.8" r="2.08"/></g></g><path class="a-far" d="M340 52V34Q326 28 312 34T284 42Q270 44 258 52z"/><rect class="a-sea" x="0" y="51" width="340" height="41"/><g class="a-glint"><rect x="224" y="55" width="28" height="2" rx="1"/><rect x="230" y="60" width="18" height="2" rx="1"/><rect x="220" y="65" width="34" height="2" rx="1"/><rect x="232" y="70" width="14" height="2" rx="1"/></g><g class="a-foam"><rect x="140" y="58" width="16" height="1.6" rx=".8"/><rect x="170" y="64" width="12" height="1.6" rx=".8"/><rect x="288" y="60" width="18" height="1.6" rx=".8"/><rect x="306" y="72" width="14" height="1.6" rx=".8"/><rect x="262" y="80" width="16" height="1.6" rx=".8"/></g><path class="a-foam" d="M60 60Q104 60 126 69T186 79T248 92H0V60z"/><path class="a-sand" d="M60 64Q100 64 121 73T180 83T230 92H0V64z"/><path class="a-cliff" d="M0 34Q22 28 46 33Q66 36 72 48Q76 60 98 70Q60 78 0 78z"/><path class="a-tower" d="M42 34L45 13H55L58 34z"/><path class="a-stripe" d="M43.8 21.500H56.200L56.900 26.500H43.100z"/><rect class="a-lamp" x="46" y="7" width="8" height="6"/><path class="a-stripe" d="M44 7L50 2L56 7z"/><path class="a-dark" transform="translate(-10.486 5.568) scale(0.088)" d="M256 96L302 190L276 190L322 260L286 260L338 330L273 330L273 392L239 392L239 330L174 330L226 260L190 260L236 190L210 190Z"/><path class="a-dark" transform="translate(9.568 12.838) scale(0.064)" d="M256 96L302 190L276 190L322 260L286 260L338 330L273 330L273 392L239 392L239 330L174 330L226 260L190 260L236 190L210 190Z"/><path class="a-dark" transform="translate(63.027 42.135) scale(0.051)" d="M256 96L302 190L276 190L322 260L286 260L338 330L273 330L273 392L239 392L239 330L174 330L226 260L190 260L236 190L210 190Z"/></svg>
           <div id="home-cal-empty" class="home-note home-jr-note">Nothing scheduled.</div>
-          <div class="wk-row home-day" id="home-cal-day" hidden>
-            <button type="button" class="wk-day" id="home-cal-date"></button>
-            <div class="wk-items" id="home-cal-list"></div>
-          </div>
+          <div class="wk-items home-day" id="home-cal-list" hidden></div>
+          <div class="home-note home-count" id="home-cal-count" hidden></div>
           <div class="home-card-foot home-journal-actions">
             <button type="button" class="btn small" id="home-cal-new">New event</button>
             <button type="button" class="btn secondary small home-open" id="home-cal-open">Open Calendar</button>
@@ -286,6 +284,7 @@
           </div>
         </div>
         <div class="section" id="jr-card">
+        <div class="section-head"><h2 id="jr-head">Journal</h2></div>
         <div class="segmented jr-view-seg" id="jr-view-seg" role="group" aria-label="Group entries by">
           <button type="button" class="seg-btn" data-jrview="all" aria-pressed="false">All</button>
           <button type="button" class="seg-btn active" data-jrview="weeks" aria-pressed="true">Weeks</button>
@@ -404,7 +403,8 @@
       <!-- ===== OVERVIEW ===== -->
       <div id="sp-panel-overview" class="tab-panel" role="tabpanel" aria-labelledby="tab-overview">
         <div class="section" id="sp-empty">
-          <h2>No transactions yet</h2>
+          <div class="section-head"><h2>Overview</h2></div>
+          <div class="mini-empty">No transactions yet.</div>
           <div class="actions wrap">
             <button type="button" class="btn" id="sp-empty-add">Add transaction</button>
             <button type="button" class="btn secondary" id="sp-empty-import">Import a bank file</button>
@@ -413,6 +413,7 @@
 
         <div id="sp-overview" hidden>
           <div class="section">
+          <div class="section-head"><h2>Overview</h2></div>
           <div class="month-bar">
             <button type="button" class="btn secondary small" id="ov-prev" aria-label="Previous month">Prev</button>
             <button type="button" class="btn secondary small" id="ov-next" aria-label="Next month">Next</button>
@@ -509,11 +510,7 @@
       <!-- ===== TRANSACTIONS ===== -->
       <div id="sp-panel-transactions" class="tab-panel" role="tabpanel" aria-labelledby="tab-transactions" hidden>
         <div class="section">
-          <div class="section-head">
-            <div>
-              <h2>Transactions</h2>
-            </div>
-          </div>
+          <div class="section-head"><h2>Transactions</h2></div>
           <div class="tx-filters">
             <div class="field">
               <label for="tx-f-month">Month</label>
@@ -550,18 +547,18 @@
 
       <!-- ===== BILLS ===== -->
       <div id="sp-panel-bills" class="tab-panel" role="tabpanel" aria-labelledby="tab-bills" hidden>
-        <div class="section" id="bill-stats" hidden><div class="summary-grid">
+        <div class="section">
+          <div class="section-head">
+            <h2>Bills</h2>
+            <button type="button" class="btn small" id="bill-add">Add bill</button>
+          </div>
+          <div class="summary-grid" id="bill-stats" hidden>
           <div class="stat"><div class="stat-label">Per month</div><div class="stat-value" id="bill-month">—</div><div class="stat-sub" id="bill-month-sub"></div></div>
           <div class="stat highlight"><div class="stat-label">Bills to come</div><div class="stat-value" id="bill-left">—</div><div class="stat-sub">rest of this month</div></div>
           <div class="stat"><div class="stat-label">Debt payments to come</div><div class="stat-value" id="bill-debt">—</div><div class="stat-sub">rest of this month</div></div>
           <div class="stat"><div class="stat-label">To check</div><div class="stat-value" id="bill-check">—</div><div class="stat-sub">missing or changed</div></div>
-        </div></div>
-        <div class="section">
-          <div class="section-head">
-            <h2>Bills and subscriptions</h2>
-            <button type="button" class="btn small" id="bill-add">Add bill</button>
           </div>
-          <div id="bill-empty" class="mini-empty">No bills yet.</div>
+          <div id="bill-empty" class="mini-empty">No bills or subscriptions yet.</div>
           <div class="tx-day-rows" id="bill-list"></div>
         </div>
       </div>
@@ -569,8 +566,13 @@
       <!-- ===== DEBTS ===== -->
       <div id="sp-panel-debt" class="tab-panel" role="tabpanel" aria-labelledby="tab-debt" hidden>
 
-      <!-- Summary stats -->
-      <div class="section" id="debt-summary" hidden><div class="summary-grid">
+      <!-- Summary, debts list, and add/edit form -->
+      <div class="section">
+        <div class="section-head">
+          <h2>Debts</h2>
+          <button type="button" class="btn small" id="d-open-form">Add debt</button>
+        </div>
+      <div class="summary-grid" id="debt-summary" hidden>
         <div class="stat">
           <div class="stat-label">Total debt</div>
           <div class="stat-value" id="stat-total">—</div>
@@ -591,16 +593,11 @@
           <div class="stat-value" id="stat-interest">—</div>
           <div class="stat-sub" id="stat-interest-sub"></div>
         </div>
-      </div></div>
+      </div>
 
-      <!-- Debts list + add/edit form -->
-      <div class="section">
-        <div class="section-head">
-          <div>
-            <h2><button type="button" class="fold-btn" id="d-fold" aria-expanded="true" aria-controls="debt-table-wrap">Your debts<span class="chev"></span></button></h2>
-            <div class="payoff-meta" id="d-fold-sub" hidden></div>
-          </div>
-          <button type="button" class="btn small" id="d-open-form">Add debt</button>
+        <div class="fold-head" id="d-fold-head" hidden>
+          <h3><button type="button" class="fold-btn" id="d-fold" aria-expanded="true" aria-controls="debt-table-wrap">Your debts<span class="chev"></span></button></h3>
+          <div class="payoff-meta" id="d-fold-sub" hidden></div>
         </div>
 
         <div id="debt-empty" class="mini-empty">
