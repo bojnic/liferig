@@ -550,7 +550,6 @@
         <div class="section">
           <div class="section-head">
             <h2 class="tab-title">Bills</h2>
-            <button type="button" class="btn small" id="bill-add">Add bill</button>
           </div>
           <div class="summary-grid" id="bill-stats" hidden>
           <div class="stat"><div class="stat-label">Per month</div><div class="stat-value" id="bill-month">—</div><div class="stat-sub" id="bill-month-sub"></div></div>
@@ -559,6 +558,7 @@
           <div class="stat"><div class="stat-label">To check</div><div class="stat-value" id="bill-check">—</div><div class="stat-sub">missing or changed</div></div>
           </div>
           <div id="bill-empty" class="mini-empty">No bills or subscriptions yet.</div>
+          <div class="add-line"><button type="button" class="btn small" id="bill-add">Add bill</button></div>
           <div class="tx-day-rows" id="bill-list"></div>
         </div>
       </div>
@@ -570,7 +570,6 @@
       <div class="section">
         <div class="section-head">
           <h2 class="tab-title">Debts</h2>
-          <button type="button" class="btn small" id="d-open-form">Add debt</button>
         </div>
       <div class="summary-grid" id="debt-summary" hidden>
         <div class="stat">
@@ -595,13 +594,12 @@
         </div>
       </div>
 
+        <div id="debt-empty" class="mini-empty">No debts yet.</div>
+        <div class="add-line"><button type="button" class="btn small" id="d-open-form">Add debt</button></div>
+
         <div class="fold-head" id="d-fold-head" hidden>
           <h3><button type="button" class="fold-btn" id="d-fold" aria-expanded="true" aria-controls="debt-table-wrap">Your debts<span class="chev"></span></button></h3>
           <div class="payoff-meta" id="d-fold-sub" hidden></div>
-        </div>
-
-        <div id="debt-empty" class="mini-empty">
-          No debts yet.
         </div>
 
         <div id="debt-table-wrap" hidden>

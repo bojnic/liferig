@@ -607,8 +607,9 @@ textarea { resize: vertical; width: 100%; display: block; }
 }
 /* core.js moves the title sideways to sit under the current tab */
 .tab-title { white-space: nowrap; }
-.section > .section-head.btn-left:first-child { padding-left: 6px; padding-right: 19px; }
-.section-head.btn-left > .btn { order: -1; }
+/* The add button has its own line, between the totals and the list */
+.add-line { margin: 14px 0; }
+.add-line:has(+ :is([hidden], :empty)) { margin-bottom: 0; }
 .stat-value.val-pos { color: var(--success); }
 .stat-value.val-neg { color: var(--danger); }
 .amt-income { color: var(--success); }
@@ -1220,7 +1221,6 @@ main:has(#jr-editor-view:not([hidden])):has(#page-journal:not([hidden])) { paddi
   .section > h2:first-child:not(.jr-read-title), .section > .section-head:first-child, .section > .home-card-head {
     margin: -13px -11px 12px; padding: 7px 11px;
   }
-  .section > .section-head.btn-left:first-child { padding-right: 11px; }
   .min-section > summary { margin-left: -5px; margin-right: -5px; }
   .card-art { width: calc(100% + 10px); margin-left: -5px; margin-right: -5px; }
   .btn.small, .seg-btn, .ed-btn, .nav-close { min-height: 40px; }

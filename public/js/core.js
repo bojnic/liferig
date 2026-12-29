@@ -623,25 +623,17 @@
   });
 
   // ---------- tab names ----------
-  // The card's title sits under the current tab, as far as the card's edges allow.
-  // A button in the same strip moves to the left when it would be in the way.
+  // The card's title sits under the current tab, as far as the card's edges allow
   const tabTitles = Array.from(document.querySelectorAll(".tab-title"));
   function placeTabTitles() {
     tabTitles.forEach((title) => {
       const tab = title.closest("[id^='page-']").querySelector(".tab-btn.active");
       if (!tab || !tab.offsetWidth || !title.offsetWidth) return; // not on screen
-      const head = title.parentNode, btn = title.nextElementSibling, at = tab.getBoundingClientRect(), width = title.getBoundingClientRect().width;
-      const want = at.left + at.width / 2 - width / 2;
-      const room = () => {
-        const box = head.getBoundingClientRect(), css = getComputedStyle(head);
-        return { left: box.left + parseFloat(css.paddingLeft), right: box.right - parseFloat(css.paddingRight) - width, btn: btn && btn.offsetWidth ? btn.offsetWidth + parseFloat(css.columnGap) : 0 };
-      };
-      head.classList.remove("btn-left");
-      let r = room();
-      const flip = r.btn > 0 && want > r.right - r.btn;
-      if (flip) { head.classList.add("btn-left"); r = room(); }
-      const x = Math.max(r.left + (flip ? r.btn : 0), Math.min(want, r.right - (flip ? 0 : r.btn)));
-      title.style.transform = "translateX(" + (x - (flip ? r.right : r.left)).toFixed(1) + "px)";
+      const head = title.parentNode, box = head.getBoundingClientRect(), css = getComputedStyle(head);
+      const at = tab.getBoundingClientRect(), width = title.getBoundingClientRect().width;
+      const left = box.left + parseFloat(css.paddingLeft), room = box.right - parseFloat(css.paddingRight) - width - left;
+      const x = Math.max(0, Math.min(at.left + at.width / 2 - width / 2 - left, room));
+      title.style.transform = "translateX(" + x.toFixed(1) + "px)";
     });
   }
   // Runs when any of these appears or changes size: a new tab, page, text size or screen width
