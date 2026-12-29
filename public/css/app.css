@@ -266,9 +266,8 @@ button.nav-reorderable.dragging .nav-drag { cursor: grabbing; color: var(--accen
 main { flex: 1; padding: 32px 40px; max-width: 920px; min-width: 0; }
 h1 { font-size: 1.6rem; margin-bottom: 4px; }
 .subtitle { color: var(--text-muted); }
-/* On big screens every page is centered and the same width: two cards across.
-   Home gets a third column when all three cards fit in one row. */
-@media (min-width: 701px) { main { width: 100%; margin: 0 auto; } }
+/* On big screens every page starts beside the sidebar and is the same width: two cards
+   across. Home gets a third column when all three cards fit in one row. */
 @media (min-width: 1372px) {
   :root:not([data-off~="calendar"], [data-off~="journal"], [data-off~="spending"]) main:has(> #page-home:not([hidden])) { max-width: 1350px; }
 }
@@ -806,18 +805,31 @@ main .editor { padding: 16px; border: 2px solid var(--accent); border-radius: 10
    as tall as the fullest one, and never shorter than 32rem. */
 .home-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(19rem, 30%)), 1fr)); grid-auto-rows: 1fr; gap: 30px var(--gap); padding-bottom: 20px; }
 .home-grid > .home-card { min-height: 32rem; }
-/* On phones the shape turns on its side: as tall as desktop cards are wide.
-   Finances shows its main numbers there so it fits; the rest is one tap away. */
+/* Rows fill the space between a card's picture and its buttons. Rows that don't fit
+   wrap into a second column, which is cut off (see fitRows in home.js). */
+.home-list { flex: 1 1 0; min-height: calc(5.1rem + 50px); display: flex; flex-flow: column wrap; align-content: flex-start; gap: 8px; overflow: hidden; }
+.home-list > .cal-row { flex: none; width: 100%; }
+.home-list > .cal-row-btn:focus-visible { outline-offset: -2px; }
+.home-list .cal-row-title, .home-list .cal-row-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home-list .t-note { background: var(--frame); }
+.home-rem.late .cal-row-title, .home-rem.late .cal-row-sub, .home-due.late { color: var(--danger); }
+.home-rem.late .cal-dot { background: var(--danger); }
+.home-line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; margin-bottom: 10px; }
+/* On phones the shape turns on its side: wider than tall, with a slimmer picture.
+   Finances shows only the month there; debts are one tap away. */
 @media (max-width: 700px) {
-  .home-grid > .home-card { min-height: 25.75rem; }
-  .home-grid .home-card-foot { padding-top: 12px; }
-  #home-sp-count, #home-debt-date, #home-debt-interest, #home-debt-body .home-pair { display: none; }
-  #home-fin .home-budget { margin-top: 8px; }
-  #home-fin .home-pair { margin-top: 8px; }
-  #home-fin .home-split { margin: 10px 0 8px; }
-  #home-fin .mini-empty { padding: 12px; }
-  #home-debt-body:not([hidden]) { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-  #home-debt-body .home-metric { margin: 0; font-size: 1.05rem; }
+  .home-grid > .home-card { min-height: 18rem; }
+  .home-grid .card-art { aspect-ratio: 340 / 56; margin-bottom: 10px; }
+  .home-grid .home-card-foot { padding-top: 10px; }
+  .home-list { min-height: calc(5.1rem + 32px); gap: 6px; }
+  .home-list > .cal-row { padding: 5px 10px; }
+  .home-line { margin-bottom: 6px; }
+  .home-rem ~ .home-rem { display: none; }
+  #home-sp-count, #home-debt-date, #home-debt-interest, #home-debt-body .home-pair,
+  #home-sp-body:not([hidden]) ~ :is(.home-split, #home-debt-empty, #home-debt-body) { display: none; }
+  #home-sp-body { display: grid; grid-template-columns: 1fr auto; align-items: baseline; }
+  #home-sp-body > .home-budget, #home-sp-body > .home-pair { grid-column: 1 / -1; margin-top: 6px; }
+  #home-fin .home-metric { font-size: 1.6rem; margin: 0; }
 }
 .home-finances .home-card-tag { margin-left: auto; }
 .home-finances .home-card-head { align-items: center; flex-wrap: nowrap; }
@@ -877,10 +889,11 @@ main .editor { padding: 16px; border: 2px solid var(--accent); border-radius: 10
 .home-budget .progress { margin-bottom: 6px; }
 .home-card-foot { margin-top: auto; padding-top: 16px; }
 .home-card-foot .btn { width: 100%; }
-.home-due { display: block; margin-top: 10px; text-align: left; font-weight: 600; }
+.home-due { text-align: left; font-size: .9rem; font-weight: 600; }
 .home-jr-note { font-size: .9rem; color: var(--text); margin-top: 0; }
 .home-journal-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .home-card-foot.home-journal-actions .btn { width: auto; }
+.home-card-foot .home-open { margin-left: auto; }
 
 /* ---------- Journal ---------- */
 .jr-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
@@ -1002,7 +1015,6 @@ main:has(#jr-editor-view:not([hidden])):has(#page-journal:not([hidden])) { paddi
 .backup-danger-label { font-size: .8rem; font-weight: 600; color: var(--text-muted); margin-right: 2px; }
 
 /* ---------- Calendar ---------- */
-.home-cal-next { font-size: 1rem; font-weight: 700; overflow-wrap: anywhere; }
 
 
 .cal-views { margin-bottom: 14px; }

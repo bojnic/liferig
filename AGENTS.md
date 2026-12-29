@@ -166,6 +166,15 @@ When describing hosting, be accurate: Cloudflare, like any web host, processes s
 - Update this file only when architecture, commands, storage, deployment, or rules change. Keep task notes in issues and PRs.
 - Personal AI agent configuration stays untracked. Do not commit it.
 
+## Goals
+
+Planned, not started. Do not begin these until the maintainer asks.
+
+- **Full keyboard check.** Use every screen without a mouse: Tab, Enter, Space, arrow keys, and Escape. Everything must be reachable, in a sensible order, with a clear outline showing where you are.
+- **Full screen reader check.** Go through every screen with a screen reader on desktop and on a phone. Every control needs a clear name, and changes on the page must be announced.
+
+Accessibility is a main goal of LifeRig, so keep both in mind when adding anything new.
+
 ## Open decisions
 
 - License. Public is not the same as open source; do not add one without the user's decision.

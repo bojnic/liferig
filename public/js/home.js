@@ -109,6 +109,25 @@
     return "on " + d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
   }
 
+  // A list shows as many whole rows as its card has room for. The rest wrap into a
+  // column that is out of sight, so keep the keyboard and screen readers out of it.
+  function fitRows(list) {
+    const rows = Array.from(list.children);
+    rows.forEach((r) => { r.inert = r.offsetLeft > rows[0].offsetLeft; });
+  }
+  function fillList(list, rows) {
+    list.hidden = !rows.length;
+    list.innerHTML = rows.join("");
+    fitRows(list);
+  }
+  const lists = [$("home-cal-list"), $("home-jr-list")];
+  if (window.ResizeObserver) {
+    const watch = new ResizeObserver((seen) => seen.forEach((x) => fitRows(x.target)));
+    lists.forEach((l) => watch.observe(l));
+  }
+  const rowHtml = (attrs, dot, title, sub) => '<button type="button" ' + attrs + '><span class="cal-dot ' + dot + '"></span><div class="cal-row-main">' +
+    '<div class="cal-row-title">' + esc(title) + '</div><div class="cal-row-sub">' + esc(sub) + "</div></div></button>";
+
   function renderJournalCard() {
     const j = window.Liferig.getJournalSummary();
     $("home-jr-tag").textContent = j.count ? (j.count === 1 ? "1 entry" : j.count + " entries") : "New";
@@ -116,11 +135,16 @@
     if (!j.hasAny) note = "No entries yet.";
     else if (j.wroteToday) note = "Last entry today.";
     else note = "Last entry " + relativeDay(j.lastEntryAt) + ".";
-    const due = window.Liferig.reminders.list().filter((r) => !r.done && r.date && r.date <= new Date().toLocaleDateString("en-CA"));
+    const due = window.Liferig.reminders.list().filter((r) => !r.done && r.date && r.date <= new Date().toLocaleDateString("en-CA"))
+      .sort((a, b) => b.late - a.late); // overdue first
     $("home-jr-note").textContent = note;
-    $("home-jr-new").textContent = j.wroteToday ? "Today\u2019s entry" : "Write an entry";
-    $("home-jr-due").hidden = !due.length;
-    $("home-jr-due").textContent = !due.length ? "" : due.length === 1 ? "Reminder: " + due[0].title : due.length + " reminders due";
+    $("home-jr-new").textContent = j.wroteToday ? "Today\u2019s entry" : "New entry";
+    $("home-jr-due").hidden = due.length < 2; // a single one is in the list below
+    $("home-jr-due").textContent = due.length + " reminders due";
+    $("home-jr-due").classList.toggle("late", due.some((r) => r.late));
+    fillList($("home-jr-list"), due.slice(0, 3)
+      .map((r) => rowHtml('class="cal-row cal-row-btn home-rem' + (r.late ? " late" : "") + '" data-home-rem', "t-reminder", r.title, (r.late ? "Overdue" : "Reminder") + " \u00b7 " + r.when))
+      .concat(j.notes.map((x) => rowHtml('class="cal-row cal-row-btn" data-home-note="' + esc(x.id) + '"', "t-note", x.title, "Note \u00b7 " + x.snippet))));
   }
 
   // Reorder the Home cards to match the sidebar / hamburger menu order
@@ -138,23 +162,12 @@
 
   function renderCalendarCard() {
     const c = window.Liferig.getCalendarSummary();
-    const body = $("home-cal-body"), empty = $("home-cal-empty");
     $("home-cal-tag").textContent = c.upcomingCount
       ? (c.upcomingCount === 1 ? "1 upcoming" : c.upcomingCount + " upcoming")
-      : (c.count ? "No upcoming" : "No events");
-    if (!c.next) {
-      body.hidden = true;
-      empty.hidden = false;
-      empty.textContent = c.count
-        ? "No upcoming events."
-        : "Nothing scheduled.";
-      return;
-    }
-    body.hidden = false;
-    empty.hidden = true;
-    $("home-cal-next").textContent = c.next.title;
-    $("home-cal-meta").textContent = c.next.meta;
-    $("home-cal-more").textContent = c.upcomingCount > 1 ? "+" + (c.upcomingCount - 1) + " more coming up." : "";
+      : (c.count && !c.rows.length ? "No upcoming" : "No events");
+    $("home-cal-empty").hidden = c.rows.length > 0;
+    $("home-cal-empty").textContent = c.count ? "No upcoming events." : "Nothing scheduled.";
+    fillList($("home-cal-list"), c.rows);
   }
 
   function renderHome() {
@@ -177,6 +190,13 @@
     window.Liferig.calendarNewEvent();
   });
   $("home-jr-open").addEventListener("click", () => window.Liferig.navigate("journal"));
+  $("home-cal-list").addEventListener("click", (e) => window.Liferig.openUpcoming(e));
+  $("home-jr-list").addEventListener("click", (e) => {
+    const row = e.target.closest("button");
+    if (!row) return;
+    if (row.dataset.homeNote) window.Liferig.openNote(row.dataset.homeNote);
+    else window.Liferig.openReminders();
+  });
   $("home-jr-due").addEventListener("click", () => window.Liferig.openReminders());
   $("home-jr-note-new").addEventListener("click", () => {
     window.Liferig.navigate("journal");
