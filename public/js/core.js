@@ -85,14 +85,14 @@
 
   const defaults = {
     name: "",
-    theme: "system", fontsize: "16px", motion: false,
+    theme: "system", fontsize: "18px", motion: false, cardArt: true,
     currency: DEFAULT_CURRENCY, homeAfter: 12, hideMoney: false
   };
   const homeHours = (s) => { const h = Math.round(Number(s.homeAfter)); return h >= 1 && h <= 12 ? h : 12; };
 
   const els = {
     name: $("set-name"),
-    theme: $("set-theme"), fontsize: $("set-fontsize"), motion: $("set-motion"), bold: $("set-bold"),
+    theme: $("set-theme"), fontsize: $("set-fontsize"), motion: $("set-motion"), bold: $("set-bold"), art: $("set-art"),
     currency: $("set-currency"),
     home: $("set-home"), hide: $("set-hide")
   };
@@ -103,6 +103,7 @@
     try { raw = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) {}
     const s = { ...defaults, ...raw };
     s.theme = window.liferigTheme.read(s);
+    s.fontsize = window.liferigTheme.textSize(s);
     let migrated = false;
     if (CURRENCIES.indexOf(s.currency) < 0) {
       // Currency moved into Settings: carry over a currency explicitly picked in
@@ -121,6 +122,7 @@
     els.fontsize.value = s.fontsize;
     els.motion.checked = s.motion;
     els.bold.checked = s.bold === true;
+    els.art.checked = s.cardArt !== false;
     els.currency.value = s.currency;
     els.home.value = String(homeHours(s));
     els.hide.checked = s.hideMoney === true;
@@ -149,8 +151,8 @@
     return {
       name: els.name.value.trim(),
       theme: els.theme.value, themeSet: true,
-      fontsize: els.fontsize.value,
-      motion: els.motion.checked, bold: els.bold.checked,
+      fontsize: els.fontsize.value, fontsizeSet: true,
+      motion: els.motion.checked, bold: els.bold.checked, cardArt: els.art.checked,
       currency: els.currency.value,
       homeAfter: Number(els.home.value), hideMoney: els.hide.checked
     };

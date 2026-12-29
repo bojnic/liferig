@@ -1,4 +1,4 @@
-// Runs in <head> before first paint: storage migration, theme, and text size.
+// Runs in <head> before first paint: storage migration, theme, text size, and card art.
 // Move data saved under the app's original keys to the current keys before
 // anything reads it. The key mapping lives in liferig-data.js.
 try { window.LiferigData.migrateLegacyStorage(window.localStorage); } catch (e) {}
@@ -15,12 +15,15 @@ window.liferigTheme = (function () {
   function read(s) { return s.theme === "dark" || (s.theme === "light" && s.themeSet) ? s.theme : "system"; }
   try { chosen = read(JSON.parse(localStorage.getItem(window.LiferigData.STORAGE.settings) || "{}") || {}); } catch (e) {}
   show();
-  // Text size and weight too, so the page doesn't jump
+  // Medium used to be the starting size, so only keep it if it was picked since then
+  function textSize(s) { return /^(15|18|21|24)px$/.test(s.fontsize) || (s.fontsize === "16px" && s.fontsizeSet) ? s.fontsize : "18px"; }
+  // Text size, weight and card art too, so the page doesn't jump
   window.liferigText = function (s) {
     var root = document.documentElement;
-    root.style.setProperty("--font-size", /^(15|16|18|21|24)px$/.test(s.fontsize) ? s.fontsize : "16px");
+    root.style.setProperty("--font-size", textSize(s));
     root.classList.toggle("bold-text", s.bold === true);
+    root.classList.toggle("no-card-art", s.cardArt === false);
   };
   try { window.liferigText(JSON.parse(localStorage.getItem(window.LiferigData.STORAGE.settings) || "{}") || {}); } catch (e) {}
-  return { read: read, set: function (t) { chosen = t; show(); } };
+  return { read: read, textSize: textSize, set: function (t) { chosen = t; show(); } };
 })();
