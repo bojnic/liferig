@@ -158,6 +158,10 @@ for (const icon of manifest.icons || []) {
 check(/X-Content-Type-Options:\s*nosniff/i.test(headers), "_headers sets X-Content-Type-Options: nosniff");
 check(/X-Frame-Options:\s*DENY/i.test(headers), "_headers sets X-Frame-Options: DENY");
 check(/Referrer-Policy:\s*no-referrer/i.test(headers), "_headers sets Referrer-Policy: no-referrer");
+check(
+  /Permissions-Policy:\s*camera=\(\)[^\n]*microphone=\(\)[^\n]*geolocation=\(\)/i.test(headers),
+  "_headers disables camera, microphone, and geolocation via Permissions-Policy"
+);
 check(!/Access-Control-Allow-Origin/i.test(headers), "_headers does not enable permissive CORS");
 
 // ---------- 7. Cloudflare Worker is assets-only ----------

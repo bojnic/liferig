@@ -23,6 +23,7 @@ When you install Liferig as an app, your browser/OS may make requests to the hos
 ## Tracking and third parties
 
 - No third-party scripts, fonts, images, styles, or APIs are loaded. All code and assets ship from the same origin; fonts are system fonts.
+- Browser features the app does not use (camera, microphone, geolocation, payment, USB) are disabled through the `Permissions-Policy` response header.
 - No cookies are set or read.
 - No `sessionStorage`, `IndexedDB`, or browser fingerprinting is used.
 - No data is sold, shared, or used to train anything.

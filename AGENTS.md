@@ -146,6 +146,7 @@ Browser `localStorage` is scoped to the exact origin. The current origin is the 
 - `sw.js` caches only the app's own static files; it ignores cross-origin requests and non-GET requests and stores no user data.
 - `wrangler.jsonc` is assets-only (no `main`, KV, D1, R2, Durable Objects, queues, analytics engine, services, vars, or routes).
 - `public/` may contain only the files on the allowlist in `scripts/verify-privacy.mjs`. Do not deploy docs/tests or put arbitrary files there.
+- `_headers` sets `noindex`, `nosniff`, frame denial, `no-referrer`, no-cache, and a `Permissions-Policy` that disables camera, microphone, geolocation, payment, and USB.
 - `.gitignore` excludes backups, exports, env files, local Wrangler state, and dependencies; the verifier also scans for suspicious backup/credential filenames in the repo.
 - Explain the hosting caveat accurately: Cloudflare, like any web host, processes standard request data to serve and protect the site; Liferig has no server code, database, or logging configuration to receive or store it.
 
