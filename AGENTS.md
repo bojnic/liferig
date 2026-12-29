@@ -37,7 +37,9 @@ public/                  Everything deployed to Cloudflare. Nothing else is uplo
   _headers               Security and cache headers applied by Cloudflare
   icon-*.png             App icons
 scripts/verify-privacy.mjs   Executable privacy and assets-only checks
-tests/                   Data contract and service worker tests
+scripts/make-sample-data.mjs Writes the made-up test data below
+tests/                   Data contract, sample data, and service worker tests
+  liferig-sample-data.json   Made-up data to load on `test` (Settings > Backup & restore)
 .github/                 CI workflow and pull request template
 wrangler.jsonc           Cloudflare Worker config (assets-only)
 ```
@@ -52,6 +54,7 @@ Run from the repository root. If PowerShell blocks `npm`, use `npm.cmd`.
 | All tests and privacy checks | `npm test` |
 | Data and offline-cache tests only | `node --test tests` |
 | Privacy checks only | `node scripts/verify-privacy.mjs` |
+| Refresh the sample data's dates | `npm run sample` |
 | Local preview (Wrangler) | `npm run preview` |
 | Local preview without Wrangler | `py -3 -m http.server 8080 --directory public` |
 | Manual deploy (emergencies only) | `npm run deploy` |
@@ -154,7 +157,7 @@ When describing hosting, be accurate: Cloudflare, like any web host, processes s
 - To release, open a pull request from `test` to `main`, complete the template, and merge it with a merge commit (not squash) once CI passes and the change has been tried out. Only release when the maintainer asks.
 - Neither branch is protected, so nothing enforces this. Check which branch you are on before committing, and never force-push either one.
 - For large or risky work, use a short-lived branch and merge it into `test`. Do not stack pull requests on each other.
-- When Cloudflare preview builds are on, `test` has its own address and its own empty browser storage. It never shares data with the live app. Use sample data there; preview addresses are public.
+- When Cloudflare preview builds are on, `test` has its own address and its own empty browser storage. It never shares data with the live app. Load `tests/liferig-sample-data.json` there instead of real data; preview addresses are public. When a feature stores something new, add an example to `scripts/make-sample-data.mjs` and run `npm run sample`.
 - Before finishing, run `npm test`. If the UI changed, check the affected screens at desktop and mobile widths.
 - One writer per checkout at a time. Use separate worktrees only for genuinely parallel work.
 - Commit messages are short imperative summaries; explain the "why" in the PR.

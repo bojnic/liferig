@@ -401,6 +401,7 @@
         </div>
 
         <div id="sp-overview" hidden>
+          <div class="section">
           <div class="month-bar">
             <button type="button" class="btn secondary small" id="ov-prev" aria-label="Previous month">Prev</button>
             <button type="button" class="btn secondary small" id="ov-next" aria-label="Next month">Next</button>
@@ -434,6 +435,7 @@
               <div class="stat-value" id="ov-saved">—</div>
               <div class="stat-sub" id="ov-saved-sub"></div>
             </div>
+          </div>
           </div>
 
           <div class="card-grid">
@@ -537,12 +539,12 @@
 
       <!-- ===== BILLS ===== -->
       <div id="sp-panel-bills" class="tab-panel" role="tabpanel" aria-labelledby="tab-bills" hidden>
-        <div class="summary-grid" id="bill-stats" hidden>
+        <div class="section" id="bill-stats" hidden><div class="summary-grid">
           <div class="stat"><div class="stat-label">Per month</div><div class="stat-value" id="bill-month">—</div><div class="stat-sub" id="bill-month-sub"></div></div>
           <div class="stat highlight"><div class="stat-label">Bills to come</div><div class="stat-value" id="bill-left">—</div><div class="stat-sub">rest of this month</div></div>
           <div class="stat"><div class="stat-label">Debt payments to come</div><div class="stat-value" id="bill-debt">—</div><div class="stat-sub">rest of this month</div></div>
           <div class="stat"><div class="stat-label">To check</div><div class="stat-value" id="bill-check">—</div><div class="stat-sub">missing or changed</div></div>
-        </div>
+        </div></div>
         <div class="section">
           <div class="section-head">
             <h2>Bills and subscriptions</h2>
@@ -557,7 +559,7 @@
       <div id="sp-panel-debt" class="tab-panel" role="tabpanel" aria-labelledby="tab-debt" hidden>
 
       <!-- Summary stats -->
-      <div class="summary-grid" id="debt-summary" hidden>
+      <div class="section" id="debt-summary" hidden><div class="summary-grid">
         <div class="stat">
           <div class="stat-label">Total debt</div>
           <div class="stat-value" id="stat-total">—</div>
@@ -578,7 +580,7 @@
           <div class="stat-value" id="stat-interest">—</div>
           <div class="stat-sub" id="stat-interest-sub"></div>
         </div>
-      </div>
+      </div></div>
 
       <!-- Debts list + add/edit form -->
       <div class="section">

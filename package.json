@@ -9,6 +9,7 @@
   "scripts": {
     "preview": "wrangler dev",
     "deploy": "wrangler deploy",
+    "sample": "node scripts/make-sample-data.mjs",
     "test": "node --test tests && node scripts/verify-privacy.mjs"
   },
   "devDependencies": {
