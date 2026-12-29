@@ -8,7 +8,7 @@ window.liferigTheme = (function () {
   function show() {
     var t = chosen === "system" ? (dark.matches ? "dark" : "light") : chosen;
     document.documentElement.dataset.theme = t;
-    document.querySelector('meta[name="theme-color"]').content = t === "dark" ? "#1F212E" : "#F3F4F9";
+    document.querySelector('meta[name="theme-color"]').content = t === "dark" ? "#191F1D" : "#F3F4F9";
   }
   if (dark.addEventListener) dark.addEventListener("change", show);
   // Light used to be the starting setting, so only keep it if it was picked since then

@@ -8,7 +8,7 @@
   --text-muted: #625F78;
   --border: #DADCE8;
   --accent: #5D5D81;
-  --accent-soft: #E3E8F2;
+  --accent-soft: #E1EFE6;
   --on-accent: #FEFCFD;
   --sun: #EFCB68;
   --on-sun: #11230D;
@@ -35,18 +35,18 @@
   --brand: #EEF4F0;
   --tree: #9293C4;
   --moon: #F6E7B4;
-  --moon-crater: #DAC78C;
-  --bg: #1F212E;
-  --surface: #2A2D3E;
+  --moon-crater: #C2A65A;
+  --bg: #191F1D;
+  --surface: #242C29;
   --text: #EEF4F0;
-  --text-muted: #AEB7B3;
-  --border: #42465E;
-  --accent: #CFE2D6;
-  --accent-soft: #3C4159;
-  --on-accent: #1F212E;
+  --text-muted: #AAB6B0;
+  --border: #3F4B46;
+  --accent: #B9DBC4;
+  --accent-soft: #34443C;
+  --on-accent: #17211C;
   --success: #7FCF95;
   --danger: #F2907F;
-  --danger-soft: #43262A;
+  --danger-soft: #43292A;
   --warning: #EFC25E;
   --warning-soft: #3D3420;
   --cal-event: #7FB4DB;
@@ -130,7 +130,8 @@ nav {
 .brand-crater { fill: var(--moon-crater); }
 .brand-night, [data-theme="dark"] .brand-day { display: none; }
 [data-theme="dark"] .brand-night { display: block; }
-.brand-name { font-family: inherit; font-size: 1.55rem; font-weight: 800; letter-spacing: -.04em; line-height: 1; color: var(--brand); transform: translateY(-1px); }
+/* 700 matches what .bold-text forces, so that setting never changes the name */
+.brand-name { font-family: inherit; font-size: 1.55rem; font-weight: 700; letter-spacing: -.04em; line-height: 1; color: var(--brand); transform: translateY(-1px); }
 .nav-head .brand { height: 44px; }
 .nav-head .brand-mark { height: 40px; }
 .nav-head .brand-name { font-size: 1.8rem; }
@@ -1057,7 +1058,7 @@ main:has(#jr-editor-view:not([hidden])):has(#page-journal:not([hidden])) { paddi
   nav.sliding, nav.sliding ~ .nav-backdrop { transition: none; }
   nav, .nav-backdrop { touch-action: pan-y; }
   nav button[data-page] { width: 100%; white-space: normal; margin: 0 0 4px; }
-  .nav-head { margin-bottom: 12px; }
+  .nav-head { margin-bottom: 12px; padding-left: 12px; justify-content: flex-start; }
   .nav-close { display: inline-flex; align-items: center; justify-content: center; }
   .nav-backdrop {
     display: block;
