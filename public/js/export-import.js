@@ -245,6 +245,7 @@
     if (m !== "spending") {
       let c = {};
       try { c = JSON.parse(localStorage.getItem(STORAGE.calendar) || "{}") || {}; } catch (e) {}
+      if (m === "calendar") { delete c.calendars; delete c.colors; }
       c.events = (Array.isArray(c.events) ? c.events : []).filter((x) => x && (x.type === "reminder") === (m === "calendar"));
       window.Liferig.store(STORAGE.calendar, c);
     }

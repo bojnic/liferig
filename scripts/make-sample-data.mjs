@@ -139,6 +139,10 @@ export function makeSample(now = new Date()) {
   ev(-7, "Movie night: Llamageddon", "other", "20:00", "22:15");
   ev(-13, "Dentist", "event", "09:00", "09:40");
   ev(-21, "Hot dog couch delivery", "event", "08:00", "17:00");
+  // In calendars Pat made
+  ev(0, "Goose patrol", "event", "16:00", "16:30", { cal: "own_goose", notes: "Bring bread. Do not make eye contact." });
+  ev(3, "Ukulele practice (windows closed)", "event", "18:00", "19:00", { cal: "own_uke" });
+  ev(10, "Ukulele practice (windows closed)", "event", "18:00", "19:00", { cal: "own_uke" });
   ev(-34, "Improv class (was not told in advance)", "event", "18:30", "20:00");
 
   // ---------- daybook ----------
@@ -181,7 +185,7 @@ export function makeSample(now = new Date()) {
       debt: { debts, extra: 120, strategy: "avalanche", folded: false },
       spending: { transactions, budget: { extra: 900 }, accounts, bills, imports: [batch], rules: {} },
       journal: { entries, cats, useCats: true, view: "weeks", kind: "journal" },
-      calendar: { version: 1, view: "month", events }
+      calendar: { version: 1, view: "month", events, calendars: [{ id: "own_goose", name: "Goose watch", color: "orange" }, { id: "own_uke", name: "Ukulele", color: "pink" }], colors: { other: "indigo" } }
     }
   };
 }

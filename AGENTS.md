@@ -133,6 +133,7 @@ To retire this later, delete `LEGACY_STORAGE` and the boot migration call, then 
 - `LiferigData.validateBackup` checks the app id, format version, `data` object, and that every known section present is an object.
 - Files are named `liferig-backup-YYYY-MM-DD.json` and `liferig-transactions-YYYY-MM-DD.csv`.
 - Reminders are stored in the `calendar` section with `type: "reminder"` and managed through Daybook.
+- `calendar.calendars` holds people's own calendars (`id`, `name`, `color`) and `calendar.colors` holds changed colors for the built-in ones. Both are optional. An event in someone's own calendar keeps `type: "event"` and adds `cal`, so older versions still read it. Colors are names from the list in `calendar.js`, never raw values.
 - Do not change section keys or value shapes without bumping `BACKUP_FORMAT_VERSION` and adding migration and compatibility tests.
 
 ### Origins and data

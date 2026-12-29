@@ -22,8 +22,28 @@
   ];
   const TYPE_LABELS = {};
   TYPES.forEach((t) => { TYPE_LABELS[t.key] = t.label; });
+  // Everything that shows up on the calendar has a color. These come with the app, so
+  // only their color can change. People can add calendars of their own.
+  const BUILT_IN = [
+    { key: "event", label: "Event", color: "blue" },
+    { key: "reminder", label: "Reminder", color: "teal" },
+    { key: "birthday", label: "Birthday", color: "purple" },
+    { key: "bill", label: "Bill", color: "red", off: "leg-money" },
+    { key: "debt", label: "Debt", color: "gold", off: "leg-money" },
+    { key: "journal", label: "Journal", color: "green", off: "leg-journal" },
+    { key: "other", label: "Other", color: "gray" }
+  ];
+  // Each color has a light and a dark version (--pal-* in app.css)
+  const COLORS = { blue: "Blue", cyan: "Cyan", teal: "Teal", green: "Green", gold: "Gold", orange: "Orange", brown: "Brown", red: "Red", pink: "Pink", purple: "Purple", indigo: "Indigo", gray: "Gray" };
+  const hasColor = (c) => Object.prototype.hasOwnProperty.call(COLORS, c);
+  const MAX_CALENDARS = 20;
 
-  const state = { events: [], view: "month" };
+  const state = { events: [], view: "month", calendars: [], colors: {} };
+  // An event in someone's own calendar keeps type "event" and adds cal, so a version of
+  // the app without custom calendars still reads it as a normal event.
+  const ownOf = (e) => (e.cal ? state.calendars.find((c) => c.id === e.cal) : null);
+  const toneOf = (e) => { const c = ownOf(e); return c ? "pal-" + c.color : e.type; }; // class is "t-" + this
+  const labelOf = (e) => { const c = ownOf(e); return c ? c.name : TYPE_LABELS[e.type] || "Event"; };
   let calMonth = "";       // "YYYY-MM" shown in the grid
   let selectedDate = "";   // "YYYY-MM-DD" shown in the day panel
   let editingId = null;
@@ -83,6 +103,12 @@
     let raw = {};
     try { raw = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) {}
     const list = Array.isArray(raw.events) ? raw.events : [];
+    const ids = new Set();
+    state.calendars = (Array.isArray(raw.calendars) ? raw.calendars : [])
+      .filter((c) => c && typeof c.id === "string" && c.id && !ids.has(c.id) && String(c.name || "").trim() && ids.add(c.id)).slice(0, MAX_CALENDARS)
+      .map((c) => ({ id: c.id, name: String(c.name).trim().slice(0, 30), color: hasColor(c.color) ? c.color : "blue" }));
+    state.colors = {};
+    BUILT_IN.forEach((k) => { const c = raw.colors && raw.colors[k.key]; if (hasColor(c) && c !== k.color) state.colors[k.key] = c; });
     state.view = ["day", "week", "month"].indexOf(raw.view) >= 0 ? raw.view : "month";
     const clock = (t) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(String(t)) ? t : "");
     state.events = list.map((e) => {
@@ -98,6 +124,7 @@
         time: clock(e && e.time),
         end: clock(e && e.time) && clock(e.end) !== e.time ? clock(e.end) : "",
         type: TYPE_LABELS[e && e.type] ? e.type : "event",
+        cal: e && e.type === "event" && state.calendars.some((c) => c.id === e.cal) ? e.cal : undefined,
         notes: String((e && e.notes) || "").slice(0, 500),
         createdAt: c,
         updatedAt: isFinite(updated) && updated > 0 ? updated : c
@@ -105,7 +132,13 @@
     });
   }
   function save() {
-    window.Liferig.store(KEY, { version: 1, events: state.events, view: state.view });
+    window.Liferig.store(KEY, { version: 1, events: state.events, view: state.view, calendars: state.calendars, colors: state.colors });
+  }
+  function applyColors() {
+    BUILT_IN.forEach((k) => {
+      const c = state.colors[k.key], css = document.documentElement.style;
+      if (c) css.setProperty("--cal-" + k.key, "var(--pal-" + c + ")"); else css.removeProperty("--cal-" + k.key);
+    });
   }
 
   const evTitle = (e) => (e.done && e.type === "reminder" ? "\u2713 " : "") + e.title;
@@ -170,7 +203,7 @@
 
   // ---------- rows ----------
   function eventRowHtml(e, withActions) {
-    const meta = formatRange(e) + " \u00b7 " + (TYPE_LABELS[e.type] || "Event");
+    const meta = formatRange(e) + " \u00b7 " + labelOf(e);
     const sub = meta + (e.notes ? " \u00b7 " + e.notes : "");
     const actions = withActions
       ? '<div class="cal-row-actions">' +
@@ -182,7 +215,7 @@
         '</div>'
       : "";
     return '<div class="cal-row">' +
-      '<span class="cal-dot t-' + esc(e.type) + '"></span>' +
+      '<span class="cal-dot t-' + esc(toneOf(e)) + '"></span>' +
       '<div class="cal-row-main">' +
         '<div class="cal-row-title">' + esc(evTitle(e)) + '</div>' +
         '<div class="cal-row-sub">' + esc(sub) + '</div>' +
@@ -191,11 +224,11 @@
     '</div>';
   }
   function upcomingEventHtml(e) {
-    return '<button type="button" class="cal-row cal-row-btn" data-cal-goto="' + esc(e.date) + '">' +
-      '<span class="cal-dot t-' + esc(e.type) + '"></span>' +
+    return '<button type="button" class="cal-row cal-row-btn" data-cal-edit="' + esc(e.id) + '">' +
+      '<span class="cal-dot t-' + esc(toneOf(e)) + '"></span>' +
       '<div class="cal-row-main">' +
         '<div class="cal-row-title">' + esc(e.title) + '</div>' +
-        '<div class="cal-row-sub">' + esc(formatWhen(e) + " \u00b7 " + (TYPE_LABELS[e.type] || "Event")) + '</div>' +
+        '<div class="cal-row-sub">' + esc(formatWhen(e) + " \u00b7 " + labelOf(e)) + '</div>' +
       '</div>' +
     '</button>';
   }
@@ -230,8 +263,8 @@
     const put = (d, type, title, attr, sub) => { if (parts[d]) parts[d].all.push({ type, title, attr, sub }); };
     state.events.slice().sort(compareEvents).forEach((e) => {
       const attr = 'data-cal-edit="' + esc(e.id) + '"';
-      if (!e.time) { put(e.date, e.type, evTitle(e), attr, ""); return; }
-      const a = mins(e.time), len = lengthOf(e), item = { type: e.type, title: evTitle(e), attr: attr, when: formatRange(e) };
+      if (!e.time) { put(e.date, toneOf(e), evTitle(e), attr, ""); return; }
+      const a = mins(e.time), len = lengthOf(e), item = { type: toneOf(e), title: evTitle(e), attr: attr, when: formatRange(e) };
       if (parts[e.date]) parts[e.date].timed.push(Object.assign({ a: a, b: Math.min(1440, a + (len || 45)) }, item));
       const next = addDays(e.date, 1);
       if (a + len > 1440 && parts[next]) parts[next].timed.push(Object.assign({ a: 0, b: a + len - 1440, carried: true }, item));
@@ -277,12 +310,13 @@
       }).join("") + (d === today ? '<div class="tg-now" style="top:' + at(nowMin) + '"></div>' : "") + "</div>").join("") + "</div></div>";
     return html;
   }
+  const dayHead = (d) => dayName(d) + "<strong>" + Number(d.slice(8)) + "</strong>";
+  // Given the time now, marks what is over. Home hides those first when it runs out of room.
+  const dayPills = (part, now) => part.all.map(pillHtml).concat(part.timed.map((e) => '<button type="button" class="tg-pill t-' + e.type + (e.b <= now && e.type !== "reminder" ? " over" : "") + '" ' + e.attr + ">" + esc(e.title) + " <span>" + esc((e.carried ? "until " : "") + (e.carried ? e.when.split("\u2013 ")[1].replace(" (next day)", "") : e.when)) + "</span></button>"));
   function weekListHtml(days) {
     const parts = dayParts(days), today = todayIso();
-    return days.map((d) => '<div class="wk-row' + (d === today ? " today" : "") + '"><button type="button" class="wk-day" data-cal-day="' + d + '" aria-label="' + esc(formatFullDate(d)) + '">' + dayName(d) + "<strong>" + Number(d.slice(8)) + '</strong></button><div class="wk-items">' +
-      parts[d].all.map(pillHtml).join("") +
-      parts[d].timed.map((e) => '<button type="button" class="tg-pill t-' + e.type + '" ' + e.attr + ">" + esc(e.title) + " <span>" + esc((e.carried ? "until " : "") + (e.carried ? e.when.split("\u2013 ")[1].replace(" (next day)", "") : e.when)) + "</span></button>").join("") +
-      "</div></div>").join("");
+    return days.map((d) => '<div class="wk-row' + (d === today ? " today" : "") + '"><button type="button" class="wk-day" data-cal-day="' + d + '" aria-label="' + esc(formatFullDate(d)) + '">' + dayHead(d) + '</button><div class="wk-items">' +
+      dayPills(parts[d]).join("") + "</div></div>").join("");
   }
   function weekLabel(days) {
     const a = isoToDate(days[0]), b = isoToDate(days[6]), f = (d) => d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
@@ -295,6 +329,8 @@
     if (!selectedDate) selectedDate = today;
     if (view !== "month") calMonth = selectedDate.slice(0, 7);
     const week = weekOf(selectedDate);
+    $("cal-legend").innerHTML = kinds().map((k) => '<span class="cal-legend-item ' + (k.off || "") + '"><span class="cal-dot t-' + k.tone + '"></span>' + esc(k.label) + "</span>").join("") +
+      '<button type="button" class="link-btn" data-cal-kinds aria-label="Edit calendars">Edit</button>';
     els.month.textContent = view === "month" ? monthLabel(calMonth) : view === "week" ? weekLabel(week) : selectedDate.slice(0, 4) === today.slice(0, 4) ? formatShortDate(selectedDate) : formatFullDate(selectedDate);
     document.querySelectorAll("[data-calview]").forEach((b) => {
       b.classList.toggle("active", b.dataset.calview === view);
@@ -323,12 +359,12 @@
     // grid
     els.grid.innerHTML = cells.map((c) => {
       const classes = [];
-      (evByDate[c.date] || []).forEach((e) => classes.push("t-" + e.type));
+      (evByDate[c.date] || []).forEach((e) => classes.push("t-" + toneOf(e)));
       if (jByDate[c.date]) classes.push("t-journal");
       const mm = mByDate[c.date] || [];
       mm.forEach((m) => { if (m.kind === "bill") classes.push("t-bill"); });
       if (dByDate[c.date] || mm.some((m) => m.kind === "debt")) classes.push("t-debt");
-      const names = (evByDate[c.date] || []).slice().sort(compareEvents).map((e) => [e.type, evTitle(e)]).concat(mm.map((m) => [m.kind, m.title]), (dByDate[c.date] || []).map((m) => ["debt", m.title]));
+      const names = (evByDate[c.date] || []).slice().sort(compareEvents).map((e) => [toneOf(e), evTitle(e)]).concat(mm.map((m) => [m.kind, m.title]), (dByDate[c.date] || []).map((m) => ["debt", m.title]));
       const chips = names.slice(0, names.length > 3 ? 2 : 3).map((n) => '<span class="cal-chip t-' + n[0] + '">' + esc(n[1]) + "</span>").join("") + (names.length > 3 ? '<span class="cal-more">+' + (names.length - 2) + " more</span>" : "");
       const dots = classes.slice(0, 4).map((cl) => '<span class="cal-dot ' + cl + '"></span>').join("") +
         (classes.length > 4 ? '<span class="cal-more">+' + (classes.length - 4) + "</span>" : "");
@@ -356,13 +392,12 @@
     els.dayEmpty.hidden = rows.length > 0;
     els.dayItems.innerHTML = rows.join("");
 
-    const coming = upcomingRows();
+    const coming = upcomingRows().map((c) => c.html);
     els.upcomingEmpty.hidden = coming.length > 0;
     els.upcoming.innerHTML = coming.join("");
   }
 
-  // Coming up: events, bills and debt payments, and projected debt milestones (max 8).
-  // Home shows the same rows.
+  // Coming up: events, bills and debt payments, and projected debt milestones (max 8)
   function upcomingRows() {
     const today = todayIso();
     const upcomingEvents = state.events.filter((e) => e.date >= today && !e.done).sort(compareEvents);
@@ -373,9 +408,107 @@
       .concat(upcomingEvents.map((e) => ({ date: e.date, time: e.time || "", html: upcomingEventHtml(e), order: 1 })))
       .concat(upcomingMarks.map((m) => ({ date: m.date, time: "", html: debtRowHtml(m, true), order: 0 })))
       .sort((a, b) => (a.date !== b.date ? (a.date < b.date ? -1 : 1) : (a.time !== b.time ? (a.time < b.time ? -1 : 1) : a.order - b.order)))
-      .slice(0, 8)
-      .map((c) => c.html);
+      .slice(0, 8);
   }
+
+  // ---------- calendars: colors for all, names for your own ----------
+  let openColors = "", pendingKind = "", kindTimer = null;
+  const kinds = () => BUILT_IN.map((k) => ({ key: k.key, label: k.label, color: state.colors[k.key] || k.color, tone: k.key, off: k.off }))
+    .concat(state.calendars.map((c) => ({ key: c.id, label: c.name, color: c.color, tone: "pal-" + c.color, own: true })));
+  function fillTypes() {
+    const opt = (v, label) => '<option value="' + esc(v) + '">' + esc(label) + "</option>";
+    els.type.innerHTML = TYPES.map((t) => opt(t.key, t.label)).join("") +
+      (state.calendars.length ? '<optgroup label="Your calendars">' + state.calendars.map((c) => opt(c.id, c.name)).join("") + "</optgroup>" : "");
+  }
+  function kindError(msg) { $("cal-kind-error").textContent = msg; $("cal-kind-error").hidden = !msg; }
+  function renderKinds() {
+    $("cal-kinds").innerHTML = kinds().map((k) => {
+      const open = openColors === k.key, id = esc(k.key), sure = pendingKind === k.key;
+      return '<div class="kind-row ' + (k.off || "") + '">' +
+        '<button type="button" class="kind-swatch t-' + k.tone + '" data-kind-open="' + id + '" aria-expanded="' + open + '" aria-label="' + esc(k.label) + " color, " + COLORS[k.color] + '"><span></span></button>' +
+        (k.own ? '<input type="text" maxlength="30" autocomplete="off" aria-label="Calendar name" value="' + esc(k.label) + '" data-kind-name="' + id + '">' +
+            '<button type="button" class="btn small ' + (sure ? "danger" : "secondary") + '" data-kind-del="' + id + '" aria-label="' + (sure ? "Confirm removing " : "Remove ") + esc(k.label) + '">' + (sure ? "Remove?" : "Remove") + "</button>"
+          : '<div class="kind-name"><strong>' + esc(k.label) + "</strong><span>" + COLORS[k.color] + "</span></div>") +
+        (open ? '<div class="kind-colors" role="group" aria-label="Color for ' + esc(k.label) + '">' + Object.keys(COLORS).map((c) =>
+          '<button type="button" class="t-pal-' + c + '" data-kind-color="' + c + '" aria-pressed="' + (c === k.color) + '"><span></span>' + COLORS[c] + "</button>").join("") + "</div>" : "") +
+        "</div>";
+    }).join("");
+    fillTypes();
+  }
+  const focusIn = (attr, key) => { const el = Array.from($("cal-kinds").querySelectorAll("[" + attr + "]")).find((x) => x.getAttribute(attr) === key); if (el) el.focus(); };
+  function openKinds() {
+    clearPendingDelete();
+    openColors = pendingKind = "";
+    kindError("");
+    renderKinds();
+    if ($("cal-kinds-view").hidden) window.Liferig.openSub(showMainView);
+    els.main.hidden = true;
+    $("cal-kinds-view").hidden = false;
+    window.scrollTo(0, 0);
+    $("cal-kinds-title").focus();
+  }
+  // Names have to be different, or the list and the event form get confusing
+  function nameProblem(name, id) {
+    if (!name) return "Give the calendar a name.";
+    return kinds().some((k) => k.key !== id && k.label.toLowerCase() === name.toLowerCase()) ? "There\u2019s already a calendar called " + name + "." : "";
+  }
+  const cleanName = (v) => v.trim().replace(/\s+/g, " ").slice(0, 30);
+  function addKind() {
+    const name = cleanName($("cal-kind-name").value);
+    const problem = nameProblem(name) || (state.calendars.length >= MAX_CALENDARS ? "You can have up to " + MAX_CALENDARS + " calendars of your own." : "");
+    kindError(problem);
+    $("cal-kind-name").focus();
+    if (problem) return;
+    // Start with a color nothing else is using, if there is one
+    const used = kinds().map((k) => k.color), color = Object.keys(COLORS).find((c) => used.indexOf(c) < 0) || "blue";
+    state.calendars.push({ id: "own_" + uid(), name: name, color: color });
+    $("cal-kind-name").value = "";
+    save(); renderKinds();
+    toast("Calendar added");
+  }
+  $("cal-kind-add").addEventListener("click", addKind);
+  $("cal-kind-name").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); addKind(); } });
+  $("cal-kinds").addEventListener("change", (e) => {
+    const c = state.calendars.find((x) => x.id === e.target.dataset.kindName);
+    if (!c) return;
+    const name = cleanName(e.target.value), problem = nameProblem(name, c.id);
+    kindError(problem);
+    if (!problem) { c.name = name; save(); fillTypes(); }
+    e.target.value = c.name;
+  });
+  $("cal-kinds").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    const d = b.dataset;
+    if (d.kindOpen) {
+      openColors = openColors === d.kindOpen ? "" : d.kindOpen;
+      renderKinds(); focusIn("data-kind-open", d.kindOpen);
+    } else if (d.kindColor) {
+      const key = openColors, own = state.calendars.find((c) => c.id === key), base = BUILT_IN.find((k) => k.key === key);
+      if (own) own.color = d.kindColor;
+      else if (base && d.kindColor !== base.color) state.colors[key] = d.kindColor;
+      else delete state.colors[key];
+      openColors = "";
+      save(); applyColors(); renderKinds(); focusIn("data-kind-open", key);
+    } else if (d.kindDel) {
+      const id = d.kindDel;
+      clearTimeout(kindTimer);
+      if (pendingKind !== id) {
+        pendingKind = id; renderKinds(); focusIn("data-kind-del", id);
+        kindTimer = setTimeout(() => { if (pendingKind === id) { pendingKind = ""; if (!$("cal-kinds-view").hidden) renderKinds(); } }, 4000);
+        return;
+      }
+      pendingKind = "";
+      let moved = 0;
+      state.events.forEach((x) => { if (x.cal === id) { x.cal = undefined; moved++; } });
+      state.calendars = state.calendars.filter((c) => c.id !== id);
+      save(); renderKinds();
+      $("cal-kind-name").focus();
+      toast("Calendar removed" + (moved ? ". " + plural(moved, "event") + " moved to Event" : ""));
+    }
+  });
+  $("cal-legend").addEventListener("click", (e) => { if (e.target.closest("[data-cal-kinds]")) openKinds(); });
+  $("cal-kinds-back").addEventListener("click", () => showMainView());
 
   // ---------- editor ----------
   function setEditorDeleteArmed(armed) {
@@ -435,7 +568,7 @@
     $("cal-editor-title").textContent = "Edit event";
     els.save.textContent = "Save changes";
     els.title.value = e.title;
-    els.type.value = e.type;
+    els.type.value = ownOf(e) ? e.cal : e.type;
     els.date.value = e.date;
     els.time.value = e.time || "";
     els.end.value = e.end || "";
@@ -456,6 +589,7 @@
     editingId = null;
     clearPendingDelete();
     els.editor.hidden = true;
+    $("cal-kinds-view").hidden = true;
     els.main.hidden = false;
     renderCalendar();
   }
@@ -465,6 +599,7 @@
     const time = els.time.value || "";
     const end = time ? els.end.value || "" : "";
     const type = TYPE_LABELS[els.type.value] ? els.type.value : "event";
+    const cal = state.calendars.some((c) => c.id === els.type.value) ? els.type.value : undefined;
     const notes = els.notes.value.trim().slice(0, 500);
     if (!title) return calError("Give the event a title.", els.title);
     if (!validIso(date)) return calError("Pick a valid date.", els.date);
@@ -472,7 +607,7 @@
     if (end && end === time) return calError("The end has to be different from the start.", els.end);
     if (editingId) {
       const e = state.events.find((x) => x.id === editingId);
-      if (e) { e.title = title; e.date = date; e.time = time; e.end = end; e.type = type; if (type !== "reminder") e.done = false; e.notes = notes; e.updatedAt = Date.now(); }
+      if (e) { e.title = title; e.date = date; e.time = time; e.end = end; e.type = type; e.cal = cal; if (type !== "reminder") e.done = false; e.notes = notes; e.updatedAt = Date.now(); }
       editingId = null;
       save();
       selectedDate = date; calMonth = date.slice(0, 7);
@@ -480,7 +615,7 @@
       toast("Event updated");
     } else {
       const now = Date.now();
-      state.events.push({ id: "cal_" + uid(), title, date, time, end, type, notes, createdAt: now, updatedAt: now });
+      state.events.push({ id: "cal_" + uid(), title, date, time, end, type, cal, notes, createdAt: now, updatedAt: now });
       save();
       selectedDate = date; calMonth = date.slice(0, 7);
       showMainView();
@@ -533,9 +668,10 @@
       toast("Event removed");
     }
   });
-  function openUpcoming(e) {
-    const mon = e.target.closest("button[data-cal-money]");
+  els.upcoming.addEventListener("click", (e) => {
+    const mon = e.target.closest("button[data-cal-money]"), ev = e.target.closest("button[data-cal-edit]");
     if (mon) { openMoney(mon.dataset.calMoney); return; }
+    if (ev) { openEditEvent(ev.dataset.calEdit); return; }
     const btn = e.target.closest("button[data-cal-goto]");
     if (!btn) return;
     selectedDate = btn.dataset.calGoto;
@@ -543,12 +679,7 @@
     renderCalendar();
     const card = state.view === "month" ? $("cal-day-card") : $("cal-card");
     if (card && card.scrollIntoView) card.scrollIntoView({ block: "nearest" });
-  }
-  els.upcoming.addEventListener("click", openUpcoming);
-  window.Liferig.openUpcoming = (e) => {
-    if (e.target.closest("button[data-cal-goto]")) window.Liferig.navigate("calendar");
-    openUpcoming(e);
-  };
+  });
   function step(n) {
     if (state.view === "month") {
       const today = todayIso();
@@ -564,15 +695,21 @@
     const b = e.target.closest("[data-calview]");
     if (b) setView(b.dataset.calview);
   });
+  function openPart(d) {
+    if (d.calDay) { selectedDate = d.calDay; setView("day"); }
+    else if (d.calEdit) openEditEvent(d.calEdit);
+    else if (d.calMoney) openMoney(d.calMoney);
+    else if (d.calJournal) window.Liferig.openJournalEntry(d.calJournal);
+  }
+  // Home shows one day the way the week does
+  window.Liferig.openCalendarPart = (d) => {
+    if (d.calDay || d.calEdit) window.Liferig.navigate("calendar");
+    openPart(d);
+  };
   $("cal-time-view").addEventListener("click", (e) => {
     const b = e.target.closest("button"), slot = e.target.closest("[data-cal-slot]");
-    if (b) {
-      const d = b.dataset;
-      if (d.calDay) { selectedDate = d.calDay; setView("day"); }
-      else if (d.calEdit) openEditEvent(d.calEdit);
-      else if (d.calMoney) openMoney(d.calMoney);
-      else if (d.calJournal) window.Liferig.openJournalEntry(d.calJournal);
-    } else if (slot) {
+    if (b) openPart(b.dataset);
+    else if (slot) {
       // Tap an empty hour to add something there
       const box = slot.getBoundingClientRect(), hour = parseFloat(getComputedStyle(slot).backgroundSize.split(" ")[1]) || 48;
       openNewEvent(slot.dataset.calSlot, Math.min(23, Number(slot.dataset.first) + Math.floor((e.clientY - box.top) / hour)));
@@ -616,10 +753,13 @@
     clearPendingDelete();
     editingId = null;
     load();
+    applyColors();
+    fillTypes();
     const today = todayIso();
     calMonth = today.slice(0, 7);
     selectedDate = today;
     els.editor.hidden = true;
+    $("cal-kinds-view").hidden = true;
     els.main.hidden = false;
     renderCalendar();
   });
@@ -644,17 +784,23 @@
   window.Liferig.calendarEditing = () => !els.editor.hidden;
   window.Liferig.getCalendarSummary = () => {
     const today = todayIso();
-    const upcoming = state.events.filter((e) => e.date >= today && !e.done).sort(compareEvents);
+    const upcoming = state.events.filter((e) => e.date >= today && !e.done);
+    // Today, or the next day with something on it
+    const now = new Date();
+    let date = today, items = dayPills(dayParts([today])[today], now.getHours() * 60 + now.getMinutes());
+    const todayCount = items.length, next = todayCount ? null : upcomingRows()[0];
+    if (next) { date = next.date; items = dayPills(dayParts([date])[date]); }
     return {
       count: state.events.length,
       upcomingCount: upcoming.length,
-      todayCount: state.events.filter((e) => e.date === today).length,
-      rows: upcomingRows()
+      todayCount: todayCount,
+      day: items.length ? { date: date, today: date === today, head: dayHead(date), label: formatFullDate(date), items: items } : null
     };
   };
 
-  els.type.innerHTML = TYPES.map((t) => '<option value="' + t.key + '">' + esc(t.label) + "</option>").join("");
   load();
+  applyColors();
+  fillTypes();
   const startToday = todayIso();
   calMonth = startToday.slice(0, 7);
   selectedDate = startToday;

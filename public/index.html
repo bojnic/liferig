@@ -87,8 +87,11 @@
             <span class="home-card-tag" id="home-cal-tag">No events</span>
           </div>
           <svg class="card-art art-coast" viewBox="0 0 340 92" preserveAspectRatio="xMidYMin slice" aria-hidden="true" focusable="false"><rect class="a-sky" x="0" y="0" width="340" height="92"/><g class="art-night art-star"><circle cx="92" cy="14" r="1.2"/><circle cx="128" cy="28" r="1.2"/><circle cx="164" cy="10" r="1.2"/><circle cx="200" cy="22" r="1.2"/><circle cx="286" cy="12" r="1.2"/><circle cx="318" cy="24" r="1.2"/></g><circle class="art-day brand-sun" cx="238" cy="28" r="16"/><g class="art-night"><circle class="brand-moon" cx="238" cy="28" r="16"/><g class="brand-crater"><circle cx="232.4" cy="24.8" r="3.84"/><circle cx="243.6" cy="33.6" r="3.2"/><circle cx="242" cy="20.8" r="2.08"/></g></g><path class="a-far" d="M340 52V34Q326 28 312 34T284 42Q270 44 258 52z"/><rect class="a-sea" x="0" y="51" width="340" height="41"/><g class="a-glint"><rect x="224" y="55" width="28" height="2" rx="1"/><rect x="230" y="60" width="18" height="2" rx="1"/><rect x="220" y="65" width="34" height="2" rx="1"/><rect x="232" y="70" width="14" height="2" rx="1"/></g><g class="a-foam"><rect x="140" y="58" width="16" height="1.6" rx=".8"/><rect x="170" y="64" width="12" height="1.6" rx=".8"/><rect x="288" y="60" width="18" height="1.6" rx=".8"/><rect x="306" y="72" width="14" height="1.6" rx=".8"/><rect x="262" y="80" width="16" height="1.6" rx=".8"/></g><path class="a-foam" d="M60 60Q104 60 126 69T186 79T248 92H0V60z"/><path class="a-sand" d="M60 64Q100 64 121 73T180 83T230 92H0V64z"/><path class="a-cliff" d="M0 34Q22 28 46 33Q66 36 72 48Q76 60 98 70Q60 78 0 78z"/><path class="a-tower" d="M42 34L45 13H55L58 34z"/><path class="a-stripe" d="M43.8 21.500H56.200L56.900 26.500H43.100z"/><rect class="a-lamp" x="46" y="7" width="8" height="6"/><path class="a-stripe" d="M44 7L50 2L56 7z"/><path class="a-dark" transform="translate(-10.486 5.568) scale(0.088)" d="M256 96L302 190L276 190L322 260L286 260L338 330L273 330L273 392L239 392L239 330L174 330L226 260L190 260L236 190L210 190Z"/><path class="a-dark" transform="translate(9.568 12.838) scale(0.064)" d="M256 96L302 190L276 190L322 260L286 260L338 330L273 330L273 392L239 392L239 330L174 330L226 260L190 260L236 190L210 190Z"/><path class="a-dark" transform="translate(63.027 42.135) scale(0.051)" d="M256 96L302 190L276 190L322 260L286 260L338 330L273 330L273 392L239 392L239 330L174 330L226 260L190 260L236 190L210 190Z"/></svg>
-          <div class="home-list" id="home-cal-list" hidden></div>
           <div id="home-cal-empty" class="home-note home-jr-note">Nothing scheduled.</div>
+          <div class="wk-row home-day" id="home-cal-day" hidden>
+            <button type="button" class="wk-day" id="home-cal-date"></button>
+            <div class="wk-items" id="home-cal-list"></div>
+          </div>
           <div class="home-card-foot home-journal-actions">
             <button type="button" class="btn small" id="home-cal-new">New event</button>
             <button type="button" class="btn secondary small home-open" id="home-cal-open">Open Calendar</button>
@@ -173,15 +176,7 @@
             <button type="button" class="seg-btn" data-calview="week" aria-pressed="false">Week</button>
             <button type="button" class="seg-btn active" data-calview="month" aria-pressed="true">Month</button>
           </div>
-          <div class="cal-legend" aria-label="What the colors mean">
-            <span class="cal-legend-item"><span class="cal-dot t-event"></span>Event</span>
-            <span class="cal-legend-item"><span class="cal-dot t-reminder"></span>Reminder</span>
-            <span class="cal-legend-item"><span class="cal-dot t-birthday"></span>Birthday</span>
-            <span class="cal-legend-item leg-money"><span class="cal-dot t-bill"></span>Bill</span>
-            <span class="cal-legend-item leg-money"><span class="cal-dot t-debt"></span>Debt</span>
-            <span class="cal-legend-item leg-journal"><span class="cal-dot t-journal"></span>Journal</span>
-            <span class="cal-legend-item"><span class="cal-dot t-other"></span>Other</span>
-          </div>
+          <div class="cal-legend" id="cal-legend" role="group" aria-label="Calendars"></div>
           <div class="month-bar">
             <button type="button" class="btn secondary small" id="cal-prev" aria-label="Previous month">Prev</button>
             <button type="button" class="btn secondary small" id="cal-next" aria-label="Next month">Next</button>
@@ -211,6 +206,23 @@
         </div>
       </div>
 
+      <!-- Calendars: colors for all of them, names for your own -->
+      <div id="cal-kinds-view" hidden>
+        <div class="jr-editor-top">
+          <button type="button" class="btn secondary small" id="cal-kinds-back">Back to calendar</button>
+        </div>
+        <div class="section">
+          <h2 id="cal-kinds-title" tabindex="-1">Calendars</h2>
+          <div class="payoff-meta">Tap a color to change it. Calendars that come with the app keep their names.</div>
+          <div id="cal-kinds"></div>
+          <div class="acc-new kind-new">
+            <input type="text" id="cal-kind-name" maxlength="30" autocomplete="off" aria-label="New calendar name" placeholder="New calendar name">
+            <button type="button" class="btn small" id="cal-kind-add">Add</button>
+          </div>
+          <div class="form-error" id="cal-kind-error" role="alert" hidden></div>
+        </div>
+      </div>
+
       <!-- Event editor -->
       <div id="cal-editor-view" hidden>
         <div class="jr-editor-top">
@@ -224,7 +236,7 @@
               <input type="text" id="cal-title" maxlength="100" autocomplete="off">
             </div>
             <div class="field">
-              <label for="cal-type">Type</label>
+              <label for="cal-type">Calendar</label>
               <select id="cal-type"></select>
             </div>
             <div class="field">

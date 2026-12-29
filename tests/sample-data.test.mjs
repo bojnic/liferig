@@ -22,6 +22,8 @@ test("sample data has real dates, unique ids, and accounts that exist", () => {
     for (const list of lists) assert.equal(new Set(list.map((x) => x.id)).size, list.length);
     const dates = [...transactions.map((t) => t.date), ...bills.map((b) => b.next), ...data.debt.debts.flatMap((d) => [d.next, d.due]), ...data.calendar.events.map((e) => e.date)];
     for (const d of dates.filter(Boolean)) assert.equal(new Date(d + "T00:00:00Z").toISOString().slice(0, 10), d);
+    const own = new Set(data.calendar.calendars.map((c) => c.id));
+    for (const e of data.calendar.events) assert.ok(!e.cal || (own.has(e.cal) && e.type === "event"), e.title);
     const known = new Set(["", ...accounts.map((a) => a.id)]);
     for (const t of transactions) assert.ok(known.has(t.account) && known.has(t.toAccount) && t.amount > 0, t.description);
   }
