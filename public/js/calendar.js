@@ -344,6 +344,7 @@
     $("cal-next").setAttribute("aria-label", "Next " + view);
     $("cal-month-view").hidden = view !== "month";
     $("cal-time-view").hidden = view === "month";
+    $("cal-day-card").hidden = view !== "month";
     $("cal-time-view").innerHTML = view === "day" ? timeGridHtml([selectedDate]) : view === "week" ? (wide() ? timeGridHtml(week) : weekListHtml(week)) : "";
 
     const cells = monthCells(calMonth);
