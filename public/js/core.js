@@ -85,7 +85,7 @@
 
   const defaults = {
     name: "",
-    theme: "system", fontsize: "18px", motion: false, cardArt: true,
+    theme: "system", fontsize: "auto", motion: false, cardArt: true,
     currency: DEFAULT_CURRENCY, homeAfter: 12, hideMoney: false
   };
   const homeHours = (s) => { const h = Math.round(Number(s.homeAfter)); return h >= 1 && h <= 12 ? h : 12; };
@@ -151,7 +151,7 @@
     return {
       name: els.name.value.trim(),
       theme: els.theme.value, themeSet: true,
-      fontsize: els.fontsize.value, fontsizeSet: true,
+      fontsize: els.fontsize.value, fontsizeSet: els.fontsize.value !== "auto",
       motion: els.motion.checked, bold: els.bold.checked, cardArt: els.art.checked,
       currency: els.currency.value,
       homeAfter: Number(els.home.value), hideMoney: els.hide.checked

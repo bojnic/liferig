@@ -9,6 +9,7 @@ const FILES = [
   "./", "css/app.css", "liferig-data.js",
   "js/boot.js", "js/core.js", "js/debt-math.js", "js/debts.js", "js/finances.js",
   "js/daybook.js", "js/calendar.js", "js/home.js", "js/export-import.js", "js/sw-register.js",
+  "fonts/OFL.txt", "fonts/atkinson-next-latin-ext.woff2", "fonts/atkinson-next-latin.woff2",
   "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "icon-mono-512.png"
 ];
 

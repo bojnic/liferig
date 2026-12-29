@@ -8,19 +8,21 @@ window.liferigTheme = (function () {
   function show() {
     var t = chosen === "system" ? (dark.matches ? "dark" : "light") : chosen;
     document.documentElement.dataset.theme = t;
-    document.querySelector('meta[name="theme-color"]').content = t === "dark" ? "#191F1D" : "#F3F4F9";
+    document.querySelector('meta[name="theme-color"]').content = t === "dark" ? "#1A1A1A" : "#F4F4F4";
   }
   if (dark.addEventListener) dark.addEventListener("change", show);
   // Light used to be the starting setting, so only keep it if it was picked since then
   function read(s) { return s.theme === "dark" || (s.theme === "light" && s.themeSet) ? s.theme : "system"; }
   try { chosen = read(JSON.parse(localStorage.getItem(window.LiferigData.STORAGE.settings) || "{}") || {}); } catch (e) {}
   show();
-  // Medium used to be the starting size, so only keep it if it was picked since then
-  function textSize(s) { return /^(15|18|21|24)px$/.test(s.fontsize) || (s.fontsize === "16px" && s.fontsizeSet) ? s.fontsize : "18px"; }
+  // A size the user picked always wins. Medium used to be the starting size, so
+  // only keep it if it was picked since then. "auto" follows the screen (see app.css).
+  function textSize(s) { return /^(15|18|21|24)px$/.test(s.fontsize) || (s.fontsize === "16px" && s.fontsizeSet) ? s.fontsize : "auto"; }
   // Text size, weight and card art too, so the page doesn't jump
   window.liferigText = function (s) {
     var root = document.documentElement;
-    root.style.setProperty("--font-size", textSize(s));
+    var size = textSize(s);
+    if (size === "auto") root.style.removeProperty("--font-size"); else root.style.setProperty("--font-size", size);
     root.classList.toggle("bold-text", s.bold === true);
     root.classList.toggle("no-card-art", s.cardArt === false);
   };

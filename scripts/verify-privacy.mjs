@@ -36,6 +36,9 @@ const headers = publicText("_headers");
 const EXPECTED_PUBLIC = [
   "_headers",
   "css/app.css",
+  "fonts/OFL.txt",
+  "fonts/atkinson-next-latin-ext.woff2",
+  "fonts/atkinson-next-latin.woff2",
   "icon-192.png",
   "icon-512.png",
   "icon-maskable-512.png",
@@ -83,6 +86,7 @@ for (const part of csp.split(";")) {
 check(directives["default-src"]?.join(" ") === "'none'", "CSP default-src is 'none'");
 check(directives["script-src"]?.join(" ") === "'self'", "CSP script-src is 'self' only (no inline scripts)");
 check(directives["connect-src"]?.join(" ") === "'self'", "CSP connect-src is limited to 'self'");
+check(directives["font-src"]?.join(" ") === "'self'", "CSP font-src is 'self' only (no third-party fonts)");
 check(directives["base-uri"]?.join(" ") === "'none'", "CSP base-uri is 'none' (no injected remote bases)");
 check(directives["form-action"]?.join(" ") === "'none'", "CSP form-action is 'none' (no form posts)");
 check((directives["worker-src"] || []).every((v) => v === "'self'"), "CSP worker-src only allows same-origin workers");

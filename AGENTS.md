@@ -29,6 +29,7 @@ This is the single source of truth for how the project works and the rules for a
 public/                  Everything deployed to Cloudflare. Nothing else is uploaded.
   index.html             Markup for every screen; loads the files below
   css/app.css            All styles
+  fonts/                 Atkinson Hyperlegible Next, self-hosted, with its license (OFL.txt)
   js/                    One script per module (see Architecture)
   liferig-data.js        Pure data contract: storage keys, migration, backup validation
   sw.js                  Service worker (offline cache, same-origin only)
