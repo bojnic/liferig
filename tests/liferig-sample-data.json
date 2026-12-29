@@ -1,7 +1,7 @@
 {
  "app": "liferig",
  "formatVersion": 1,
- "exportedAt": "2026-12-29T10:13:09.337Z",
+ "exportedAt": "2026-12-29T11:39:29.701Z",
  "data": {
   "settings": {
    "name": "Pat Placeholder",
@@ -3242,7 +3242,11 @@
    ],
    "colors": {
     "other": "indigo"
-   }
+   },
+   "names": {
+    "other": "Odd occasions"
+   },
+   "removed": []
   }
  }
 }

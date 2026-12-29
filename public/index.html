@@ -211,7 +211,7 @@
         </div>
         <div class="section">
           <h2 id="cal-kinds-title" tabindex="-1">Calendars</h2>
-          <div class="payoff-meta">Tap a color to change it. Calendars that come with the app keep their names.</div>
+          <div class="payoff-meta">Tap a color to change it. Reminder, Bill, Debt, and Journal belong to other parts of the app, so they can’t be renamed or removed.</div>
           <div id="cal-kinds"></div>
           <div class="acc-new kind-new">
             <input type="text" id="cal-kind-name" maxlength="30" autocomplete="off" aria-label="New calendar name" placeholder="New calendar name">
@@ -284,7 +284,7 @@
           </div>
         </div>
         <div class="section" id="jr-card">
-        <div class="section-head"><h2 id="jr-head">Journal</h2></div>
+        <div class="section-head"><h2 class="tab-title" id="jr-head">Journal</h2></div>
         <div class="segmented jr-view-seg" id="jr-view-seg" role="group" aria-label="Group entries by">
           <button type="button" class="seg-btn" data-jrview="all" aria-pressed="false">All</button>
           <button type="button" class="seg-btn active" data-jrview="weeks" aria-pressed="true">Weeks</button>
@@ -403,7 +403,7 @@
       <!-- ===== OVERVIEW ===== -->
       <div id="sp-panel-overview" class="tab-panel" role="tabpanel" aria-labelledby="tab-overview">
         <div class="section" id="sp-empty">
-          <div class="section-head"><h2>Overview</h2></div>
+          <div class="section-head"><h2 class="tab-title">Overview</h2></div>
           <div class="mini-empty">No transactions yet.</div>
           <div class="actions wrap">
             <button type="button" class="btn" id="sp-empty-add">Add transaction</button>
@@ -413,7 +413,7 @@
 
         <div id="sp-overview" hidden>
           <div class="section">
-          <div class="section-head"><h2>Overview</h2></div>
+          <div class="section-head"><h2 class="tab-title">Overview</h2></div>
           <div class="month-bar">
             <button type="button" class="btn secondary small" id="ov-prev" aria-label="Previous month">Prev</button>
             <button type="button" class="btn secondary small" id="ov-next" aria-label="Next month">Next</button>
@@ -510,7 +510,7 @@
       <!-- ===== TRANSACTIONS ===== -->
       <div id="sp-panel-transactions" class="tab-panel" role="tabpanel" aria-labelledby="tab-transactions" hidden>
         <div class="section">
-          <div class="section-head"><h2>Transactions</h2></div>
+          <div class="section-head"><h2 class="tab-title">Transactions</h2></div>
           <div class="tx-filters">
             <div class="field">
               <label for="tx-f-month">Month</label>
@@ -549,7 +549,7 @@
       <div id="sp-panel-bills" class="tab-panel" role="tabpanel" aria-labelledby="tab-bills" hidden>
         <div class="section">
           <div class="section-head">
-            <h2>Bills</h2>
+            <h2 class="tab-title">Bills</h2>
             <button type="button" class="btn small" id="bill-add">Add bill</button>
           </div>
           <div class="summary-grid" id="bill-stats" hidden>
@@ -569,7 +569,7 @@
       <!-- Summary, debts list, and add/edit form -->
       <div class="section">
         <div class="section-head">
-          <h2>Debts</h2>
+          <h2 class="tab-title">Debts</h2>
           <button type="button" class="btn small" id="d-open-form">Add debt</button>
         </div>
       <div class="summary-grid" id="debt-summary" hidden>
@@ -991,6 +991,10 @@
           </div>
         </div>
         <div class="backup-danger">
+          <span class="backup-danger-label" id="backup-sample-label">Test data</span>
+          <button type="button" class="btn secondary small" id="backup-sample" aria-describedby="backup-sample-label">Load data</button>
+        </div>
+        <div class="backup-danger">
           <span class="backup-danger-label">Clear one module</span>
           <button type="button" class="btn secondary small" data-clear="calendar">Calendar</button>
           <button type="button" class="btn secondary small" data-clear="journal">Daybook</button>
@@ -1163,6 +1167,7 @@
 <script src="js/daybook.js"></script>
 <script src="js/calendar.js"></script>
 <script src="js/home.js"></script>
+<script src="js/sample-data.js"></script>
 <script src="js/export-import.js"></script>
 <script src="js/sw-register.js"></script>
 </body>

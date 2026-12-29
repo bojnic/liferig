@@ -22,28 +22,38 @@
   ];
   const TYPE_LABELS = {};
   TYPES.forEach((t) => { TYPE_LABELS[t.key] = t.label; });
-  // Everything that shows up on the calendar has a color. These come with the app, so
-  // only their color can change. People can add calendars of their own.
+  // Everything that shows up on the calendar has a color. These come with the app. The
+  // ones marked "yours" can be renamed and removed, like calendars people add; the rest
+  // belong to other modules, so only their color can change.
   const BUILT_IN = [
-    { key: "event", label: "Event", color: "blue" },
+    { key: "event", label: "Event", color: "blue", yours: true },
     { key: "reminder", label: "Reminder", color: "teal" },
-    { key: "birthday", label: "Birthday", color: "purple" },
+    { key: "birthday", label: "Birthday", color: "purple", yours: true },
     { key: "bill", label: "Bill", color: "red", off: "leg-money" },
     { key: "debt", label: "Debt", color: "gold", off: "leg-money" },
     { key: "journal", label: "Journal", color: "green", off: "leg-journal" },
-    { key: "other", label: "Other", color: "gray" }
+    { key: "other", label: "Other", color: "gray", yours: true }
   ];
   // Each color has a light and a dark version (--pal-* in app.css)
   const COLORS = { blue: "Blue", cyan: "Cyan", teal: "Teal", green: "Green", gold: "Gold", orange: "Orange", brown: "Brown", red: "Red", pink: "Pink", purple: "Purple", indigo: "Indigo", gray: "Gray" };
   const hasColor = (c) => Object.prototype.hasOwnProperty.call(COLORS, c);
   const MAX_CALENDARS = 20;
 
-  const state = { events: [], view: "month", calendars: [], colors: {} };
+  const state = { events: [], view: "month", calendars: [], colors: {}, names: {}, removed: [] };
+  const nameOf = (type) => state.names[type] || TYPE_LABELS[type] || "Event";
+  const isRemoved = (type) => state.removed.indexOf(type) >= 0;
+  // Calendars that can hold any event. The first one is where events go by default.
+  const homes = () => BUILT_IN.filter((k) => k.yours && !isRemoved(k.key)).map((k) => k.key).concat(state.calendars.map((c) => c.id));
   // An event in someone's own calendar keeps type "event" and adds cal, so a version of
   // the app without custom calendars still reads it as a normal event.
   const ownOf = (e) => (e.cal ? state.calendars.find((c) => c.id === e.cal) : null);
   const toneOf = (e) => { const c = ownOf(e); return c ? "pal-" + c.color : e.type; }; // class is "t-" + this
-  const labelOf = (e) => { const c = ownOf(e); return c ? c.name : TYPE_LABELS[e.type] || "Event"; };
+  const labelOf = (e) => { const c = ownOf(e); return c ? c.name : nameOf(e.type); };
+  function putIn(e, key) {
+    const own = state.calendars.some((c) => c.id === key);
+    e.type = own ? "event" : key; e.cal = own ? key : undefined;
+    return e;
+  }
   let calMonth = "";       // "YYYY-MM" shown in the grid
   let selectedDate = "";   // "YYYY-MM-DD" shown in the day panel
   let editingId = null;
@@ -109,6 +119,11 @@
       .map((c) => ({ id: c.id, name: String(c.name).trim().slice(0, 30), color: hasColor(c.color) ? c.color : "blue" }));
     state.colors = {};
     BUILT_IN.forEach((k) => { const c = raw.colors && raw.colors[k.key]; if (hasColor(c) && c !== k.color) state.colors[k.key] = c; });
+    state.names = {};
+    const mine = BUILT_IN.filter((k) => k.yours);
+    mine.forEach((k) => { const n = raw.names && typeof raw.names[k.key] === "string" ? cleanName(raw.names[k.key]) : ""; if (n && n !== k.label) state.names[k.key] = n; });
+    state.removed = mine.map((k) => k.key).filter((key) => Array.isArray(raw.removed) && raw.removed.indexOf(key) >= 0);
+    if (!homes().length) state.removed = []; // events always need somewhere to go
     state.view = ["day", "week", "month"].indexOf(raw.view) >= 0 ? raw.view : "month";
     const clock = (t) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(String(t)) ? t : "");
     state.events = list.map((e) => {
@@ -116,7 +131,7 @@
       const updated = Number(e && e.updatedAt);
       const c = isFinite(created) && created > 0 ? created : Date.now();
       const title = String((e && e.title) || "").trim().slice(0, 100) || "Untitled";
-      return {
+      const item = {
         id: String((e && e.id) || ("cal_" + uid())),
         title: title,
         date: validIso(e && e.date) ? e.date : e && e.type === "reminder" ? "" : todayIso(), // reminders can be for anytime
@@ -129,10 +144,11 @@
         createdAt: c,
         updatedAt: isFinite(updated) && updated > 0 ? updated : c
       };
+      return !item.cal && isRemoved(item.type) ? putIn(item, homes()[0]) : item;
     });
   }
   function save() {
-    window.Liferig.store(KEY, { version: 1, events: state.events, view: state.view, calendars: state.calendars, colors: state.colors });
+    window.Liferig.store(KEY, { version: 1, events: state.events, view: state.view, calendars: state.calendars, colors: state.colors, names: state.names, removed: state.removed });
   }
   function applyColors() {
     BUILT_IN.forEach((k) => {
@@ -412,13 +428,13 @@
       .slice(0, 8);
   }
 
-  // ---------- calendars: colors for all, names for your own ----------
+  // ---------- calendars: colors for all, names for the ones no module owns ----------
   let openColors = "", pendingKind = "", kindTimer = null;
-  const kinds = () => BUILT_IN.map((k) => ({ key: k.key, label: k.label, color: state.colors[k.key] || k.color, tone: k.key, off: k.off }))
+  const kinds = () => BUILT_IN.filter((k) => !isRemoved(k.key)).map((k) => ({ key: k.key, label: state.names[k.key] || k.label, color: state.colors[k.key] || k.color, tone: k.key, off: k.off, own: !!k.yours }))
     .concat(state.calendars.map((c) => ({ key: c.id, label: c.name, color: c.color, tone: "pal-" + c.color, own: true })));
   function fillTypes() {
     const opt = (v, label) => '<option value="' + esc(v) + '">' + esc(label) + "</option>";
-    els.type.innerHTML = TYPES.map((t) => opt(t.key, t.label)).join("") +
+    els.type.innerHTML = TYPES.filter((t) => !isRemoved(t.key)).map((t) => opt(t.key, nameOf(t.key))).join("") +
       (state.calendars.length ? '<optgroup label="Your calendars">' + state.calendars.map((c) => opt(c.id, c.name)).join("") + "</optgroup>" : "");
   }
   function kindError(msg) { $("cal-kind-error").textContent = msg; $("cal-kind-error").hidden = !msg; }
@@ -470,12 +486,17 @@
   $("cal-kind-add").addEventListener("click", addKind);
   $("cal-kind-name").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); addKind(); } });
   $("cal-kinds").addEventListener("change", (e) => {
-    const c = state.calendars.find((x) => x.id === e.target.dataset.kindName);
-    if (!c) return;
-    const name = cleanName(e.target.value), problem = nameProblem(name, c.id);
+    const id = e.target.dataset.kindName, c = state.calendars.find((x) => x.id === id);
+    if (!id) return;
+    const name = cleanName(e.target.value), problem = nameProblem(name, id);
     kindError(problem);
-    if (!problem) { c.name = name; save(); fillTypes(); }
-    e.target.value = c.name;
+    if (!problem) {
+      if (c) c.name = name;
+      else if (name === TYPE_LABELS[id]) delete state.names[id];
+      else state.names[id] = name;
+      save(); fillTypes();
+    }
+    e.target.value = c ? c.name : nameOf(id);
   });
   $("cal-kinds").addEventListener("click", (e) => {
     const b = e.target.closest("button");
@@ -492,8 +513,10 @@
       openColors = "";
       save(); applyColors(); renderKinds(); focusIn("data-kind-open", key);
     } else if (d.kindDel) {
-      const id = d.kindDel;
+      const id = d.kindDel, to = homes().find((k) => k !== id);
       clearTimeout(kindTimer);
+      kindError(to ? "" : "Keep at least one calendar for your events. Add another before removing this one.");
+      if (!to) return;
       if (pendingKind !== id) {
         pendingKind = id; renderKinds(); focusIn("data-kind-del", id);
         kindTimer = setTimeout(() => { if (pendingKind === id) { pendingKind = ""; if (!$("cal-kinds-view").hidden) renderKinds(); } }, 4000);
@@ -501,11 +524,12 @@
       }
       pendingKind = "";
       let moved = 0;
-      state.events.forEach((x) => { if (x.cal === id) { x.cal = undefined; moved++; } });
-      state.calendars = state.calendars.filter((c) => c.id !== id);
-      save(); renderKinds();
+      state.events.forEach((x) => { if ((x.cal || x.type) === id) { putIn(x, to); moved++; } });
+      if (BUILT_IN.some((k) => k.key === id)) { state.removed.push(id); delete state.names[id]; delete state.colors[id]; }
+      else state.calendars = state.calendars.filter((c) => c.id !== id);
+      save(); applyColors(); renderKinds();
       $("cal-kind-name").focus();
-      toast("Calendar removed" + (moved ? ". " + plural(moved, "event") + " moved to Event" : ""));
+      toast("Calendar removed" + (moved ? ". " + plural(moved, "event") + " moved to " + kinds().find((k) => k.key === to).label : ""));
     }
   });
   $("cal-legend").addEventListener("click", (e) => { if (e.target.closest("[data-cal-kinds]")) openKinds(); });
@@ -545,7 +569,7 @@
     $("cal-editor-title").textContent = "New event";
     els.save.textContent = "Add event";
     els.title.value = "";
-    els.type.value = "event";
+    els.type.value = homes()[0];
     els.date.value = validIso(dateIso) ? dateIso : (validIso(selectedDate) ? selectedDate : todayIso());
     els.time.value = typeof hour === "number" ? pad2(hour) + ":00" : "";
     els.end.value = typeof hour === "number" && hour < 23 ? pad2(hour + 1) + ":00" : "";
