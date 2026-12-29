@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * Verifies Liferig's public privacy promises against the actual shipped files:
+ * Verifies LifeRig's public privacy promises against the actual shipped files:
  *   - the browser app cannot talk to third parties and contains no network code,
  *   - the Cloudflare Worker is static-assets-only (no server, KV, D1, R2, ...),
  *   - the deployed folder contains only the known public app files,
@@ -36,6 +36,9 @@ const headers = publicText("_headers");
 const EXPECTED_PUBLIC = [
   "_headers",
   "css/app.css",
+  "fonts/OFL.txt",
+  "fonts/atkinson-next-latin-ext.woff2",
+  "fonts/atkinson-next-latin.woff2",
   "icon-192.png",
   "icon-512.png",
   "icon-maskable-512.png",
@@ -83,6 +86,7 @@ for (const part of csp.split(";")) {
 check(directives["default-src"]?.join(" ") === "'none'", "CSP default-src is 'none'");
 check(directives["script-src"]?.join(" ") === "'self'", "CSP script-src is 'self' only (no inline scripts)");
 check(directives["connect-src"]?.join(" ") === "'self'", "CSP connect-src is limited to 'self'");
+check(directives["font-src"]?.join(" ") === "'self'", "CSP font-src is 'self' only (no third-party fonts)");
 check(directives["base-uri"]?.join(" ") === "'none'", "CSP base-uri is 'none' (no injected remote bases)");
 check(directives["form-action"]?.join(" ") === "'none'", "CSP form-action is 'none' (no form posts)");
 check((directives["worker-src"] || []).every((v) => v === "'self'"), "CSP worker-src only allows same-origin workers");
@@ -153,7 +157,7 @@ for (const file of PAGE_FILES.filter((f) => f !== "index.html")) {
 }
 
 // ---------- 4. Service worker scope ----------
-check(/const CACHE = "liferig-[a-z0-9-]+";/.test(swJs), "service worker cache is namespaced to Liferig");
+check(/const CACHE = "liferig-[a-z0-9-]+";/.test(swJs), "service worker cache is namespaced to LifeRig");
 check(/new URL\(e\.request\.url\)\.origin !== location\.origin/.test(swJs), "service worker ignores cross-origin requests");
 check(/e\.request\.method !== "GET"/.test(swJs), "service worker only handles GET requests");
 check(!/\b(localStorage|sessionStorage|indexedDB|document\.cookie)\b/.test(swJs), "service worker does not read browser storage or cookies");
@@ -174,7 +178,7 @@ if (filesMatch) {
 }
 
 // ---------- 5. Manifest ----------
-check(manifest.name === "Liferig" && manifest.short_name === "Liferig", "manifest names the app Liferig");
+check(manifest.name === "LifeRig" && manifest.short_name === "LifeRig", "manifest names the app LifeRig");
 check(manifest.start_url === "./" && manifest.scope === "./", "manifest stays within its own origin");
 for (const icon of manifest.icons || []) {
   check(!/^(?:[a-z]+:)?\/\//i.test(icon.src), `manifest icon is local: ${icon.src}`);
@@ -197,6 +201,7 @@ check(wrangler.name === "life-app-tester", "wrangler.jsonc targets the existing 
 check(wrangler.assets && wrangler.assets.directory === "./public", "wrangler.jsonc serves ./public as static assets");
 check(!("main" in wrangler), "wrangler.jsonc has no Worker script (assets-only, no server code)");
 check(wrangler.workers_dev === true, "wrangler.jsonc keeps workers.dev routing enabled");
+check(JSON.stringify(wrangler.previews) === "{}", "wrangler.jsonc previews block is empty (test builds are static too)");
 const FORBIDDEN_WRANGLER = [
   "kv_namespaces", "d1_databases", "r2_buckets", "durable_objects", "queues", "workflows",
   "analytics_engine_datasets", "services", "ai", "hyperdrive", "vectorize", "browser",
@@ -236,7 +241,7 @@ if (failures.length) {
   for (const f of failures) console.error("  - " + f);
   process.exit(1);
 }
-console.log(`Liferig privacy check passed: ${passed} checks.`);
+console.log(`LifeRig privacy check passed: ${passed} checks.`);
 console.log("  - Static assets only: no Worker script, no server-side storage, no third-party origins.");
 console.log("  - App code: no network APIs, no cookies, no sessionStorage, no IndexedDB, no analytics hooks.");
 console.log("  - public/ contains only the expected files listed in scripts/verify-privacy.mjs.");

@@ -134,8 +134,6 @@
       const card = cards.find((c) => c.dataset.homeCard === btn.dataset.page);
       if (card) grid.appendChild(card); // appendChild moves the existing node
     });
-    const fin = $("home-fin");
-    fin.classList.toggle("first", grid.querySelector("[data-home-card]") === fin);
   }
 
   function renderCalendarCard() {

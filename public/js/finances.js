@@ -530,6 +530,8 @@
       const on = b.dataset.tab === name;
       b.classList.toggle("active", on);
       b.setAttribute("aria-selected", on ? "true" : "false");
+      // With large text the tabs can be wider than the screen: keep the current one in view
+      if (on) b.parentNode.scrollLeft = b.offsetLeft + (b.offsetWidth - b.parentNode.clientWidth) / 2;
     });
     names.forEach((p) => { $("sp-panel-" + p).hidden = (p !== name); });
     if (name === "overview") renderOverview(); // debts or bills may have changed

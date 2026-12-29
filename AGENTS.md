@@ -1,12 +1,12 @@
-# Liferig: project instructions
+# LifeRig: project instructions
 
-Liferig is a local-first life dashboard for young adults: dump your life in and track **time, money, and mind**. Tagline: *Time, money, and mind. One rig.*
+LifeRig is a local-first life dashboard for young adults: dump your life in and track **time, money, and mind**. Tagline: *Time, money, and mind. One rig.*
 
 This is the single source of truth for how the project works and the rules for anyone, human or AI, changing it. Read it before making changes. `CLAUDE.md` only points here.
 
 ## Non-negotiables
 
-1. **Privacy is a product promise and a tested invariant.** Liferig does not collect, transmit, sell, or share user data. No accounts, analytics, ads, trackers, cookies, or third-party requests. User data stays in browser `localStorage`; backups are files the user downloads. See `PRIVACY.md`.
+1. **Privacy is a product promise and a tested invariant.** LifeRig does not collect, transmit, sell, or share user data. No accounts, analytics, ads, trackers, cookies, or third-party requests. User data stays in browser `localStorage`; backups are files the user downloads. See `PRIVACY.md`.
 2. **The Worker is static assets only.** `wrangler.jsonc` must keep targeting the existing Worker `life-app-tester`, with no `main`, bindings, databases, routes, or server code. If a task seems to need a backend, stop and get explicit user approval first.
 3. **Do not break existing user data or old backups.** Data saved under `lifeos-*` keys must keep migrating, and backups with `app: "life-os"` must keep restoring. This compatibility lives only in `public/liferig-data.js` and its tests.
 4. **Keep the existing Worker and origin.** Renaming or recreating the Worker changes the origin and orphans local data. See "Origins and data" before touching the domain.
@@ -20,6 +20,7 @@ This is the single source of truth for how the project works and the rules for a
 - Live app: <https://life-app-tester.andreibojoiu.workers.dev/>
 - Repository: <https://github.com/bojnic/liferig>
 - Domain: `liferig.app` is registered but not connected.
+- The name is written **LifeRig** anywhere people see it. Code, storage keys, file names, and the backup app id keep `Liferig` / `liferig`; do not rename those.
 - Formerly named Arda Wallet / Life OS, which is why old keys and backups use `lifeos` and `life-os`.
 - Node 22 or newer is used only for tests, local preview, and deployment tooling.
 
@@ -29,6 +30,7 @@ This is the single source of truth for how the project works and the rules for a
 public/                  Everything deployed to Cloudflare. Nothing else is uploaded.
   index.html             Markup for every screen; loads the files below
   css/app.css            All styles
+  fonts/                 Atkinson Hyperlegible Next, self-hosted, with its license (OFL.txt)
   js/                    One script per module (see Architecture)
   liferig-data.js        Pure data contract: storage keys, migration, backup validation
   sw.js                  Service worker (offline cache, same-origin only)
@@ -36,7 +38,9 @@ public/                  Everything deployed to Cloudflare. Nothing else is uplo
   _headers               Security and cache headers applied by Cloudflare
   icon-*.png             App icons
 scripts/verify-privacy.mjs   Executable privacy and assets-only checks
-tests/                   Data contract and service worker tests
+scripts/make-sample-data.mjs Writes the made-up test data below
+tests/                   Data contract, sample data, and service worker tests
+  liferig-sample-data.json   Made-up data to load on `test` (Settings > Backup & restore)
 .github/                 CI workflow and pull request template
 wrangler.jsonc           Cloudflare Worker config (assets-only)
 ```
@@ -51,6 +55,7 @@ Run from the repository root. If PowerShell blocks `npm`, use `npm.cmd`.
 | All tests and privacy checks | `npm test` |
 | Data and offline-cache tests only | `node --test tests` |
 | Privacy checks only | `node scripts/verify-privacy.mjs` |
+| Refresh the sample data's dates | `npm run sample` |
 | Local preview (Wrangler) | `npm run preview` |
 | Local preview without Wrangler | `py -3 -m http.server 8080 --directory public` |
 | Manual deploy (emergencies only) | `npm run deploy` |
@@ -59,7 +64,7 @@ Service workers register only on `https:` or `localhost`, so use a local server 
 
 ## Architecture
 
-Liferig is one page with no build step. `public/index.html` loads `liferig-data.js`, then these plain scripts from `public/js/`. The order matters:
+LifeRig is one page with no build step. `public/index.html` loads `liferig-data.js`, then these plain scripts from `public/js/`. The order matters:
 
 1. **`boot.js`** (in `<head>`): runs the storage migration and sets theme and text size before first paint.
 2. **`core.js`:** settings, shared utilities, and navigation. Defines `window.Liferig` (escaping, money and currency helpers, `store`, `toast`, `navigate`, `onReload`, `reloadAllData`, sub-editor helpers, menu ordering).
@@ -86,7 +91,7 @@ Update all three, or `npm test` fails: the reference in `index.html`, `FILES` in
 - `window.LiferigData` is the pure data contract; `window.Liferig` is the shared API.
 - Share data between modules through `Liferig` getters and events. Do not reach into another module's private state or duplicate its math.
 - Events: `liferig:currencychange`, `pagechange`, `tabchange`, `datachange`, `orderchange`, and `resume` (all with the `liferig:` prefix).
-- Escape all user text with `Liferig.esc` or build it through DOM APIs. Journal HTML must go through `sanitizeJournalHtml` before storing or rendering. Insert pasted content as plain text, except Liferig's own clipboard format (`application/x-liferig`, or the older `application/x-lifeos`).
+- Escape all user text with `Liferig.esc` or build it through DOM APIs. Journal HTML must go through `sanitizeJournalHtml` before storing or rendering. Insert pasted content as plain text, except LifeRig's own clipboard format (`application/x-liferig`, or the older `application/x-lifeos`).
 - Do not weaken the sanitizer, clipboard safeguards, CSP, or headers to make a feature easier.
 
 ## Data contract
@@ -140,17 +145,20 @@ Browser storage belongs to one exact origin, so `liferig.app` will start empty. 
 
 - the CSP allows no external sources or inline scripts, and app code has no absolute URLs, network APIs, cookies, `sessionStorage`, or IndexedDB;
 - `sw.js` ignores cross-origin and non-GET requests and never touches user data;
-- `wrangler.jsonc` stays assets-only;
+- `wrangler.jsonc` stays assets-only, for the live app and previews;
 - `public/` contains only allowlisted files;
 - `_headers` keeps its security headers, and no backup or credential files are in the repository.
 
-When describing hosting, be accurate: Cloudflare, like any web host, processes standard request data to serve and protect the site. Liferig has no server code, database, or logging configuration that receives or stores it.
+When describing hosting, be accurate: Cloudflare, like any web host, processes standard request data to serve and protect the site. LifeRig has no server code, database, or logging configuration that receives or stores it.
 
 ## Workflow
 
 - `main` is the production branch. Merging to it deploys automatically through Cloudflare Workers Builds (`npm ci`, then `npx wrangler deploy`). Build history is in the Worker's Deployments area.
-- `main` is protected: changes need a pull request with a passing `test` check. Force-pushes and deletion are blocked.
-- Use short-lived branches and small, focused PRs. Complete the pull request template, including what you verified.
+- `test` is the working branch. Send changes there first, never straight to `main`. It is long-lived, so do not delete it.
+- To release, open a pull request from `test` to `main`, complete the template, and merge it with a merge commit (not squash) once CI passes and the change has been tried out. Only release when the maintainer asks.
+- Neither branch is protected, so nothing enforces this. Check which branch you are on before committing, and never force-push either one.
+- For large or risky work, use a short-lived branch and merge it into `test`. Do not stack pull requests on each other.
+- When Cloudflare preview builds are on, `test` has its own address and its own empty browser storage. It never shares data with the live app. Load `tests/liferig-sample-data.json` there instead of real data; preview addresses are public. When a feature stores something new, add an example to `scripts/make-sample-data.mjs` and run `npm run sample`.
 - Before finishing, run `npm test`. If the UI changed, check the affected screens at desktop and mobile widths.
 - One writer per checkout at a time. Use separate worktrees only for genuinely parallel work.
 - Commit messages are short imperative summaries; explain the "why" in the PR.
@@ -164,4 +172,4 @@ When describing hosting, be accurate: Cloudflare, like any web host, processes s
 - When and how to connect `liferig.app` and move existing users' data.
 - When to retire `lifeos-*` migration and `life-os` backup support.
 - Final logo and icon artwork. The current art is provisional.
-- Whether to enable Cloudflare preview builds for PRs.
+- When to protect `main` (require a pull request and passing CI).
