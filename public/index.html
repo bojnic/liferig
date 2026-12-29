@@ -274,6 +274,7 @@
             <button type="button" class="tab-btn" role="tab" data-jrkind="reminder" aria-selected="false">Reminders</button>
           </div>
         </div>
+        <div class="section" id="jr-card">
         <div class="segmented jr-view-seg" id="jr-view-seg" role="group" aria-label="Group entries by">
           <button type="button" class="seg-btn" data-jrview="all" aria-pressed="false">All</button>
           <button type="button" class="seg-btn active" data-jrview="weeks" aria-pressed="true">Weeks</button>
@@ -285,7 +286,7 @@
         <div class="callout info jr-combine" id="jr-combine" hidden><span id="jr-combine-text"></span> <button type="button" class="btn secondary small" id="jr-combine-btn">Combine</button></div>
 
         <div id="rem-view" hidden>
-          <div class="section rem-form" id="rem-form" hidden>
+          <div class="editor rem-form" id="rem-form" hidden>
             <h2 id="rem-form-title">New reminder</h2>
             <div class="editor-form">
               <div class="field wide"><label for="rem-title">Remind me to</label><input type="text" id="rem-title" maxlength="100" autocomplete="off"></div>
@@ -302,12 +303,13 @@
           <div id="rem-list"></div>
         </div>
 
-        <div id="jr-empty" class="section jr-empty" hidden>
+        <div id="jr-empty" class="jr-empty" hidden>
           <h2 id="jr-empty-title">No entries yet</h2>
           <button type="button" class="btn" id="jr-empty-new">Write an entry</button>
         </div>
 
         <div id="jr-groups" class="jr-groups"></div>
+        </div>
       </div>
 
       <!-- Reading view -->
@@ -434,6 +436,7 @@
             </div>
           </div>
 
+          <div class="card-grid">
           <div class="section" id="ov-fix" hidden>
             <div class="section-head">
               <h2>Transfers to check</h2>
@@ -442,14 +445,14 @@
             <div id="fix-list"></div>
           </div>
 
-          <div class="section" id="ov-accounts" hidden>
+          <div class="section half" id="ov-accounts" hidden>
             <h2>Accounts today</h2>
             <div id="bal-list"></div>
             <div class="budget-meta" id="bal-note" hidden></div>
             <button type="button" class="btn secondary" id="bal-start" hidden>Set starting balances</button>
           </div>
 
-          <div class="section">
+          <div class="section half">
             <h2>Monthly budget</h2>
             <div class="bud-row"><div>Bills<div class="payoff-meta" id="ov-b-bills-sub"></div></div><strong id="ov-b-bills">—</strong></div>
             <div class="bud-row"><div>Debt payments<div class="payoff-meta" id="ov-b-debt-sub"></div></div><strong id="ov-b-debt">—</strong></div>
@@ -460,7 +463,7 @@
             <div class="budget-meta" id="ov-budget-meta"></div>
           </div>
 
-          <div class="section" id="ov-debt" hidden>
+          <div class="section half" id="ov-debt" hidden>
             <div class="section-head">
               <h2>Debt</h2>
               <button type="button" class="btn secondary small" id="ov-debt-open">View debts</button>
@@ -470,7 +473,7 @@
             <div class="bud-row bud-last"><div>Debt-free<div class="payoff-meta" id="ov-debt-sub"></div></div><strong id="ov-debt-free">—</strong></div>
           </div>
 
-          <div class="section">
+          <div class="section half">
             <h2>Spending by category</h2>
             <div id="ov-cat-empty" class="mini-empty" hidden>No expenses recorded for this month.</div>
             <div class="cat-list" id="ov-cat-list"></div>
@@ -485,6 +488,7 @@
             </div>
             <div id="ov-recent-empty" class="mini-empty" hidden>No transactions in this month.</div>
             <div class="tx-list" id="ov-recent"></div>
+          </div>
           </div>
         </div>
       </div>
@@ -818,9 +822,12 @@
 
     <!-- ============ SETTINGS ============ -->
     <div id="page-settings" hidden>
-      <h1>Settings</h1>
+      <div class="home-top">
+        <h1>Settings</h1>
+      </div>
 
-      <div class="section">
+      <div class="card-grid">
+      <div class="section half">
         <h2>Profile</h2>
         <div class="row">
           <label for="set-name">Display name</label>
@@ -828,7 +835,23 @@
         </div>
       </div>
 
-      <div class="section">
+      <div class="section half">
+        <h2>Money</h2>
+        <div class="row">
+          <div>
+            <label for="set-currency">Currency</label>
+          </div>
+          <select id="set-currency">
+            <option value="CAD">CAD — $</option>
+            <option value="USD">USD — $</option>
+            <option value="EUR">EUR — €</option>
+            <option value="GBP">GBP — £</option>
+            <option value="RON">RON — lei</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="section half">
         <h2>Appearance</h2>
         <div class="row">
           <div>
@@ -875,7 +898,7 @@
         </div>
       </div>
 
-      <div class="section">
+      <div class="section half">
         <h2>Home</h2>
         <div class="row">
           <div>
@@ -893,23 +916,7 @@
         </div>
       </div>
 
-      <div class="section">
-        <h2>Money</h2>
-        <div class="row">
-          <div>
-            <label for="set-currency">Currency</label>
-          </div>
-          <select id="set-currency">
-            <option value="CAD">CAD — $</option>
-            <option value="USD">USD — $</option>
-            <option value="EUR">EUR — €</option>
-            <option value="GBP">GBP — £</option>
-            <option value="RON">RON — lei</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="section">
+      <div class="section half">
         <h2>Accounts</h2>
         <div id="acc-empty" class="mini-empty">No accounts yet.</div>
         <div id="acc-list"></div>
@@ -936,7 +943,7 @@
         </div>
       </div>
 
-      <div class="section">
+      <div class="section half">
         <h2>Daybook</h2>
         <div class="row">
           <div>
@@ -985,6 +992,7 @@
           <button type="button" class="btn small danger" id="backup-reset-confirm" hidden>Delete everything?</button>
           <button type="button" class="btn secondary small" id="backup-reset-cancel" hidden>Cancel</button>
         </div>
+      </div>
       </div>
 
       <div class="actions">
