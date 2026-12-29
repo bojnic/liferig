@@ -538,11 +538,7 @@
     document.dispatchEvent(new CustomEvent("liferig:tabchange", { detail: { tab: name } }));
   }
   $("tab-import").addEventListener("click", () => switchTab("import"));
-  els.tabs.forEach((b) => b.addEventListener("click", () => {
-    const moved = b.dataset.tab !== tabNow;
-    switchTab(b.dataset.tab);
-    if (moved) window.Liferig.glideName(b, $("sp-panel-" + tabNow));
-  }));
+  els.tabs.forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
 
   // ---------- overview ----------
   function renderOverview() {

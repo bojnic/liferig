@@ -165,8 +165,8 @@
 
   function renderCalendarCard() {
     const c = window.Liferig.getCalendarSummary();
-    $("home-cal-date").innerHTML = c.today.head;
-    $("home-cal-date").setAttribute("aria-label", c.today.label);
+    $("home-cal-date").textContent = c.today.text;
+    $("home-cal-date").setAttribute("aria-label", "Open Calendar for " + c.today.label);
     $("home-cal-date").dataset.calDay = c.today.date;
     $("home-cal-empty").hidden = !!c.day && c.day.today;
     $("home-cal-empty").textContent = c.day ? "Nothing today. Next up: " + c.day.label : c.count ? "No upcoming events." : "Nothing scheduled.";

@@ -791,7 +791,7 @@
     if (next) { date = next.date; items = dayPills(dayParts([date])[date]); }
     return {
       count: state.events.length,
-      today: { date: today, head: dayHead(today), label: formatFullDate(today) },
+      today: { date: today, text: formatShortDate(today), label: formatFullDate(today) },
       day: items.length ? { today: date === today, label: formatFullDate(date), items: items } : null
     };
   };

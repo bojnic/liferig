@@ -665,7 +665,6 @@
     closeRemForm();
     state.kind = b.dataset.jrkind; catFilter = "all";
     save(); renderJournalList();
-    window.Liferig.glideName(b, $("jr-card"));
   });
   $("jr-chips").addEventListener("click", (e) => {
     const b = e.target.closest("[data-chip]");
