@@ -24,14 +24,15 @@
   TYPES.forEach((t) => { TYPE_LABELS[t.key] = t.label; });
   // Everything that shows up on the calendar has a color. These come with the app. The
   // ones marked "yours" can be renamed and removed, like calendars people add; the rest
-  // belong to other modules, so only their color can change.
+  // belong to other modules, so only their color can change. The module-owned ones come
+  // first, so the editable calendars sit below them in the list.
   const BUILT_IN = [
-    { key: "event", label: "Event", color: "blue", yours: true },
     { key: "reminder", label: "Reminder", color: "teal" },
-    { key: "birthday", label: "Birthday", color: "purple", yours: true },
     { key: "bill", label: "Bill", color: "red", off: "leg-money" },
     { key: "debt", label: "Debt", color: "gold", off: "leg-money" },
     { key: "journal", label: "Journal", color: "green", off: "leg-journal" },
+    { key: "event", label: "Event", color: "blue", yours: true },
+    { key: "birthday", label: "Birthday", color: "purple", yours: true },
     { key: "other", label: "Other", color: "gray", yours: true }
   ];
   // Each color has a light and a dark version (--pal-* in app.css)
@@ -432,10 +433,17 @@
   let openColors = "", pendingKind = "", kindTimer = null;
   const kinds = () => BUILT_IN.filter((k) => !isRemoved(k.key)).map((k) => ({ key: k.key, label: state.names[k.key] || k.label, color: state.colors[k.key] || k.color, tone: k.key, off: k.off, own: !!k.yours }))
     .concat(state.calendars.map((c) => ({ key: c.id, label: c.name, color: c.color, tone: "pal-" + c.color, own: true })));
-  function fillTypes() {
+  // The editor only offers calendars the person can edit, in the order they appear in
+  // BUILT_IN, then their own. Reminders and bills belong to Daybook and Finances; a
+  // reminder or bill opened here keeps its type as a choice so saving doesn't change it.
+  function fillTypes(editType) {
     const opt = (v, label) => '<option value="' + esc(v) + '">' + esc(label) + "</option>";
-    els.type.innerHTML = TYPES.filter((t) => !isRemoved(t.key)).map((t) => opt(t.key, nameOf(t.key))).join("") +
-      (state.calendars.length ? '<optgroup label="Your calendars">' + state.calendars.map((c) => opt(c.id, c.name)).join("") + "</optgroup>" : "");
+    const yours = BUILT_IN.filter((k) => k.yours && !isRemoved(k.key));
+    const opts = yours.map((k) => opt(k.key, nameOf(k.key)));
+    if (editType && yours.every((k) => k.key !== editType) && !state.calendars.some((c) => c.id === editType) && TYPE_LABELS[editType]) {
+      opts.unshift(opt(editType, TYPE_LABELS[editType]));
+    }
+    els.type.innerHTML = opts.concat(state.calendars.map((c) => opt(c.id, c.name))).join("");
   }
   function kindError(msg) { $("cal-kind-error").textContent = msg; $("cal-kind-error").hidden = !msg; }
   function renderKinds() {
@@ -593,7 +601,9 @@
     $("cal-editor-title").textContent = "Edit event";
     els.save.textContent = "Save changes";
     els.title.value = e.title;
-    els.type.value = ownOf(e) ? e.cal : e.type;
+    const typeValue = ownOf(e) ? e.cal : e.type;
+    fillTypes(typeValue);
+    els.type.value = typeValue;
     els.date.value = e.date;
     els.time.value = e.time || "";
     els.end.value = e.end || "";
