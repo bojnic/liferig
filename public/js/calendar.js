@@ -433,9 +433,17 @@
   let openColors = "", pendingKind = "", kindTimer = null;
   const kinds = () => BUILT_IN.filter((k) => !isRemoved(k.key)).map((k) => ({ key: k.key, label: state.names[k.key] || k.label, color: state.colors[k.key] || k.color, tone: k.key, off: k.off, own: !!k.yours }))
     .concat(state.calendars.map((c) => ({ key: c.id, label: c.name, color: c.color, tone: "pal-" + c.color, own: true })));
-  function fillTypes() {
+  // The editor only offers calendars the person can edit, in the order they appear in
+  // BUILT_IN, then their own. Reminders and bills belong to Daybook and Finances; a
+  // reminder or bill opened here keeps its type as a choice so saving doesn't change it.
+  function fillTypes(editType) {
     const opt = (v, label) => '<option value="' + esc(v) + '">' + esc(label) + "</option>";
-    els.type.innerHTML = TYPES.filter((t) => !isRemoved(t.key)).map((t) => opt(t.key, nameOf(t.key))).join("") +
+    const yours = BUILT_IN.filter((k) => k.yours && !isRemoved(k.key));
+    const opts = yours.map((k) => opt(k.key, nameOf(k.key)));
+    if (editType && yours.every((k) => k.key !== editType) && !state.calendars.some((c) => c.id === editType) && TYPE_LABELS[editType]) {
+      opts.unshift(opt(editType, TYPE_LABELS[editType]));
+    }
+    els.type.innerHTML = opts.join("") +
       (state.calendars.length ? '<optgroup label="Your calendars">' + state.calendars.map((c) => opt(c.id, c.name)).join("") + "</optgroup>" : "");
   }
   function kindError(msg) { $("cal-kind-error").textContent = msg; $("cal-kind-error").hidden = !msg; }
@@ -594,7 +602,9 @@
     $("cal-editor-title").textContent = "Edit event";
     els.save.textContent = "Save changes";
     els.title.value = e.title;
-    els.type.value = ownOf(e) ? e.cal : e.type;
+    const typeValue = ownOf(e) ? e.cal : e.type;
+    fillTypes(typeValue);
+    els.type.value = typeValue;
     els.date.value = e.date;
     els.time.value = e.time || "";
     els.end.value = e.end || "";
