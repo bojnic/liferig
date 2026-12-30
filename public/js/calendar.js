@@ -443,8 +443,7 @@
     if (editType && yours.every((k) => k.key !== editType) && !state.calendars.some((c) => c.id === editType) && TYPE_LABELS[editType]) {
       opts.unshift(opt(editType, TYPE_LABELS[editType]));
     }
-    els.type.innerHTML = opts.join("") +
-      (state.calendars.length ? '<optgroup label="Your calendars">' + state.calendars.map((c) => opt(c.id, c.name)).join("") + "</optgroup>" : "");
+    els.type.innerHTML = opts.concat(state.calendars.map((c) => opt(c.id, c.name))).join("");
   }
   function kindError(msg) { $("cal-kind-error").textContent = msg; $("cal-kind-error").hidden = !msg; }
   function renderKinds() {
