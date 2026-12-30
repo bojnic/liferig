@@ -24,14 +24,15 @@
   TYPES.forEach((t) => { TYPE_LABELS[t.key] = t.label; });
   // Everything that shows up on the calendar has a color. These come with the app. The
   // ones marked "yours" can be renamed and removed, like calendars people add; the rest
-  // belong to other modules, so only their color can change.
+  // belong to other modules, so only their color can change. The module-owned ones come
+  // first, so the editable calendars sit below them in the list.
   const BUILT_IN = [
-    { key: "event", label: "Event", color: "blue", yours: true },
     { key: "reminder", label: "Reminder", color: "teal" },
-    { key: "birthday", label: "Birthday", color: "purple", yours: true },
     { key: "bill", label: "Bill", color: "red", off: "leg-money" },
     { key: "debt", label: "Debt", color: "gold", off: "leg-money" },
     { key: "journal", label: "Journal", color: "green", off: "leg-journal" },
+    { key: "event", label: "Event", color: "blue", yours: true },
+    { key: "birthday", label: "Birthday", color: "purple", yours: true },
     { key: "other", label: "Other", color: "gray", yours: true }
   ];
   // Each color has a light and a dark version (--pal-* in app.css)
