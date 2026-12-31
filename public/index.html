@@ -70,7 +70,6 @@
           <h1>Home</h1>
           <p class="subtitle" id="home-sub"></p>
         </div>
-        <button type="button" class="btn" id="home-add-tx">Add purchase</button>
       </div>
 
       <!--
@@ -284,7 +283,7 @@
           </div>
         </div>
         <div class="section" id="jr-card">
-        <div class="section-head"><h2 class="tab-title" id="jr-head">Journal</h2></div>
+        <h2 class="tab-strip" id="jr-head">Journal</h2>
         <div class="segmented jr-view-seg" id="jr-view-seg" role="group" aria-label="Group entries by">
           <button type="button" class="seg-btn" data-jrview="all" aria-pressed="false">All</button>
           <button type="button" class="seg-btn active" data-jrview="weeks" aria-pressed="true">Weeks</button>
@@ -403,7 +402,7 @@
       <!-- ===== OVERVIEW ===== -->
       <div id="sp-panel-overview" class="tab-panel" role="tabpanel" aria-labelledby="tab-overview">
         <div class="section" id="sp-empty">
-          <div class="section-head"><h2 class="tab-title">Overview</h2></div>
+          <h2 class="tab-strip">Overview</h2>
           <div class="mini-empty">No transactions yet.</div>
           <div class="actions wrap">
             <button type="button" class="btn" id="sp-empty-add">Add transaction</button>
@@ -413,7 +412,7 @@
 
         <div id="sp-overview" hidden>
           <div class="section">
-          <div class="section-head"><h2 class="tab-title">Overview</h2></div>
+          <h2 class="tab-strip">Overview</h2>
           <div class="month-bar">
             <button type="button" class="btn secondary small" id="ov-prev" aria-label="Previous month">Prev</button>
             <button type="button" class="btn secondary small" id="ov-next" aria-label="Next month">Next</button>
@@ -510,7 +509,7 @@
       <!-- ===== TRANSACTIONS ===== -->
       <div id="sp-panel-transactions" class="tab-panel" role="tabpanel" aria-labelledby="tab-transactions" hidden>
         <div class="section">
-          <div class="section-head"><h2 class="tab-title">Transactions</h2></div>
+          <h2 class="tab-strip">Transactions</h2>
           <div class="tx-filters">
             <div class="field">
               <label for="tx-f-month">Month</label>
@@ -548,9 +547,7 @@
       <!-- ===== BILLS ===== -->
       <div id="sp-panel-bills" class="tab-panel" role="tabpanel" aria-labelledby="tab-bills" hidden>
         <div class="section">
-          <div class="section-head">
-            <h2 class="tab-title">Bills</h2>
-          </div>
+          <h2 class="tab-strip">Bills</h2>
           <div class="summary-grid" id="bill-stats" hidden>
           <div class="stat"><div class="stat-label">Per month</div><div class="stat-value" id="bill-month">—</div><div class="stat-sub" id="bill-month-sub"></div></div>
           <div class="stat highlight"><div class="stat-label">Bills to come</div><div class="stat-value" id="bill-left">—</div><div class="stat-sub">rest of this month</div></div>
@@ -568,9 +565,7 @@
 
       <!-- Summary, debts list, and add/edit form -->
       <div class="section">
-        <div class="section-head">
-          <h2 class="tab-title">Debts</h2>
-        </div>
+        <h2 class="tab-strip">Debts</h2>
       <div class="summary-grid" id="debt-summary" hidden>
         <div class="stat">
           <div class="stat-label">Total debt</div>
