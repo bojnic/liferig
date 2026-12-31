@@ -45,6 +45,8 @@
   --frame-calendar: #B4B5DB;
   --frame-journal: #EACB7C;
   --frame-spending: #A3CBAF;
+  --frame-plain: #C9C9C9; /* Home and Settings in the menu */
+  --nav-fill: 64%; --nav-hover: 80%; --nav-on: 100%; /* how much module color a menu button shows */
 }
 [data-theme="dark"] {
   color-scheme: dark;
@@ -73,11 +75,14 @@
   --frame-calendar: #62639A;
   --frame-journal: #94793A;
   --frame-spending: #4B7F5F;
+  --frame-plain: #5E5E5E;
+  --nav-fill: 56%; --nav-hover: 68%; --nav-on: 82%; /* any higher and text on the gold drops under 4.5:1 */
 }
 /* Each module has its own card color, on its page and on Home */
-#page-calendar, [data-home-card="calendar"], #nav [data-page="calendar"] { --frame: var(--frame-calendar); }
-#page-journal, [data-home-card="journal"], #nav [data-page="journal"] { --frame: var(--frame-journal); }
-#page-spending, [data-home-card="spending"], #nav [data-page="spending"] { --frame: var(--frame-spending); }
+#page-calendar, [data-home-card="calendar"], [data-set-card="calendar"], #nav [data-page="calendar"] { --frame: var(--frame-calendar); }
+#page-journal, [data-home-card="journal"], [data-set-card="journal"], #nav [data-page="journal"] { --frame: var(--frame-journal); }
+#page-spending, [data-home-card="spending"], [data-set-card="spending"], #nav [data-page="spending"] { --frame: var(--frame-spending); }
+#nav [data-page="home"], #nav [data-page="settings"] { --frame: var(--frame-plain); }
 [hidden] { display: none !important; }
 /* Nothing has a border: fills and side walls separate things. The arrow, reminder checks and
    strategy circles are shapes drawn with borders. Focus outlines are for keyboard use. */
@@ -190,12 +195,12 @@ nav button[data-page] {
   font-size: .95rem;
   cursor: pointer;
   font-family: inherit;
-  background-color: color-mix(in srgb, var(--frame) 34%, var(--surface));
+  background-color: color-mix(in srgb, var(--frame) var(--nav-fill), var(--surface));
   --side: color-mix(in srgb, var(--frame) 50%, #000);
 }
-@media (hover: hover) and (pointer: fine) { nav button[data-page]:hover { background: color-mix(in srgb, var(--frame) 45%, var(--surface)); } }
+@media (hover: hover) and (pointer: fine) { nav button[data-page]:hover { background: color-mix(in srgb, var(--frame) var(--nav-hover), var(--surface)); } }
 /* The current tab is pulled out further and joins the page */
-nav button[data-page].active { width: calc(100% + 12px); margin-left: 0; background: color-mix(in srgb, var(--frame) 70%, var(--surface)); font-weight: 700; }
+nav button[data-page].active { width: calc(100% + 12px); margin-left: 0; background: color-mix(in srgb, var(--frame) var(--nav-on), var(--surface)); font-weight: 700; }
 nav button[data-page]:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
 /* Reserve space for future SVG icons: put an <span class="icon"> inside a nav button */
 nav .icon { width: 20px; text-align: center; flex-shrink: 0; }
@@ -247,6 +252,11 @@ button.nav-reorderable.dragging .nav-drag { cursor: grabbing; color: var(--accen
 [data-off~="calendar"] [data-home-card="calendar"], [data-off~="journal"] [data-home-card="journal"], [data-off~="spending"] [data-home-card="spending"],
 [data-off~="spending"] .leg-money, [data-off~="journal"] .leg-journal,
 [data-off~="calendar"] [data-mod="calendar"], [data-off~="journal"] [data-mod="journal"], [data-off~="spending"] [data-mod="spending"] { display: none; }
+
+/* Settings keeps the card of a module that is off, and says so */
+.set-off { display: none; }
+[data-off~="calendar"] [data-set-card="calendar"] .set-off, [data-off~="journal"] [data-set-card="journal"] .set-off, [data-off~="spending"] [data-set-card="spending"] .set-off { display: inline-block; }
+.set-sub { margin: 18px 0 8px; font-size: 1rem; }
 
 /* ---------- Main ---------- */
 main { flex: 1; padding: 8px 40px; max-width: 920px; min-width: 0; }
@@ -322,6 +332,8 @@ h1 { font-size: 1.6rem; }
   padding: 10px 0;
 }
 .row label { font-weight: 500; }
+.row:has(input:disabled) { opacity: .5; }
+.row:has(input:disabled) .toggle input { cursor: not-allowed; }
 .row .hint { font-size: .8rem; color: var(--text-muted); }
 
 input[type="text"], input[type="email"], input[type="number"], input[type="date"], input[type="time"], select, textarea {
@@ -825,25 +837,40 @@ main .editor { padding: 16px; border-radius: 10px; text-align: left; white-space
 .home-rem.late .cal-row-title, .home-rem.late .cal-row-sub, .home-due.late { color: var(--danger); }
 .home-rem.late .cal-dot { background: var(--danger); }
 .home-line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; margin-bottom: 10px; }
+/* Ledger: a block for each question, with the answer first and what's behind it below */
+.home-panel { container-type: inline-size; padding: 0 14px 14px; border-radius: 10px; background: var(--block); box-shadow: inset 0 1px 0 var(--shine), 0 3px 0 var(--side); }
+.home-panel + .home-panel { margin-top: 14px; }
+.home-panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 10px; margin: 0 -14px 10px; padding: 6px 14px; border-radius: 10px 10px 0 0; background: color-mix(in srgb, var(--frame) 34%, var(--surface)); box-shadow: inset 0 1px 0 var(--shine); }
+.home-panel-head h3 { font-size: .9rem; }
+.home-flag { padding: 1px 9px; border-radius: 99px; background: var(--surface); color: var(--c); font-size: .76rem; font-weight: 700; white-space: nowrap; }
+.home-flag.good { --c: var(--success); } .home-flag.warn { --c: var(--warning); } .home-flag.bad { --c: var(--danger); }
+.home-panel .progress { margin: 6px 0; }
+.home-ledger .home-metric { font-size: 2.1rem; }
+.home-facts { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 6px; align-items: end; margin-top: 12px; }
+.home-sum { grid-template-columns: repeat(5, auto); }
+.home-sum > span { font-weight: 700; color: var(--text-muted); }
+/* Too narrow for three across: one figure a line, so no number is split */
+@container (max-width: 17rem) {
+  .home-facts { grid-template-columns: minmax(0, 1fr); }
+  .home-facts > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 10px; }
+  .home-facts > span { display: none; }
+}
 /* On phones the shape turns on its side: wider than tall, with a slimmer picture.
-   Finances shows only the month there; debts are one tap away. */
+   Ledger leaves out the extra lines about the month there. */
 @media (max-width: 700px) {
   .home-grid .card-art { aspect-ratio: 340 / 56; margin-bottom: 10px; }
-  .home-grid .home-card-foot { padding-top: 10px; }
+  .home-grid .home-card-foot { padding-top: 14px; }
   .wk-items.home-day .tg-pill { padding: 6px 10px; }
   .home-list > .cal-row { padding: 5px 10px; }
   .home-line { margin-bottom: 6px; }
-  #home-sp-count, #home-debt-date, #home-debt-interest, #home-debt-body .home-pair,
-  #home-sp-body:not([hidden]) ~ :is(.home-split, #home-debt-empty, #home-debt-body) { display: none; }
-  #home-sp-body { display: grid; grid-template-columns: 1fr auto; align-items: baseline; }
-  #home-sp-body > .home-budget, #home-sp-body > .home-pair { grid-column: 1 / -1; margin-top: 6px; }
-  #home-fin .home-metric { font-size: 1.6rem; margin: 0; }
+  #home-sp-count { display: none; }
+  .home-top-line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; }
+  .home-ledger .home-metric { font-size: 1.7rem; }
+  .home-panel { padding: 0 11px 11px; }
+  .home-panel-head { margin: 0 -11px 8px; padding: 5px 11px; }
 }
-.home-finances .home-card-tag { margin-left: auto; }
-.home-finances .home-card-head { align-items: center; flex-wrap: nowrap; }
-.home-finances .home-metric { font-size: 2.1rem; }
-.home-pair.home-trio { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.home-split { margin: 18px 0; }
+.home-ledger .home-card-tag { margin-left: auto; }
+.home-ledger .home-card-head { align-items: center; flex-wrap: nowrap; }
 .home-lines { margin-top: 12px; font-size: .85rem; }
 .home-lines div { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; }
 .home-lines span { color: var(--text-muted); }
@@ -884,19 +911,18 @@ main .editor { padding: 16px; border-radius: 10px; text-align: left; white-space
 .home-metric.val-warn { color: var(--warning); }
 .home-note { font-size: .8rem; color: var(--text-muted); margin-top: 2px; }
 .home-note strong { color: var(--text); }
-.home-note-gap { margin-top: 12px; }
-.home-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
 .home-pair-value { font-size: .95rem; font-weight: 600; margin-top: 1px; overflow-wrap: anywhere; }
 .home-pair-value.val-pos { color: var(--success); }
 .home-pair-value.val-neg { color: var(--danger); }
-.home-budget { margin-top: 14px; }
-.home-budget .progress { margin-bottom: 6px; }
-.home-card-foot { margin-top: auto; padding-top: 16px; }
-.home-card-foot .btn { width: 100%; }
+/* fitButtons in home.js picks the layout: one row, .pair or .stack */
+.home-card-foot { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin-top: auto; padding-top: 18px; }
+.home-acts { display: flex; flex-wrap: wrap; gap: 10px; }
+.home-card-foot.pair .home-acts { flex-flow: column; }
+.home-card-foot.stack, .home-card-foot.stack .home-acts { flex-flow: column; align-items: stretch; }
+.home-card-foot.stack { align-self: flex-end; max-width: 100%; }
+.home-card-foot.stack .home-open { margin-left: 0; }
 .home-due { text-align: left; font-size: .9rem; font-weight: 600; }
 .home-jr-note { font-size: .9rem; color: var(--text); margin-top: 0; }
-.home-journal-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.home-card-foot.home-journal-actions .btn { width: auto; }
 .home-card-foot .home-open { margin-left: auto; }
 
 /* ---------- Journal ---------- */
@@ -909,6 +935,8 @@ main .editor { padding: 16px; border-radius: 10px; text-align: left; white-space
 .jr-view-seg .seg-btn { flex: 1 0 20%; min-width: auto; }
 .jr-summary { font-size: .82rem; color: var(--text-muted); margin-bottom: 14px; min-height: 1.1em; }
 .jr-groups { display: flex; flex-direction: column; gap: 20px; }
+.jr-groups > .jr-summary { margin: -4px 2px 0; }
+.jr-groups > .jr-summary + .jr-archive { margin-top: -18px; }
 .jr-group-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 8px; padding: 0 2px; }
 .jr-group-title { font-size: .8rem; font-weight: 700; color: var(--text-muted); }
 .jr-group-count { font-size: .8rem; color: var(--text-muted); white-space: nowrap; }
@@ -936,7 +964,12 @@ main .editor { padding: 16px; border-radius: 10px; text-align: left; white-space
 }
 .jr-title-input:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
 .jr-archive { margin-top: 4px; }
-.jr-archive > summary { cursor: pointer; padding: 12px 2px; font-size: .88rem; font-weight: 600; color: var(--text-muted); }
+.jr-groups:has(> .jr-fold) { gap: 0; }
+.jr-fold[open] { margin-bottom: 14px; }
+.jr-fold > summary .jr-group-title { display: inline; font-size: inherit; }
+.jr-fold > summary .jr-group-count { margin-left: 6px; font-weight: 500; }
+.jr-fold > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 6px; }
+.jr-archive > summary, .jr-fold > summary { cursor: pointer; padding: 12px 2px; font-size: .88rem; font-weight: 600; color: var(--text-muted); }
 .jr-archive .jr-item { opacity: .75; }
 .jr-combine { margin-bottom: 14px; }
 .jr-combine .btn { margin-left: 6px; }
@@ -1242,8 +1275,14 @@ main:has(#jr-editor-view:not([hidden])):has(#page-journal:not([hidden])) { paddi
 /* Accessibility: bold text, with stronger grey */
 .bold-text { --text-muted: #404040; }
 .bold-text[data-theme="dark"] { --text-muted: #D6D6D6; }
-.bold-text body, .bold-text body * { font-weight: 700 !important; }
-.bold-text h1, .bold-text h2, .bold-text h3, .bold-text .stat-value, .bold-text .home-metric { font-weight: 800 !important; }
+.bold-text body, .bold-text body :not(.jr-text, .jr-text *) { font-weight: 700 !important; }
+.bold-text :is(h1, h2, h3):not(.jr-text *), .bold-text .stat-value, .bold-text .home-metric { font-weight: 800 !important; }
+/* What people write keeps its own weight, so their bold words still stand out and the
+   editor's B button can tell them apart. The second setting makes the letters heavier
+   through the font instead of font-weight, which the editor would read as bold. */
+.bold-text .jr-text { font-weight: 400; }
+.bold-notes .jr-text { font-variation-settings: "wght" 620; }
+.bold-notes .jr-text :is(strong, b, h2, h3) { font-variation-settings: "wght" 800; }
 
 /* ---------- The rig ----------
    A card is a solid plate and everything is mounted on it, like keys on a keyboard.

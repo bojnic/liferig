@@ -1,6 +1,6 @@
 /* ============================================================
    Test data: a made-up person's life, for trying the app out
-   - Settings > Backup & restore > Load data puts it in the app
+   - Settings > Backup & restore > Load test data puts it in the app
    - scripts/make-sample-data.mjs writes the same data to a file
    - Dates count from today, so it never feels old
    Everyone and everything in here is invented. Never put real data in this file.

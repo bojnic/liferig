@@ -63,7 +63,7 @@ test("offline, the saved set opens", async () => {
   await w.fire("install");
   w.net.offline = true;
   assert.equal(await w.openPage(), "v1");
-  assert.equal(await w.text("/js/finances.js"), "v1");
+  assert.equal(await w.text("/js/ledger.js"), "v1");
 });
 
 test("if one file fails, the page keeps the complete saved set", async () => {

@@ -3,7 +3,8 @@
    - Entries with an optional title and a rich-text body
      (headings, bold/italic/underline, bullet/numbered lists)
    - List views: one scrollable list, or grouped by week,
-     month or year (Monday-start weeks)
+     month or year (weeks start on the day set in Settings).
+     Groups fold; only the current one starts open
    - Autosaves as you type; HTML is sanitized (allowlist, no
      attributes) before storing or showing
    - Data: localStorage "liferig-journal-v1" (see liferig-data.js)
@@ -34,7 +35,7 @@
   function weekStartTs(ts) {
     const d = new Date(ts);
     d.setHours(0, 0, 0, 0);
-    d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); // Monday start
+    d.setDate(d.getDate() - window.Liferig.daysIntoWeek(d));
     return d.getTime();
   }
   function prevWeekStart(ws) { const d = new Date(ws); d.setDate(d.getDate() - 7); return d.getTime(); }
@@ -186,6 +187,13 @@
   }
 
   // ---------- grouping + list ----------
+  function groupKey(ts) {
+    const d = new Date(ts);
+    return state.view === "weeks" ? "w" + weekStartTs(ts) : state.view === "months" ? "m" + d.getFullYear() + "-" + pad2(d.getMonth() + 1) : "y" + d.getFullYear();
+  }
+  // Groups you opened or closed yourself, until you change the view or leave Daybook
+  const folds = new Map();
+  const isOpen = (key) => (folds.has(key) ? folds.get(key) : key === groupKey(Date.now()));
   function groupedEntries() {
     const note = state.kind === "note", list = active(shownEntries());
     // Notes: the one you touched last is on top
@@ -199,19 +207,9 @@
     const map = new Map();
     sorted.forEach((e) => {
       const d = new Date(e.createdAt);
-      let key, label;
-      if (state.view === "weeks") {
-        const ws = weekStartTs(e.createdAt);
-        key = "w" + ws;
-        label = weekRangeLabel(ws);
-      } else if (state.view === "months") {
-        key = "m" + d.getFullYear() + "-" + pad2(d.getMonth() + 1);
-        label = d.toLocaleDateString(undefined, { month: "long", year: "numeric" });
-      } else {
-        key = "y" + d.getFullYear();
-        label = String(d.getFullYear());
-      }
-      if (!map.has(key)) map.set(key, { key: key, label: label, items: [] });
+      const key = groupKey(e.createdAt);
+      const label = state.view === "weeks" ? weekRangeLabel(weekStartTs(e.createdAt)) : state.view === "months" ? d.toLocaleDateString(undefined, { month: "long", year: "numeric" }) : String(d.getFullYear());
+      if (!map.has(key)) map.set(key, { key: key, label: label, items: [], fold: true });
       map.get(key).items.push(e);
     });
     return Array.from(map.values());
@@ -235,7 +233,8 @@
     ["jr-view-seg", "jr-chips", "jr-summary", "jr-combine", "jr-groups", "jr-empty"].forEach((id) => { if (rem) $(id).hidden = true; });
     $("rem-view").hidden = !rem;
     if (rem) { $("jr-new-btn").textContent = "New reminder"; renderReminders(); return; }
-    ["jr-summary", "jr-groups"].forEach((id) => { $(id).hidden = false; });
+    els.groups.hidden = false;
+    els.summary.hidden = note; // notes are counted under the list instead
     $("jr-new-btn").textContent = note ? "New note" : todaysEntry() ? "Today\u2019s entry" : "New entry";
     $("jr-view-seg").hidden = note;
     $("jr-empty-title").textContent = note ? "No notes yet" : "No entries yet";
@@ -243,7 +242,7 @@
     const mine = active(shownEntries()), total = ofKind().length;
     const ws = weekStartTs(Date.now());
     const thisWeek = mine.filter((e) => e.createdAt >= ws).length;
-    els.summary.textContent = !total ? "" : note ? mine.length + (mine.length === 1 ? " note" : " notes") : pluralEntries(mine.length) + (thisWeek ? " \u00b7 " + thisWeek + " this week" : "");
+    els.summary.textContent = !total ? "" : pluralEntries(mine.length) + (thisWeek ? " \u00b7 " + thisWeek + " this week" : "");
     els.empty.hidden = total > 0;
     renderCombine();
     if (!total) { els.groups.innerHTML = ""; return; }
@@ -264,12 +263,13 @@
     els.groups.innerHTML = groupedEntries().map((g) => {
       const items = g.items.map(itemHtml).join("");
       if (!items) return "";
+      if (g.fold) return '<details class="jr-fold" data-fold="' + g.key + '"' + (isOpen(g.key) ? " open" : "") + '><summary><h3 class="jr-group-title">' + esc(g.label) + '</h3> <span class="jr-group-count">' + esc(pluralEntries(g.items.length)) + '</span></summary>' +
+        '<div class="jr-items">' + items + '</div></details>';
       return '<section class="jr-group">' +
-        (g.label ? '<div class="jr-group-head"><h3 class="jr-group-title">' + esc(g.label) + '</h3>' +
-          (note ? "" : '<span class="jr-group-count">' + esc(pluralEntries(g.items.length)) + '</span>') + '</div>' : "") +
+        (g.label ? '<div class="jr-group-head"><h3 class="jr-group-title">' + esc(g.label) + '</h3></div>' : "") +
         '<div class="jr-items">' + items + '</div>' +
       '</section>';
-    }).join("") + (old.length ? '<details class="jr-archive"' + (open ? " open" : "") + '><summary>Archive (' + old.length + ')</summary><div class="jr-items">' + old.map(itemHtml).join("") + '</div></details>' : "");
+    }).join("") + (note ? '<div class="jr-summary">' + mine.length + (mine.length === 1 ? " note" : " notes") + "</div>" : "") + (old.length ? '<details class="jr-archive"' + (open ? " open" : "") + '><summary>Archive (' + old.length + ')</summary><div class="jr-items">' + old.map(itemHtml).join("") + '</div></details>' : "");
   }
 
   // ---------- one journal entry a day ----------
@@ -568,7 +568,7 @@
   // ---------- events ----------
   els.viewBtns.forEach((b) => b.addEventListener("click", () => {
     if (state.view === b.dataset.jrview) return;
-    state.view = b.dataset.jrview;
+    state.view = b.dataset.jrview; folds.clear();
     save();
     renderJournalList();
   }));
@@ -577,6 +577,8 @@
   els.groups.addEventListener("click", (e) => {
     const btn = e.target.closest("button[data-jr-open]");
     if (btn) openEntry(btn.dataset.jrOpen);
+    const fold = e.target.closest(".jr-fold > summary");
+    if (fold) folds.set(fold.parentElement.dataset.fold, !fold.parentElement.open); // the browser flips it after this
   });
 
   els.title.addEventListener("input", onEditorInput);
@@ -741,6 +743,7 @@
   // Leaving the Journal page flushes any pending autosave; entering shows the list
   document.addEventListener("liferig:pagechange", (e) => {
     const page = e.detail && e.detail.page;
+    if (page !== "journal") folds.clear();
     if (page === "journal") showListView();
     else flushEditor();
   });

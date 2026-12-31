@@ -83,18 +83,24 @@
     setActiveCurrency(code);
   };
 
+  // The day weeks start on, as in Date.getDay(). Calendar and Journal both use it.
+  const WEEK_STARTS = [0, 1, 6], DEFAULT_WEEK_START = 1; // Sunday, Monday, Saturday
+  let weekStart = DEFAULT_WEEK_START;
+  Liferig.daysIntoWeek = (date) => (date.getDay() - weekStart + 7) % 7;
+
   const defaults = {
     name: "",
     theme: "system", fontsize: "auto", motion: false, cardArt: true,
-    currency: DEFAULT_CURRENCY, homeAfter: 12, hideMoney: false
+    currency: DEFAULT_CURRENCY, homeAfter: 12, hideMoney: false, homeDebt: false, weekStart: DEFAULT_WEEK_START
   };
   const homeHours = (s) => { const h = Math.round(Number(s.homeAfter)); return h >= 1 && h <= 12 ? h : 12; };
 
   const els = {
     name: $("set-name"),
-    theme: $("set-theme"), fontsize: $("set-fontsize"), motion: $("set-motion"), bold: $("set-bold"), art: $("set-art"),
+    theme: $("set-theme"), fontsize: $("set-fontsize"), motion: $("set-motion"), bold: $("set-bold"), boldNotes: $("set-bold-notes"), art: $("set-art"),
     currency: $("set-currency"),
-    home: $("set-home"), hide: $("set-hide")
+    home: $("set-home"), hide: $("set-hide"), debt: $("set-home-debt"),
+    week: $("set-week")
   };
 
   // ---------- load ----------
@@ -122,10 +128,14 @@
     els.fontsize.value = s.fontsize;
     els.motion.checked = s.motion;
     els.bold.checked = s.bold === true;
+    els.boldNotes.checked = s.boldNotes === true;
     els.art.checked = s.cardArt !== false;
     els.currency.value = s.currency;
     els.home.value = String(homeHours(s));
     els.hide.checked = s.hideMoney === true;
+    els.debt.checked = s.homeDebt === true;
+    if (WEEK_STARTS.indexOf(s.weekStart) < 0) s.weekStart = DEFAULT_WEEK_START;
+    els.week.value = String(s.weekStart);
     apply(s);
     if (migrated) {
       Liferig.store(KEY, s);
@@ -136,6 +146,7 @@
   function apply(s) {
     window.liferigTheme.set(s.theme);
     window.liferigText(s);
+    els.boldNotes.disabled = s.bold !== true; // it keeps its setting for next time
     document.body.style.setProperty("transition", s.motion ? "none" : "");
     const style = document.getElementById("motion-style") || (() => {
       const el = document.createElement("style");
@@ -145,6 +156,7 @@
     })();
     style.textContent = s.motion ? "*,*::before,*::after{transition:none!important;animation:none!important}" : "";
     setActiveCurrency(s.currency);
+    weekStart = s.weekStart; // pages redraw when they open
   }
 
   function readForm() {
@@ -152,9 +164,10 @@
       name: els.name.value.trim(),
       theme: els.theme.value, themeSet: true,
       fontsize: els.fontsize.value, fontsizeSet: els.fontsize.value !== "auto",
-      motion: els.motion.checked, bold: els.bold.checked, cardArt: els.art.checked,
+      motion: els.motion.checked, bold: els.bold.checked, boldNotes: els.boldNotes.checked, cardArt: els.art.checked,
       currency: els.currency.value,
-      homeAfter: Number(els.home.value), hideMoney: els.hide.checked
+      homeAfter: Number(els.home.value), hideMoney: els.hide.checked, homeDebt: els.debt.checked,
+      weekStart: Number(els.week.value)
     };
   }
 
@@ -221,7 +234,7 @@
   let currentPage = "";
 
   function showPage(name, fromBack) {
-    if (name === "debt") name = "spending"; // Debts is a tab in Finances
+    if (name === "debt") name = "spending"; // Debts is a tab in Ledger
     const names = getPageNames();
     if (names.indexOf(name) === -1 || (Liferig.moduleOn && !Liferig.moduleOn(name))) name = "home";
     getNavButtons().forEach((b) => {
@@ -242,7 +255,7 @@
     document.dispatchEvent(new CustomEvent("liferig:pagechange", { detail: { page: name, back: !!fromBack } }));
     remember();
   }
-  Liferig.navigate = (name) => { if (name === "debt" && Liferig.openFinances) Liferig.openFinances("debt"); else showPage(name); };
+  Liferig.navigate = (name) => { if (name === "debt" && Liferig.openLedger) Liferig.openLedger("debt"); else showPage(name); };
 
   // ---------- back to Home after a while ----------
   // Remembers where you were and when you left. Within the time set in Settings
@@ -331,7 +344,7 @@
   // ---------- menu ordering ("Edit order" mode) ----------
   // Reorderable items are the section buttons sitting directly inside #nav,
   // excluding Home (always first) and Settings (pinned in .nav-bottom).
-  // The saved order drives both this menu and the order of the Home cards.
+  // The saved order drives this menu, the Home cards, and the module cards in Settings.
   const NAV_ORDER_KEY = window.LiferigData.STORAGE.nav;
   let editMode = false;
   let editSnapshot = null;
@@ -382,6 +395,15 @@
     });
     buttons.forEach((b) => { if (!used[b.dataset.page]) { seq.push(b); used[b.dataset.page] = true; } });
     seq.forEach((btn) => navEl.insertBefore(btn, anchor));
+    orderSettingsCards();
+  }
+  // Settings has a card for each module, in the same order as the menu
+  function orderSettingsCards() {
+    const end = $("backup-section");
+    getReorderableButtons().forEach((b) => {
+      const card = end.parentElement.querySelector('[data-set-card="' + b.dataset.page + '"]');
+      if (card) end.parentElement.insertBefore(card, end);
+    });
   }
 
   // Modules that are switched off: hidden everywhere, data untouched
@@ -431,6 +453,7 @@
     const off = offNow();
     Liferig.store(NAV_ORDER_KEY, { order: order, off: off });
     applyOff(off);
+    orderSettingsCards();
     setEditMode(false);
     closeMenu();
     if (off.indexOf(currentPage) >= 0) showPage("home", true); else if (currentPage !== "home") showPage(currentPage, true);

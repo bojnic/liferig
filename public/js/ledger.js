@@ -1,5 +1,5 @@
 /* ============================================================
-   Spending Tracker (MVP steps 3 & 4)
+   Ledger
    - Manual add / edit / delete of expenses and income
    - CSV import: column mapping + preview, keyword
      auto-categorization, duplicate skipping, undo per batch
@@ -2290,7 +2290,7 @@
     if (e.detail.home) { ovMonth = currentMonthKey(); switchTab("overview"); }
     renderAll();
   });
-  window.Liferig.openFinances = (tab) => { window.Liferig.navigate("spending"); switchTab(tab); };
+  window.Liferig.openLedger = (tab) => { window.Liferig.navigate("spending"); switchTab(tab); };
   window.Liferig.importing = () => !!importCtx && tabNow === "import" && !$("page-spending").hidden;
 
   // Re-read saved data after a backup import / full reset

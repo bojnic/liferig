@@ -5,9 +5,9 @@
    - Import backup: validate, preview, then replace all data and
      reload every module via Liferig.reloadAllData()
    - Older Arda Wallet backups (app "life-os") still import; see liferig-data.js
-   - Load data: the made-up test data from sample-data.js, through the same
+   - Load test data: the made-up test data from sample-data.js, through the same
      preview and replace steps as a backup
-   - Export transactions as CSV (spreadsheet friendly)
+   - Export transactions as CSV (spreadsheet friendly; the button is on the Ledger card)
    - Reset all data (two-step inline confirm)
    ============================================================ */
 (function () {
@@ -241,7 +241,7 @@
   }
 
   // Clears one module's data. Reminders belong to Daybook, though the calendar shows them.
-  const CLEAR = { calendar: "Calendar", journal: "Daybook", spending: "Finances" };
+  const CLEAR = { calendar: "Calendar", journal: "Daybook", spending: "Ledger" };
   let clearing = "", clearTimer = null;
   function showClear() {
     document.querySelectorAll("[data-clear]").forEach((b) => {

@@ -1,6 +1,6 @@
 /* ============================================================
    Calendar
-   - Month grid (Monday-first, always 6 weeks), selected-day
+   - Month grid (starts on the day set in Settings, always 6 weeks), selected-day
      panel and "Coming up" list with Prev / Next / Today
    - Local events: title, date, optional time, type and notes
      (types: Event, Reminder, Bill, Birthday, Other)
@@ -203,13 +203,13 @@
       '</div>' +
     '</button>';
   }
-  const openMoney = (kind) => (kind === "bill" ? window.Liferig.openBills() : window.Liferig.openFinances("debt"));
+  const openMoney = (kind) => (kind === "bill" ? window.Liferig.openBills() : window.Liferig.openLedger("debt"));
 
   // ---------- month grid ----------
   function monthCells(monthKey) {
     const p = monthKey.split("-").map(Number);
     const first = new Date(p[0], p[1] - 1, 1);
-    const offset = (first.getDay() + 6) % 7; // Monday = 0
+    const offset = window.Liferig.daysIntoWeek(first);
     const cells = [];
     for (let i = 0; i < 42; i++) {
       const d = new Date(p[0], p[1] - 1, 1 - offset + i);
@@ -270,7 +270,7 @@
 
   // ---------- main render ----------
   const addDays = (d, n) => { const x = isoToDate(d); x.setDate(x.getDate() + n); return isoOf(x); };
-  const weekOf = (d) => { const m = addDays(d, -((isoToDate(d).getDay() + 6) % 7)); return Array.from({ length: 7 }, (_, i) => addDays(m, i)); };
+  const weekOf = (d) => { const m = addDays(d, -window.Liferig.daysIntoWeek(isoToDate(d))); return Array.from({ length: 7 }, (_, i) => addDays(m, i)); };
   const wide = () => $("cal-card").clientWidth >= 460;
 
   // Everything on the given days: timed events, and the things that last all day
@@ -375,6 +375,7 @@
     const mByDate = byDate(moneyMarks(rangeStart, rangeEnd), "date");
 
     // grid
+    $("cal-weekdays").innerHTML = cells.slice(0, 7).map((c) => "<span>" + esc(dayName(c.date)) + "</span>").join("");
     els.grid.innerHTML = cells.map((c) => {
       const classes = [];
       (evByDate[c.date] || []).forEach((e) => classes.push("t-" + toneOf(e)));
@@ -434,7 +435,7 @@
   const kinds = () => BUILT_IN.filter((k) => !isRemoved(k.key)).map((k) => ({ key: k.key, label: state.names[k.key] || k.label, color: state.colors[k.key] || k.color, tone: k.key, off: k.off, own: !!k.yours }))
     .concat(state.calendars.map((c) => ({ key: c.id, label: c.name, color: c.color, tone: "pal-" + c.color, own: true })));
   // The editor only offers calendars the person can edit, in the order they appear in
-  // BUILT_IN, then their own. Reminders and bills belong to Daybook and Finances; a
+  // BUILT_IN, then their own. Reminders and bills belong to Daybook and Ledger; a
   // reminder or bill opened here keeps its type as a choice so saving doesn't change it.
   function fillTypes(editType) {
     const opt = (v, label) => '<option value="' + esc(v) + '">' + esc(label) + "</option>";
