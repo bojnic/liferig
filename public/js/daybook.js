@@ -674,8 +674,15 @@
     if (!els.editorView.hidden && editor.dirty) persistEditor();
   }
 
+  // When a heading joins another line, browsers copy its size and weight onto the text itself,
+  // where the size and bold buttons can't change it. Saving drops those styles, so drop them
+  // here too. Only the attribute goes: moving elements around would break undo.
+  function dropStyles() {
+    els.body.querySelectorAll("[style]:not(blockquote)").forEach((el) => el.removeAttribute("style"));
+  }
   function onEditorInput() {
     normalizeBody();
+    dropStyles();
     updateWordCount();
     editor.dirty = true;
     setSaveState("Saving\u2026");
@@ -742,16 +749,17 @@
     if (!sel.isCollapsed || !node || node.nodeType !== 3) return;
     const marks = node.nodeValue.slice(0, sel.anchorOffset).replace(/\u00a0/g, " ");
     const cmd = Object.prototype.hasOwnProperty.call(SHORTCUTS, marks) && SHORTCUTS[marks];
-    if (!cmd || !startsLine(node) || caretIn("li, pre, code, h2, h3, h4" + (cmd === "quote" ? ", blockquote" : ""))) return;
+    if (!cmd || !startsLine(node) || caretIn("li, pre, code" + (/^h/.test(cmd) ? "" : ", h2, h3, h4") + (cmd === "quote" ? ", blockquote" : ""))) return;
     inShortcut = true;
     let steps = 2;
     // A quote around a loose line would split in two at the next Enter
     if (cmd === "quote" && !caretIn("p, div")) { document.execCommand("formatBlock", false, "p"); steps++; }
     if (cmd === "ul" || cmd === "ol") document.execCommand(cmd === "ul" ? "insertUnorderedList" : "insertOrderedList");
     else if (cmd === "quote") document.execCommand("indent");
+    else if (caretIn(cmd)) steps = 1; // already that size, so only the marks go
     else document.execCommand("formatBlock", false, cmd);
     // The line may have been rebuilt, and the cursor moved
-    const now = window.getSelection(), line = caretIn("li, p, div, h2, h3") || els.body;
+    const now = window.getSelection(), line = caretIn("li, p, div, h2, h3, h4") || els.body;
     const text = node.isConnected ? node : document.createTreeWalker(line, 4).nextNode();
     if (text && text.nodeValue.slice(0, marks.length).replace(/\u00a0/g, " ") === marks) {
       const r = document.createRange();
