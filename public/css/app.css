@@ -271,7 +271,9 @@ h1 { font-size: 1.6rem; }
 .home-top .btn { flex-shrink: 0; }
 .home-top > h1 { margin-bottom: 0; }
 /* With large text the button drops below instead of leaving the screen */
-.home-top { flex-wrap: wrap; }
+.home-top { flex-wrap: wrap; row-gap: 6px; }
+/* Keeps a button on its own line off the tabs or card below. Beside the title it changes nothing. */
+.home-top > .btn, .home-top-acts { margin: 6px 0; }
 .home-top > div:first-child { flex: 1 1 8rem; }
 .home-top-acts { display: flex; gap: 8px; }
 .save-warning {
@@ -583,30 +585,55 @@ textarea { resize: vertical; width: 100%; display: block; }
 .actions.wrap { flex-wrap: wrap; }
 .opt { font-weight: 400; color: var(--text-muted); }
 
-/* Tabs stick out of the card below. The bar overlaps the card's top edge, so the
-   current tab can open into it; the others stop just above. */
+/* Tabs stick out of the card below. The bar overlaps the card's top border, so the
+   current tab can open into it; the others stop just above. The bar never scrolls:
+   the text shrinks when the names would not fit. --tab-ems is the width of all the names
+   and their padding, in ems. */
 .tab-bar {
   --frame-line: color-mix(in srgb, var(--frame) 80%, var(--text));
   --card-head-bg: color-mix(in srgb, var(--frame) 32%, var(--surface));
-  position: relative; z-index: 1; display: flex; align-items: flex-end; gap: 5px;
-  margin-bottom: calc(-1px - var(--card-edge)); padding: 1px 18px 0; overflow-x: auto; scrollbar-width: none;
+  --tab-ems: 27; --tab-pad: 1.1em;
+  container-type: inline-size;
+  position: relative; z-index: 1; display: flex; align-items: flex-end; gap: 4px;
+  margin-bottom: calc(-1 * var(--card-edge));
 }
-.tab-bar::-webkit-scrollbar { display: none; }
 .tab-btn {
-  min-height: 38px; margin-bottom: calc(var(--card-edge) + 2px); padding: 6px 16px;
+  position: relative; flex: none; min-height: 38px; margin-bottom: calc(var(--card-edge) + 1px); padding: 6px var(--tab-pad);
   border: 1px solid var(--frame-line); border-bottom: none; border-radius: 9px 9px 0 0;
   background: color-mix(in srgb, var(--frame) 38%, var(--surface)); color: var(--text);
-  font: inherit; font-size: .9rem; font-weight: 500; white-space: nowrap; cursor: pointer;
+  font: inherit; font-size: min(.9rem, calc((100cqi - 30px) / var(--tab-ems))); font-weight: 500; white-space: nowrap; cursor: pointer;
 }
+.tab-btn:first-child:not(.active) { margin-left: -1px; } /* in line with the card's outline */
 .tab-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -5px; }
 @media (hover: hover) and (pointer: fine) { .tab-btn:not(.active):hover { background: color-mix(in srgb, var(--frame) 60%, var(--surface)); } }
 .tab-btn.active {
-  margin: 0 1px; padding: 8px 16px calc(var(--card-edge) + 6px); border: var(--card-edge) solid var(--frame); border-bottom: none; border-radius: 12px 12px 0 0;
-  background: var(--card-head-bg); font-weight: 700; color: transparent;
-  box-shadow: inset 0 1px var(--frame-line), inset 1px 0 var(--frame-line), inset -1px 0 var(--frame-line);
+  min-height: 48px; margin: 0 1px; padding: 6px var(--tab-pad) calc(var(--card-edge) + 2px); border: var(--card-edge) solid var(--frame); border-bottom: none; border-radius: 12px 12px 0 0;
+  background: var(--card-head-bg); font-size: min(1.06rem, calc((100cqi - 30px) / var(--tab-ems) * 1.18)); font-weight: 700;
 }
-/* core.js moves the title sideways to sit under the current tab */
-.tab-title { white-space: nowrap; }
+.tab-btn.active:first-child { margin-left: 0; }
+/* The current tab's outline: it stops where the card's own outline starts */
+.tab-btn.active::before {
+  content: ""; position: absolute; inset: calc(-1px - var(--card-edge)) calc(-1px - var(--card-edge)) var(--card-edge);
+  border: 1px solid var(--frame-line); border-bottom: none; border-radius: 13px 13px 0 0; pointer-events: none;
+}
+/* Hides the hairline that rounding can leave between the tab and the strip */
+.tab-btn.active::after { content: ""; position: absolute; inset: auto 0 -1px; height: 2px; background: inherit; pointer-events: none; }
+/* The strip the current tab opens into. The tab shows the name, so here it is only for screen readers. */
+.section:has(> .tab-strip) { border-top-left-radius: 0; }
+main .section > h2.tab-strip:first-child {
+  display: block; height: 10px; min-height: 0; padding: 0; border-top-left-radius: 0;
+  overflow: hidden; text-indent: 100%; white-space: nowrap;
+}
+.jr-kinds { --tab-ems: 19.5; }
+/* On phones the tabs fill the whole width of the card */
+@media (max-width: 700px) {
+  .tab-bar { --tab-ems: 17.5; --tab-pad: .15em; }
+  .jr-kinds { --tab-ems: 13.2; }
+  .tab-btn { flex: 1 0 auto; }
+  .tab-btn:last-child:not(.active) { margin-right: -1px; }
+  .tab-btn.active:last-child { margin-right: 0; }
+  .section:has(> .tab-strip), main .section > h2.tab-strip:first-child { border-top-right-radius: 0; }
+}
 /* The add button has its own line, between the totals and the list */
 .add-line { margin: 14px 0; }
 .add-line:has(+ :is([hidden], :empty)) { margin-bottom: 0; }
@@ -909,7 +936,6 @@ main .editor { padding: 16px; border: 2px solid var(--accent); border-radius: 10
 /* ---------- Journal ---------- */
 .jr-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .jr-kinds { flex: 1; min-width: 0; }
-.jr-kinds .tab-btn { flex: 0 0 auto; }
 .jr-view-seg { flex-wrap: wrap; margin-bottom: 14px; }
 .jr-chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-bottom: 10px; padding: 2px 0; }
 .jr-chips::-webkit-scrollbar { display: none; }
@@ -1236,10 +1262,6 @@ main:has(#jr-editor-view:not([hidden])):has(#page-journal:not([hidden])) { paddi
 }
 
 @media (max-width: 460px) {
-  .tab-bar { gap: 4px; padding: 1px 12px 0; }
-  .tab-btn { flex: 1 0 auto; padding: 6px 7px; }
-  .tab-btn.active { padding: 8px 7px calc(var(--card-edge) + 6px); }
-  .jr-kinds .tab-btn { padding-left: 14px; padding-right: 14px; }
   .home-top { min-height: calc(3.525rem + 4px); }
   .home-top h1 { font-size: 1.35rem; }
   .home-top .btn { padding: 10px 14px; }
@@ -1249,10 +1271,6 @@ main:has(#jr-editor-view:not([hidden])):has(#page-journal:not([hidden])) { paddi
   .home-pair-value { font-size: .88rem; }
   .cal-form { grid-template-columns: 1fr; }
   .cal-field-title, .cal-field-notes { grid-column: 1 / -1; }
-}
-@media (max-width: 350px) {
-  .tab-bar { gap: 3px; padding: 1px 8px 0; }
-  #page-spending .tab-btn { padding-left: 4px; padding-right: 4px; }
 }
 /* Sun yellow is only for the add button beside a page title, and for today */
 #sp-add, #jr-new-btn, #cal-new-btn, .cal-cell.today .cal-daynum { background: var(--sun); color: var(--on-sun); }
