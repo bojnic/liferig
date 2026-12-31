@@ -252,7 +252,6 @@
     window.Liferig.navigate("journal");
     window.Liferig.journalNewEntry();
   });
-  $("home-add-tx").addEventListener("click", () => window.Liferig.addTransaction());
   document.addEventListener("liferig:datachange", renderHome);
   $("home-sp-open").addEventListener("click", () => window.Liferig.navigate("spending"));
   $("home-debt-open").addEventListener("click", () => window.Liferig.openFinances("debt"));

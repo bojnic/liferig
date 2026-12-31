@@ -249,13 +249,13 @@ button.nav-reorderable.dragging {
 button.nav-reorderable.dragging .nav-drag { cursor: grabbing; color: var(--accent); }
 
 [data-off~="calendar"] [data-home-card="calendar"], [data-off~="journal"] [data-home-card="journal"], [data-off~="spending"] [data-home-card="spending"],
-[data-off~="spending"] #home-add-tx, [data-off~="spending"] .leg-money, [data-off~="journal"] .leg-journal,
+[data-off~="spending"] .leg-money, [data-off~="journal"] .leg-journal,
 [data-off~="calendar"] [data-mod="calendar"], [data-off~="journal"] [data-mod="journal"], [data-off~="spending"] [data-mod="spending"] { display: none; }
 
 /* ---------- Main ---------- */
 main { flex: 1; padding: 8px 40px; max-width: 920px; min-width: 0; }
 h1 { font-size: 1.6rem; }
-.subtitle { color: var(--text-muted); margin-bottom: 8px; }
+.subtitle { color: var(--text-muted); margin-bottom: 4px; }
 /* On big screens every page starts beside the sidebar and is the same width: two cards
    across, including on Home. */
 /* Card grid: cards are one column (.half) or the full width, and cards that share a
@@ -1254,7 +1254,7 @@ main:has(#jr-editor-view:not([hidden])):has(#page-journal:not([hidden])) { paddi
   #page-spending .tab-btn { padding-left: 4px; padding-right: 4px; }
 }
 /* Sun yellow is only for the add button beside a page title, and for today */
-#home-add-tx, #sp-add, #jr-new-btn, #cal-new-btn, .cal-cell.today .cal-daynum { background: var(--sun); color: var(--on-sun); }
+#sp-add, #jr-new-btn, #cal-new-btn, .cal-cell.today .cal-daynum { background: var(--sun); color: var(--on-sun); }
 /* Accessibility: bold text, with stronger grey */
 .bold-text { --text-muted: #404040; }
 .bold-text[data-theme="dark"] { --text-muted: #D6D6D6; }
