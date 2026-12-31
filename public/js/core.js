@@ -221,7 +221,7 @@
   let currentPage = "";
 
   function showPage(name, fromBack) {
-    if (name === "debt") name = "spending"; // Debts is a tab in Finances
+    if (name === "debt") name = "spending"; // Debts is a tab in Ledger
     const names = getPageNames();
     if (names.indexOf(name) === -1 || (Liferig.moduleOn && !Liferig.moduleOn(name))) name = "home";
     getNavButtons().forEach((b) => {
@@ -242,7 +242,7 @@
     document.dispatchEvent(new CustomEvent("liferig:pagechange", { detail: { page: name, back: !!fromBack } }));
     remember();
   }
-  Liferig.navigate = (name) => { if (name === "debt" && Liferig.openFinances) Liferig.openFinances("debt"); else showPage(name); };
+  Liferig.navigate = (name) => { if (name === "debt" && Liferig.openLedger) Liferig.openLedger("debt"); else showPage(name); };
 
   // ---------- back to Home after a while ----------
   // Remembers where you were and when you left. Within the time set in Settings

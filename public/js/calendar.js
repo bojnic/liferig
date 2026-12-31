@@ -203,7 +203,7 @@
       '</div>' +
     '</button>';
   }
-  const openMoney = (kind) => (kind === "bill" ? window.Liferig.openBills() : window.Liferig.openFinances("debt"));
+  const openMoney = (kind) => (kind === "bill" ? window.Liferig.openBills() : window.Liferig.openLedger("debt"));
 
   // ---------- month grid ----------
   function monthCells(monthKey) {
@@ -434,7 +434,7 @@
   const kinds = () => BUILT_IN.filter((k) => !isRemoved(k.key)).map((k) => ({ key: k.key, label: state.names[k.key] || k.label, color: state.colors[k.key] || k.color, tone: k.key, off: k.off, own: !!k.yours }))
     .concat(state.calendars.map((c) => ({ key: c.id, label: c.name, color: c.color, tone: "pal-" + c.color, own: true })));
   // The editor only offers calendars the person can edit, in the order they appear in
-  // BUILT_IN, then their own. Reminders and bills belong to Daybook and Finances; a
+  // BUILT_IN, then their own. Reminders and bills belong to Daybook and Ledger; a
   // reminder or bill opened here keeps its type as a choice so saving doesn't change it.
   function fillTypes(editType) {
     const opt = (v, label) => '<option value="' + esc(v) + '">' + esc(label) + "</option>";

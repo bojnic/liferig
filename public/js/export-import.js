@@ -241,7 +241,7 @@
   }
 
   // Clears one module's data. Reminders belong to Daybook, though the calendar shows them.
-  const CLEAR = { calendar: "Calendar", journal: "Daybook", spending: "Finances" };
+  const CLEAR = { calendar: "Calendar", journal: "Daybook", spending: "Ledger" };
   let clearing = "", clearTimer = null;
   function showClear() {
     document.querySelectorAll("[data-clear]").forEach((b) => {

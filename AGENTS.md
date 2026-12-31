@@ -70,9 +70,9 @@ LifeRig is one page with no build step. `public/index.html` loads `liferig-data.
 2. **`core.js`:** settings, shared utilities, and navigation. Defines `window.Liferig` (escaping, money and currency helpers, `store`, `toast`, `navigate`, `onReload`, `reloadAllData`, sub-editor helpers, menu ordering).
 3. **`debt-math.js`:** pure simulation helpers on `Liferig.debtMath`. Keep free of DOM code.
 4. **`debts.js`:** debts, strategies, payoff plan, minimum-payment baseline.
-5. **`finances.js`:** overview, transactions, accounts, bills, budget, CSV import, summary getters.
+5. **`ledger.js`:** overview, transactions, accounts, bills, budget, CSV import, summary getters.
 6. **`daybook.js`:** journal entries, notes, rich-text editor and sanitizer, categories, reminders UI.
-7. **`calendar.js`:** month, week, and day views, event editor, upcoming list, read-only overlays from Daybook and Finances.
+7. **`calendar.js`:** month, week, and day views, event editor, upcoming list, read-only overlays from Daybook and Ledger.
 8. **`home.js`:** read-only cards driven by the modules' `get*Summary()` getters.
 9. **`sample-data.js`:** the made-up test data, dated from today. Pure; also used by `scripts/make-sample-data.mjs`.
 10. **`export-import.js`:** backup and restore, JSON export/import, loading the test data, transactions CSV export, reset.

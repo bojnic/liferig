@@ -47,7 +47,7 @@
     <button type="button" data-page="home" class="active">Home</button>
     <button type="button" data-page="calendar">Calendar</button>
     <button type="button" data-page="journal">Daybook</button>
-    <button type="button" data-page="spending">Finances</button>
+    <button type="button" data-page="spending">Ledger</button>
     <div class="nav-bottom">
       <div class="nav-edit-hint" id="nav-edit-hint" hidden>Tap a module to switch it off or on. Its data is kept. Drag the handle to change the order.</div>
       <div class="nav-edit-row">
@@ -114,10 +114,10 @@
           </div>
         </section>
 
-        <!-- Finances card: spending and debt together -->
-        <section class="section home-card home-finances" id="home-fin" data-home-card="spending" aria-labelledby="home-fin-title">
+        <!-- Ledger card: spending and debt together -->
+        <section class="section home-card home-ledger" id="home-fin" data-home-card="spending" aria-labelledby="home-fin-title">
           <div class="home-card-head">
-            <h2 id="home-fin-title">Finances</h2>
+            <h2 id="home-fin-title">Ledger</h2>
             <span class="home-card-tag" id="home-sp-month">This month</span>
             <button type="button" class="eye-btn" id="home-eye" aria-pressed="false" aria-label="Hide amounts">
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M4 4l16 16"/></svg>
@@ -153,7 +153,7 @@
           </div>
           <div class="home-card-foot home-journal-actions">
             <button type="button" class="btn small" id="home-tx-add">Add transaction</button>
-            <button type="button" class="btn secondary small home-open" id="home-sp-open">Open Finances</button>
+            <button type="button" class="btn secondary small home-open" id="home-sp-open">Open Ledger</button>
           </div>
         </section>
       </div>
@@ -384,14 +384,14 @@
     <!-- ============ SPENDING TRACKER ============ -->
     <div id="page-spending" hidden>
       <div class="home-top">
-        <h1>Finances</h1>
+        <h1>Ledger</h1>
         <div class="home-top-acts">
           <button type="button" class="btn secondary" id="tab-import" aria-label="Import a bank file" aria-controls="sp-panel-import">Import</button>
           <button type="button" class="btn" id="sp-add" aria-label="Add transaction">Add</button>
         </div>
       </div>
 
-      <div class="tab-bar" role="tablist" aria-label="Finances">
+      <div class="tab-bar" role="tablist" aria-label="Ledger">
         <button type="button" class="tab-btn active" role="tab" id="tab-overview" data-tab="overview" aria-selected="true" aria-controls="sp-panel-overview">Overview</button>
         <button type="button" class="tab-btn" role="tab" id="tab-transactions" data-tab="transactions" aria-selected="false" aria-controls="sp-panel-transactions">Transactions</button>
         <button type="button" class="tab-btn" role="tab" id="tab-bills" data-tab="bills" aria-selected="false" aria-controls="sp-panel-bills">Bills</button>
@@ -911,7 +911,7 @@
         </div>
         <div class="row">
           <div>
-            <label for="set-hide">Hide Finances amounts</label>
+            <label for="set-hide">Hide Ledger amounts</label>
             <div class="payoff-meta">Each time the app opens. The eye on the card shows them.</div>
           </div>
           <span class="toggle"><input type="checkbox" id="set-hide"><span class="track"></span><span class="thumb"></span></span>
@@ -993,7 +993,7 @@
           <div class="actions wrap">
             <button type="button" class="btn secondary small" data-clear="calendar">Calendar</button>
             <button type="button" class="btn secondary small" data-clear="journal">Daybook</button>
-            <button type="button" class="btn secondary small" data-clear="spending">Finances</button>
+            <button type="button" class="btn secondary small" data-clear="spending">Ledger</button>
           </div>
         </div>
         <div class="backup-danger" role="group" aria-labelledby="backup-reset-title">
@@ -1161,7 +1161,7 @@
 <script src="js/core.js"></script>
 <script src="js/debt-math.js"></script>
 <script src="js/debts.js"></script>
-<script src="js/finances.js"></script>
+<script src="js/ledger.js"></script>
 <script src="js/daybook.js"></script>
 <script src="js/calendar.js"></script>
 <script src="js/home.js"></script>

@@ -60,7 +60,7 @@
       if (over) bar.classList.add("over");
       else if (pct >= 75) bar.classList.add("warn");
     } else bar.style.width = "0%";
-    $("home-sp-budget").textContent = !budget ? "Set a budget in Finances to see what\u2019s left." : "of " + m0(plan.extra) + ", after bills and debt";
+    $("home-sp-budget").textContent = !budget ? "Set a budget in Ledger to see what\u2019s left." : "of " + m0(plan.extra) + ", after bills and debt";
     $("home-sp-spent").textContent = m0(sp.spent);
     $("home-sp-income").textContent = m0(sp.income);
     setSigned($("home-sp-net"), hide ? 0 : sp.net, hide ? HIDDEN : signed0(sp.net));

@@ -826,7 +826,7 @@ main .editor { padding: 16px; border-radius: 10px; text-align: left; white-space
 .home-rem.late .cal-dot { background: var(--danger); }
 .home-line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; margin-bottom: 10px; }
 /* On phones the shape turns on its side: wider than tall, with a slimmer picture.
-   Finances shows only the month there; debts are one tap away. */
+   Ledger shows only the month there; debts are one tap away. */
 @media (max-width: 700px) {
   .home-grid .card-art { aspect-ratio: 340 / 56; margin-bottom: 10px; }
   .home-grid .home-card-foot { padding-top: 10px; }
@@ -839,9 +839,9 @@ main .editor { padding: 16px; border-radius: 10px; text-align: left; white-space
   #home-sp-body > .home-budget, #home-sp-body > .home-pair { grid-column: 1 / -1; margin-top: 6px; }
   #home-fin .home-metric { font-size: 1.6rem; margin: 0; }
 }
-.home-finances .home-card-tag { margin-left: auto; }
-.home-finances .home-card-head { align-items: center; flex-wrap: nowrap; }
-.home-finances .home-metric { font-size: 2.1rem; }
+.home-ledger .home-card-tag { margin-left: auto; }
+.home-ledger .home-card-head { align-items: center; flex-wrap: nowrap; }
+.home-ledger .home-metric { font-size: 2.1rem; }
 .home-pair.home-trio { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .home-split { margin: 18px 0; }
 .home-lines { margin-top: 12px; font-size: .85rem; }

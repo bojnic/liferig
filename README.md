@@ -6,7 +6,7 @@ LifeRig is a private life dashboard that runs in your browser.
 
 - **Calendar:** events, reminders, and upcoming bills
 - **Daybook:** journal entries and notes
-- **Finances:** spending, accounts, bills, budget, and debt payoff
+- **Ledger:** spending, accounts, bills, budget, and debt payoff
 
 It works offline, installs like an app, and needs no account.
 
