@@ -941,7 +941,12 @@ main .editor { padding: 16px; border-radius: 10px; text-align: left; white-space
 }
 .jr-title-input:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
 .jr-archive { margin-top: 4px; }
-.jr-archive > summary { cursor: pointer; padding: 12px 2px; font-size: .88rem; font-weight: 600; color: var(--text-muted); }
+.jr-groups:has(> .jr-fold) { gap: 0; }
+.jr-fold[open] { margin-bottom: 14px; }
+.jr-fold > summary .jr-group-title { display: inline; font-size: inherit; }
+.jr-fold > summary .jr-group-count { margin-left: 6px; font-weight: 500; }
+.jr-fold > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 6px; }
+.jr-archive > summary, .jr-fold > summary { cursor: pointer; padding: 12px 2px; font-size: .88rem; font-weight: 600; color: var(--text-muted); }
 .jr-archive .jr-item { opacity: .75; }
 .jr-combine { margin-bottom: 14px; }
 .jr-combine .btn { margin-left: 6px; }
