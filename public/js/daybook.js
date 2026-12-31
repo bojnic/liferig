@@ -3,7 +3,7 @@
    - Entries with an optional title and a rich-text body
      (headings, bold/italic/underline, bullet/numbered lists)
    - List views: one scrollable list, or grouped by week,
-     month or year (Monday-start weeks)
+     month or year (weeks start on the day set in Settings)
    - Autosaves as you type; HTML is sanitized (allowlist, no
      attributes) before storing or showing
    - Data: localStorage "liferig-journal-v1" (see liferig-data.js)
@@ -34,7 +34,7 @@
   function weekStartTs(ts) {
     const d = new Date(ts);
     d.setHours(0, 0, 0, 0);
-    d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); // Monday start
+    d.setDate(d.getDate() - window.Liferig.daysIntoWeek(d));
     return d.getTime();
   }
   function prevWeekStart(ws) { const d = new Date(ws); d.setDate(d.getDate() - 7); return d.getTime(); }

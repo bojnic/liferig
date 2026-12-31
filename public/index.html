@@ -182,9 +182,7 @@
           </div>
 
           <div id="cal-month-view">
-            <div class="cal-weekdays" aria-hidden="true">
-              <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
-            </div>
+            <div class="cal-weekdays" id="cal-weekdays" aria-hidden="true"></div>
             <div class="cal-grid" id="cal-grid" role="grid" aria-label="Month calendar"></div>
           </div>
           <div id="cal-time-view" hidden></div>
@@ -901,6 +899,21 @@
       </div>
 
       <!-- One card per module: data-set-card="<page name>". They follow the side menu order (see core.js). -->
+      <div class="section half" data-set-card="calendar">
+        <h2>Calendar <span class="badge set-off">Off</span></h2>
+        <div class="row">
+          <div>
+            <label for="set-week">Week starts on</label>
+            <div class="payoff-meta">Also changes how weeks are grouped in your Journal.</div>
+          </div>
+          <select id="set-week">
+            <option value="0">Sunday</option>
+            <option value="1">Monday</option>
+            <option value="6">Saturday</option>
+          </select>
+        </div>
+      </div>
+
       <div class="section half" data-set-card="journal">
         <h2>Daybook <span class="badge set-off">Off</span></h2>
         <div class="row">

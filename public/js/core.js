@@ -83,10 +83,15 @@
     setActiveCurrency(code);
   };
 
+  // The day weeks start on, as in Date.getDay(). Calendar and Journal both use it.
+  const WEEK_STARTS = [0, 1, 6], DEFAULT_WEEK_START = 1; // Sunday, Monday, Saturday
+  let weekStart = DEFAULT_WEEK_START;
+  Liferig.daysIntoWeek = (date) => (date.getDay() - weekStart + 7) % 7;
+
   const defaults = {
     name: "",
     theme: "system", fontsize: "auto", motion: false, cardArt: true,
-    currency: DEFAULT_CURRENCY, homeAfter: 12, hideMoney: false
+    currency: DEFAULT_CURRENCY, homeAfter: 12, hideMoney: false, weekStart: DEFAULT_WEEK_START
   };
   const homeHours = (s) => { const h = Math.round(Number(s.homeAfter)); return h >= 1 && h <= 12 ? h : 12; };
 
@@ -94,7 +99,8 @@
     name: $("set-name"),
     theme: $("set-theme"), fontsize: $("set-fontsize"), motion: $("set-motion"), bold: $("set-bold"), art: $("set-art"),
     currency: $("set-currency"),
-    home: $("set-home"), hide: $("set-hide")
+    home: $("set-home"), hide: $("set-hide"),
+    week: $("set-week")
   };
 
   // ---------- load ----------
@@ -126,6 +132,8 @@
     els.currency.value = s.currency;
     els.home.value = String(homeHours(s));
     els.hide.checked = s.hideMoney === true;
+    if (WEEK_STARTS.indexOf(s.weekStart) < 0) s.weekStart = DEFAULT_WEEK_START;
+    els.week.value = String(s.weekStart);
     apply(s);
     if (migrated) {
       Liferig.store(KEY, s);
@@ -145,6 +153,7 @@
     })();
     style.textContent = s.motion ? "*,*::before,*::after{transition:none!important;animation:none!important}" : "";
     setActiveCurrency(s.currency);
+    weekStart = s.weekStart; // pages redraw when they open
   }
 
   function readForm() {
@@ -154,7 +163,8 @@
       fontsize: els.fontsize.value, fontsizeSet: els.fontsize.value !== "auto",
       motion: els.motion.checked, bold: els.bold.checked, cardArt: els.art.checked,
       currency: els.currency.value,
-      homeAfter: Number(els.home.value), hideMoney: els.hide.checked
+      homeAfter: Number(els.home.value), hideMoney: els.hide.checked,
+      weekStart: Number(els.week.value)
     };
   }
 

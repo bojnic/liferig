@@ -1,6 +1,6 @@
 /* ============================================================
    Calendar
-   - Month grid (Monday-first, always 6 weeks), selected-day
+   - Month grid (starts on the day set in Settings, always 6 weeks), selected-day
      panel and "Coming up" list with Prev / Next / Today
    - Local events: title, date, optional time, type and notes
      (types: Event, Reminder, Bill, Birthday, Other)
@@ -209,7 +209,7 @@
   function monthCells(monthKey) {
     const p = monthKey.split("-").map(Number);
     const first = new Date(p[0], p[1] - 1, 1);
-    const offset = (first.getDay() + 6) % 7; // Monday = 0
+    const offset = window.Liferig.daysIntoWeek(first);
     const cells = [];
     for (let i = 0; i < 42; i++) {
       const d = new Date(p[0], p[1] - 1, 1 - offset + i);
@@ -270,7 +270,7 @@
 
   // ---------- main render ----------
   const addDays = (d, n) => { const x = isoToDate(d); x.setDate(x.getDate() + n); return isoOf(x); };
-  const weekOf = (d) => { const m = addDays(d, -((isoToDate(d).getDay() + 6) % 7)); return Array.from({ length: 7 }, (_, i) => addDays(m, i)); };
+  const weekOf = (d) => { const m = addDays(d, -window.Liferig.daysIntoWeek(isoToDate(d))); return Array.from({ length: 7 }, (_, i) => addDays(m, i)); };
   const wide = () => $("cal-card").clientWidth >= 460;
 
   // Everything on the given days: timed events, and the things that last all day
@@ -375,6 +375,7 @@
     const mByDate = byDate(moneyMarks(rangeStart, rangeEnd), "date");
 
     // grid
+    $("cal-weekdays").innerHTML = cells.slice(0, 7).map((c) => "<span>" + esc(dayName(c.date)) + "</span>").join("");
     els.grid.innerHTML = cells.map((c) => {
       const classes = [];
       (evByDate[c.date] || []).forEach((e) => classes.push("t-" + toneOf(e)));
