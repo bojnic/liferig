@@ -22,7 +22,7 @@
     listView: $("jr-list-view"), editorView: $("jr-editor-view"), readView: $("jr-read-view"), cat: $("jr-cat"),
     groups: $("jr-groups"), empty: $("jr-empty"), summary: $("jr-summary"),
     viewBtns: Array.from(document.querySelectorAll(".seg-btn[data-jrview]")),
-    title: $("jr-title"), body: $("jr-body"),
+    title: $("jr-title"), sub: $("jr-sub"), body: $("jr-body"),
     words: $("jr-words"), saveState: $("jr-save-state"), meta: $("jr-editor-date"),
     done: $("jr-done"), back: $("jr-back"), del: $("jr-delete"), delConfirm: $("jr-delete-confirm"), delCancel: $("jr-delete-cancel"),
     formatBtns: Array.from(document.querySelectorAll(".ed-btn[data-cmd]"))
@@ -107,7 +107,10 @@
     tmp.innerHTML = spaced;
     return (tmp.textContent || "").replace(/\s+/g, " ").trim();
   }
+  const cleanSub = (text) => String(text || "").replace(/\s+/g, " ").trim().slice(0, 180);
+  // A note's subtitle describes it in lists. Without one, its first lines do.
   function snippetOf(entry) {
+    if (entry.sub) return entry.sub;
     const text = plainTextOf(entry.body);
     if (!text) return "";
     return text.length > 180 ? text.slice(0, 180).trimEnd() + "\u2026" : text;
@@ -140,6 +143,7 @@
         cat: e && state.cats.some((x) => x.id === e.cat) ? e.cat : "",
         pin: e && e.kind === "note" && (e.pin === "all" || (e.pin === "cat" && state.cats.some((x) => x.id === e.cat))) ? e.pin : "",
         title: String((e && e.title) || "").slice(0, 120),
+        sub: e && e.kind === "note" ? cleanSub(e.sub) : "",
         body: sanitizeJournalHtml(e && e.body),
         createdAt: c,
         updatedAt: isFinite(updated) && updated > 0 ? updated : c
@@ -367,9 +371,12 @@
     els.delCancel.hidden = !editor.deleteArmed;
   }
   function updateWordCount() {
-    const n = wordCountOf(els.title.value, els.body.innerHTML);
+    const n = wordCountOf(els.title.value + " " + els.sub.value, els.body.innerHTML);
     els.words.textContent = n ? (n === 1 ? "1 word" : n + " words") : "";
   }
+  // The subtitle box grows with its text
+  function fitSub() { els.sub.style.height = "auto"; els.sub.style.height = els.sub.scrollHeight + "px"; }
+  const writingNote = () => !$("jr-sub-row").hidden;
   function normalizeBody() {
     if (els.body.innerHTML === "<br>" || els.body.innerHTML === "<br/>" || els.body.innerHTML === "<br />") els.body.innerHTML = "";
   }
@@ -403,7 +410,8 @@
     $("jr-read-title").textContent = e.title || "Untitled";
     $("jr-read-meta").textContent = formatEntryDate(e.createdAt) + (isEdited(e) ? " \u00b7 edited " + formatDateTime(e.updatedAt) : "") + (catName(e.cat) ? " \u00b7 " + catName(e.cat) : "");
     $("jr-read-body").innerHTML = sanitizeJournalHtml(e.body) || '<p class="payoff-meta">Nothing written yet.</p>';
-    const n = wordCountOf(e.title, e.body);
+    $("jr-read-sub").textContent = e.sub || ""; $("jr-read-sub").hidden = !e.sub;
+    const n = wordCountOf(e.title + " " + (e.sub || ""), e.body);
     $("jr-read-words").textContent = n ? (n === 1 ? "1 word" : n + " words") : "";
     const canPin = e.kind === "note" && !e.archived, cat = catName(e.cat);
     $("jr-pin-all").hidden = !canPin;
@@ -429,6 +437,8 @@
     clearTimeout(editor.timer);
     editor.id = e ? e.id : null; editor.createdAt = e ? e.createdAt : Date.now(); editor.dirty = false;
     els.title.value = e ? e.title : "";
+    els.sub.value = (e && e.sub) || "";
+    $("jr-sub-row").hidden = (e ? e.kind : state.kind) !== "note";
     els.body.innerHTML = e ? e.body : "";
     normalizeBody();
     renderCats();
@@ -439,6 +449,7 @@
     setSaveState(e ? "Saved" : "");
     if (els.editorView.hidden) window.Liferig.openSub(leaveEditor);
     show("editorView");
+    fitSub();
     els.body.focus();
     // Carry on from the end
     const r = document.createRange(), sel = window.getSelection();
@@ -465,13 +476,13 @@
     if (els.editorView.hidden) { editor.dirty = false; return; }
     const title = els.title.value.trim().slice(0, 120);
     const bodyHtml = sanitizeJournalHtml(els.body.innerHTML);
-    const plain = plainTextOf(bodyHtml);
+    const plain = plainTextOf(bodyHtml), sub = writingNote() ? cleanSub(els.sub.value) : "";
     const cat = state.cats.some((c) => c.id === els.cat.value) ? els.cat.value : "";
 
     if (!editor.id) {
-      if (!title && !plain) { editor.dirty = false; setSaveState(""); return; } // nothing worth saving yet
+      if (!title && !sub && !plain) { editor.dirty = false; setSaveState(""); return; } // nothing worth saving yet
       const now = Date.now();
-      const entry = { id: "jr_" + uid(), kind: state.kind, cat: cat, title: title, body: bodyHtml, createdAt: editor.createdAt, updatedAt: now };
+      const entry = { id: "jr_" + uid(), kind: state.kind, cat: cat, title: title, sub: sub, body: bodyHtml, createdAt: editor.createdAt, updatedAt: now };
       state.entries.push(entry);
       editor.id = entry.id;
       updateMetaForEntry(entry);
@@ -480,8 +491,9 @@
       if (!e) return;
       if (state.useCats && e.cat !== cat && e.pin === "cat") e.pin = ""; // it was pinned in the old category
       e.cat = state.useCats ? cat : e.cat;
-      if (e.title !== title || e.body !== bodyHtml) {
+      if (e.title !== title || (e.sub || "") !== sub || e.body !== bodyHtml) {
         e.title = title;
+        e.sub = sub;
         e.body = bodyHtml;
         e.updatedAt = Date.now();
         updateMetaForEntry(e);
@@ -569,8 +581,11 @@
 
   els.title.addEventListener("input", onEditorInput);
   els.title.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") { e.preventDefault(); els.body.focus(); }
+    if (e.key === "Enter") { e.preventDefault(); (writingNote() ? els.sub : els.body).focus(); }
   });
+  els.sub.addEventListener("input", () => { fitSub(); onEditorInput(); });
+  els.sub.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); els.body.focus(); } });
+  window.addEventListener("resize", () => { if (!els.editorView.hidden && writingNote()) fitSub(); });
   els.body.addEventListener("input", () => { onEditorInput(); keepCaretVisible(); });
   els.body.addEventListener("paste", (e) => {
     // Paste as plain text so entries stay clean and predictable

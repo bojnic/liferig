@@ -135,6 +135,7 @@ To retire this later, delete `LEGACY_STORAGE` and the boot migration call, then 
 - Files are named `liferig-backup-YYYY-MM-DD.json` and `liferig-transactions-YYYY-MM-DD.csv`.
 - Reminders are stored in the `calendar` section with `type: "reminder"` and managed through Daybook.
 - `calendar.calendars` holds people's own calendars (`id`, `name`, `color`) and `calendar.colors` holds changed colors for the built-in ones. `calendar.names` holds new names for `event`, `birthday`, and `other`, and `calendar.removed` lists which of those three were removed; the other built-in calendars belong to modules and keep their names. All four are optional. An event in someone's own calendar keeps `type: "event"` and adds `cal`, so older versions still read it. Colors are names from the list in `calendar.js`, never raw values.
+- A note in `journal.entries` can have `sub`, a plain-text subtitle of up to 180 characters. It is optional; lists show it in place of the note's first lines.
 - Do not change section keys or value shapes without bumping `BACKUP_FORMAT_VERSION` and adding migration and compatibility tests.
 
 ### Origins and data

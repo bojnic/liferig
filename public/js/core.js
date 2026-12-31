@@ -565,7 +565,7 @@
   });
   // Drag the menu in from the left edge, or push it back out
   let slide = null, swiped = false;
-  // Text in a note starts 37px in (20 margin + 1 border + 16 padding), so stop just before it.
+  // Text in a note starts 36px in (20 margin + 16 padding), so stop just before it.
   // Nothing is laid over the cards: taps and up-down scrolling there work as usual.
   const EDGE = 34, SIDEWAYS = ".jr-chips, .table-scroll, .jr-format-bar";
   const fromEdge = (e) => {

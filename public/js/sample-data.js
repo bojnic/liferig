@@ -165,9 +165,9 @@
     j(-55, "A list of enemies", "<p>1. The goose.</p>", "cat_goose", { archived: true });
 
     note(-1, "Wi-Fi password", "<p>It's written on the back of the lava lamp. (It is not a real password.)</p>", "cat_life", { pin: "all" });
-    note(-3, "Things the goose has stolen", "<ul><li>Half a bagel</li><li>One glove</li><li>My confidence</li></ul>", "cat_goose", { pin: "cat" });
-    note(-7, "Business ideas", "<ol><li>Hats for cats</li><li>Cats for hats</li><li>Lemonade (urgent)</li></ol>", "cat_ideas");
-    note(-15, "Lasagna, allegedly", "<h2>Ingredients</h2><p>Cheese. More cheese. The emergency cheese.</p><h2>Method</h2><p>Stack it. Bake it. Do not open the door to look at it, it can tell.</p>");
+    note(-3, "Things the goose has stolen", "<ul><li>Half a bagel</li><li>One glove</li><li>My confidence</li></ul>", "cat_goose", { pin: "cat", sub: "An ongoing investigation" });
+    note(-7, "Business ideas", "<ol><li>Hats for cats</li><li>Cats for hats</li><li>Lemonade (urgent)</li></ol>", "cat_ideas", { sub: "Investors welcome. Geese are not." });
+    note(-15, "Lasagna, allegedly", "<h2>Ingredients</h2><p>Cheese. More cheese. The emergency cheese.</p><h2>Method</h2><p>Stack it. Bake it. Do not open the door to look at it, it can tell.</p>", "", { sub: "Serves four, or one after a long day" });
     note(-30, "Biscuit's list of demands", "<p>Snacks at 5. Snacks at 5:10. A reason.</p>", "cat_biscuit");
     note(-80, "Passwords I will definitely remember", "<p>I did not remember them.</p>", "", { archived: true });
 
