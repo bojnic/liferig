@@ -45,6 +45,8 @@
   --frame-calendar: #B4B5DB;
   --frame-journal: #EACB7C;
   --frame-spending: #A3CBAF;
+  --frame-plain: #C9C9C9; /* Home and Settings in the menu */
+  --nav-fill: 64%; --nav-hover: 80%; --nav-on: 100%; /* how much module color a menu button shows */
 }
 [data-theme="dark"] {
   color-scheme: dark;
@@ -73,11 +75,14 @@
   --frame-calendar: #62639A;
   --frame-journal: #94793A;
   --frame-spending: #4B7F5F;
+  --frame-plain: #5E5E5E;
+  --nav-fill: 56%; --nav-hover: 68%; --nav-on: 82%; /* any higher and text on the gold drops under 4.5:1 */
 }
 /* Each module has its own card color, on its page and on Home */
 #page-calendar, [data-home-card="calendar"], [data-set-card="calendar"], #nav [data-page="calendar"] { --frame: var(--frame-calendar); }
 #page-journal, [data-home-card="journal"], [data-set-card="journal"], #nav [data-page="journal"] { --frame: var(--frame-journal); }
 #page-spending, [data-home-card="spending"], [data-set-card="spending"], #nav [data-page="spending"] { --frame: var(--frame-spending); }
+#nav [data-page="home"], #nav [data-page="settings"] { --frame: var(--frame-plain); }
 [hidden] { display: none !important; }
 /* Nothing has a border: fills and side walls separate things. The arrow, reminder checks and
    strategy circles are shapes drawn with borders. Focus outlines are for keyboard use. */
@@ -190,12 +195,12 @@ nav button[data-page] {
   font-size: .95rem;
   cursor: pointer;
   font-family: inherit;
-  background-color: color-mix(in srgb, var(--frame) 34%, var(--surface));
+  background-color: color-mix(in srgb, var(--frame) var(--nav-fill), var(--surface));
   --side: color-mix(in srgb, var(--frame) 50%, #000);
 }
-@media (hover: hover) and (pointer: fine) { nav button[data-page]:hover { background: color-mix(in srgb, var(--frame) 45%, var(--surface)); } }
+@media (hover: hover) and (pointer: fine) { nav button[data-page]:hover { background: color-mix(in srgb, var(--frame) var(--nav-hover), var(--surface)); } }
 /* The current tab is pulled out further and joins the page */
-nav button[data-page].active { width: calc(100% + 12px); margin-left: 0; background: color-mix(in srgb, var(--frame) 70%, var(--surface)); font-weight: 700; }
+nav button[data-page].active { width: calc(100% + 12px); margin-left: 0; background: color-mix(in srgb, var(--frame) var(--nav-on), var(--surface)); font-weight: 700; }
 nav button[data-page]:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
 /* Reserve space for future SVG icons: put an <span class="icon"> inside a nav button */
 nav .icon { width: 20px; text-align: center; flex-shrink: 0; }
