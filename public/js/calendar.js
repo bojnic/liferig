@@ -541,7 +541,6 @@
     }
   });
   $("cal-legend").addEventListener("click", (e) => { if (e.target.closest("[data-cal-kinds]")) openKinds(); });
-  $("cal-kinds-back").addEventListener("click", () => showMainView());
 
   // ---------- editor ----------
   function setEditorDeleteArmed(armed) {

@@ -152,7 +152,7 @@
             <div class="home-note home-note-gap" id="home-debt-interest"></div>
           </div>
           <div class="home-card-foot home-journal-actions">
-            <button type="button" class="btn small" id="home-debt-open">Debts</button>
+            <button type="button" class="btn small" id="home-tx-add">Add transaction</button>
             <button type="button" class="btn secondary small home-open" id="home-sp-open">Open Finances</button>
           </div>
         </section>
@@ -164,6 +164,7 @@
       <div class="home-top">
         <h1>Calendar</h1>
         <button type="button" class="btn" id="cal-new-btn">New event</button>
+        <button type="button" class="btn secondary" id="cal-back" aria-label="Back to calendar">Back</button>
       </div>
 
       <div id="cal-main-view">
@@ -205,9 +206,6 @@
 
       <!-- Calendars: colors for all of them, names for your own -->
       <div id="cal-kinds-view" hidden>
-        <div class="jr-editor-top">
-          <button type="button" class="btn secondary small" id="cal-kinds-back">Back to calendar</button>
-        </div>
         <div class="section">
           <h2 id="cal-kinds-title" tabindex="-1">Calendars</h2>
           <div class="payoff-meta">Tap a color to change it. Reminder, Bill, Debt, and Journal belong to other parts of the app, so they can’t be renamed or removed.</div>
@@ -222,9 +220,6 @@
 
       <!-- Event editor -->
       <div id="cal-editor-view" hidden>
-        <div class="jr-editor-top">
-          <button type="button" class="btn secondary small" id="cal-back">Back to calendar</button>
-        </div>
         <div class="section">
           <h2 id="cal-editor-title">New event</h2>
           <div class="cal-form">
@@ -330,6 +325,7 @@
         <article class="section jr-read">
           <h2 class="jr-read-title" id="jr-read-title"></h2>
           <div class="jr-editor-meta" id="jr-read-meta"></div>
+          <p class="jr-sub" id="jr-read-sub" hidden></p>
           <div class="jr-text" id="jr-read-body"></div>
           <div class="jr-editor-foot">
             <span class="jr-word-count" id="jr-read-words"></span>
@@ -362,6 +358,9 @@
           <div class="acc-new" id="jr-cat-new" hidden>
             <input type="text" id="jr-cat-name" maxlength="30" autocomplete="off" placeholder="Category name" aria-label="New category name">
             <button type="button" class="btn small" id="jr-cat-add">Add</button>
+          </div>
+          <div class="jr-sub" id="jr-sub-row" hidden>
+            <textarea id="jr-sub" rows="1" maxlength="180" autocomplete="off" placeholder="Subtitle (optional)" aria-label="Subtitle, shown in the list of notes"></textarea>
           </div>
           <div id="jr-body" class="jr-text jr-body" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Text" data-placeholder="Start writing..."></div>
           </div>
@@ -983,21 +982,27 @@
             <button type="button" class="btn secondary" id="backup-cancel">Cancel</button>
           </div>
         </div>
-        <div class="backup-danger">
-          <span class="backup-danger-label" id="backup-sample-label">Test data</span>
-          <button type="button" class="btn secondary small" id="backup-sample" aria-describedby="backup-sample-label">Load data</button>
+        <div class="backup-danger" role="group" aria-labelledby="backup-sample-title">
+          <h3 id="backup-sample-title">Test data</h3>
+          <div class="actions wrap">
+            <button type="button" class="btn secondary small" id="backup-sample">Load data</button>
+          </div>
         </div>
-        <div class="backup-danger">
-          <span class="backup-danger-label">Clear one module</span>
-          <button type="button" class="btn secondary small" data-clear="calendar">Calendar</button>
-          <button type="button" class="btn secondary small" data-clear="journal">Daybook</button>
-          <button type="button" class="btn secondary small" data-clear="spending">Finances</button>
+        <div class="backup-danger" role="group" aria-labelledby="backup-clear-title">
+          <h3 id="backup-clear-title">Clear one module</h3>
+          <div class="actions wrap">
+            <button type="button" class="btn secondary small" data-clear="calendar">Calendar</button>
+            <button type="button" class="btn secondary small" data-clear="journal">Daybook</button>
+            <button type="button" class="btn secondary small" data-clear="spending">Finances</button>
+          </div>
         </div>
-        <div class="backup-danger">
-          <span class="backup-danger-label">Start over</span>
-          <button type="button" class="btn secondary small" id="backup-reset">Reset all data</button>
-          <button type="button" class="btn small danger" id="backup-reset-confirm" hidden>Delete everything?</button>
-          <button type="button" class="btn secondary small" id="backup-reset-cancel" hidden>Cancel</button>
+        <div class="backup-danger" role="group" aria-labelledby="backup-reset-title">
+          <h3 id="backup-reset-title">Start over</h3>
+          <div class="actions wrap">
+            <button type="button" class="btn secondary small" id="backup-reset">Reset all data</button>
+            <button type="button" class="btn small danger" id="backup-reset-confirm" hidden>Delete everything?</button>
+            <button type="button" class="btn secondary small" id="backup-reset-cancel" hidden>Cancel</button>
+          </div>
         </div>
       </div>
       </div>

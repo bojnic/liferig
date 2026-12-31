@@ -1,7 +1,7 @@
 {
  "app": "liferig",
  "formatVersion": 1,
- "exportedAt": "2026-12-29T11:39:29.701Z",
+ "exportedAt": "2026-12-31T05:42:02.316Z",
  "data": {
   "settings": {
    "name": "Pat Placeholder",
@@ -16,7 +16,7 @@
      "apr": 20.99,
      "min": 55,
      "freq": "monthly",
-     "next": "2027-01-07",
+     "next": "2027-01-08",
      "due": "",
      "miss": "deferred",
      "after": 0,
@@ -30,7 +30,7 @@
      "apr": 5.4,
      "min": 60,
      "freq": "biweekly",
-     "next": "2027-01-03",
+     "next": "2027-01-04",
      "due": "",
      "miss": "deferred",
      "after": 0,
@@ -44,8 +44,8 @@
      "apr": 0,
      "min": 75,
      "freq": "monthly",
-     "next": "2027-01-12",
-     "due": "2027-08-29",
+     "next": "2027-01-13",
+     "due": "2027-08-30",
      "miss": "deferred",
      "after": 29.9,
      "held": 84.2,
@@ -58,7 +58,7 @@
      "apr": 0,
      "min": 40,
      "freq": "semimonthly",
-     "next": "2027-01-04",
+     "next": "2027-01-05",
      "due": "2027-02-28",
      "miss": "rate",
      "after": 24.9,
@@ -72,8 +72,8 @@
      "apr": 0,
      "min": 10,
      "freq": "weekly",
-     "next": "2026-12-31",
-     "due": "2027-05-29",
+     "next": "2027-01-01",
+     "due": "2027-05-30",
      "miss": "goal",
      "after": 0,
      "held": 0,
@@ -102,7 +102,7 @@
    "transactions": [
     {
      "id": "tx_1",
-     "date": "2026-12-23",
+     "date": "2026-12-24",
      "description": "Llama Farm Payroll",
      "amount": 1840,
      "type": "income",
@@ -113,11 +113,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1798052400000
+     "createdAt": 1798138800000
     },
     {
      "id": "tx_2",
-     "date": "2026-12-09",
+     "date": "2026-12-10",
      "description": "Llama Farm Payroll",
      "amount": 1840,
      "type": "income",
@@ -128,11 +128,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1796842860000
+     "createdAt": 1796929260000
     },
     {
      "id": "tx_3",
-     "date": "2026-11-25",
+     "date": "2026-11-26",
      "description": "Llama Farm Payroll",
      "amount": 1840,
      "type": "income",
@@ -143,11 +143,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1795633320000
+     "createdAt": 1795719720000
     },
     {
      "id": "tx_4",
-     "date": "2026-11-11",
+     "date": "2026-11-12",
      "description": "Llama Farm Payroll",
      "amount": 1840,
      "type": "income",
@@ -158,11 +158,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1794423780000
+     "createdAt": 1794510180000
     },
     {
      "id": "tx_5",
-     "date": "2026-10-28",
+     "date": "2026-10-29",
      "description": "Llama Farm Payroll",
      "amount": 1840,
      "type": "income",
@@ -173,11 +173,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1793214240000
+     "createdAt": 1793300640000
     },
     {
      "id": "tx_6",
-     "date": "2026-10-14",
+     "date": "2026-10-15",
      "description": "Llama Farm Payroll",
      "amount": 1840,
      "type": "income",
@@ -188,11 +188,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1792004700000
+     "createdAt": 1792091100000
     },
     {
      "id": "tx_7",
-     "date": "2026-09-30",
+     "date": "2026-10-01",
      "description": "Llama Farm Payroll",
      "amount": 1840,
      "type": "income",
@@ -203,11 +203,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1790795160000
+     "createdAt": 1790881560000
     },
     {
      "id": "tx_8",
-     "date": "2026-09-16",
+     "date": "2026-09-17",
      "description": "Llama Farm Payroll",
      "amount": 1840,
      "type": "income",
@@ -218,11 +218,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1789585620000
+     "createdAt": 1789672020000
     },
     {
      "id": "tx_9",
-     "date": "2026-09-02",
+     "date": "2026-09-03",
      "description": "Llama Farm Payroll",
      "amount": 1840,
      "type": "income",
@@ -233,7 +233,7 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1788376080000
+     "createdAt": 1788462480000
     },
     {
      "id": "tx_10",
@@ -297,7 +297,7 @@
     },
     {
      "id": "tx_14",
-     "date": "2026-12-28",
+     "date": "2026-12-29",
      "description": "Groceries",
      "amount": 71.36,
      "type": "expense",
@@ -308,11 +308,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1798485180000
+     "createdAt": 1798571580000
     },
     {
      "id": "tx_15",
-     "date": "2026-12-22",
+     "date": "2026-12-23",
      "description": "Emergency cheese",
      "amount": 18.99,
      "type": "expense",
@@ -323,11 +323,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1797966840000
+     "createdAt": 1798053240000
     },
     {
      "id": "tx_16",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "description": "Groceries, but hungry",
      "amount": 124.07,
      "type": "expense",
@@ -338,11 +338,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1797448500000
+     "createdAt": 1797534900000
     },
     {
      "id": "tx_17",
-     "date": "2026-12-10",
+     "date": "2026-12-11",
      "description": "Forty lemons",
      "amount": 22.4,
      "type": "expense",
@@ -353,11 +353,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1796930160000
+     "createdAt": 1797016560000
     },
     {
      "id": "tx_18",
-     "date": "2026-12-04",
+     "date": "2026-12-05",
      "description": "Groceries",
      "amount": 66.12,
      "type": "expense",
@@ -368,11 +368,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1796411820000
+     "createdAt": 1796498220000
     },
     {
      "id": "tx_19",
-     "date": "2026-11-28",
+     "date": "2026-11-29",
      "description": "Groceries",
      "amount": 71.36,
      "type": "expense",
@@ -383,11 +383,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1795893480000
+     "createdAt": 1795979880000
     },
     {
      "id": "tx_20",
-     "date": "2026-11-22",
+     "date": "2026-11-23",
      "description": "Emergency cheese",
      "amount": 18.99,
      "type": "expense",
@@ -398,11 +398,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1795375140000
+     "createdAt": 1795461540000
     },
     {
      "id": "tx_21",
-     "date": "2026-11-16",
+     "date": "2026-11-17",
      "description": "Groceries, but hungry",
      "amount": 124.07,
      "type": "expense",
@@ -413,11 +413,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1794856800000
+     "createdAt": 1794943200000
     },
     {
      "id": "tx_22",
-     "date": "2026-11-10",
+     "date": "2026-11-11",
      "description": "Forty lemons",
      "amount": 22.4,
      "type": "expense",
@@ -428,15 +428,915 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1794338460000
+     "createdAt": 1794424860000
     },
     {
      "id": "tx_23",
-     "date": "2026-11-04",
+     "date": "2026-11-05",
      "description": "Groceries",
      "amount": 66.12,
      "type": "expense",
      "category": "groceries",
+     "notes": "",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_main",
+     "toAccount": "",
+     "createdAt": 1793906520000
+    },
+    {
+     "id": "tx_24",
+     "date": "2026-10-30",
+     "description": "Groceries",
+     "amount": 71.36,
+     "type": "expense",
+     "category": "groceries",
+     "notes": "",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_main",
+     "toAccount": "",
+     "createdAt": 1793388180000
+    },
+    {
+     "id": "tx_25",
+     "date": "2026-10-24",
+     "description": "Emergency cheese",
+     "amount": 18.99,
+     "type": "expense",
+     "category": "groceries",
+     "notes": "It was an emergency.",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_main",
+     "toAccount": "",
+     "createdAt": 1792869840000
+    },
+    {
+     "id": "tx_26",
+     "date": "2026-10-18",
+     "description": "Groceries, but hungry",
+     "amount": 124.07,
+     "type": "expense",
+     "category": "groceries",
+     "notes": "Never again.",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_main",
+     "toAccount": "",
+     "createdAt": 1792351500000
+    },
+    {
+     "id": "tx_27",
+     "date": "2026-10-12",
+     "description": "Forty lemons",
+     "amount": 22.4,
+     "type": "expense",
+     "category": "groceries",
+     "notes": "They were on sale.",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_main",
+     "toAccount": "",
+     "createdAt": 1791833160000
+    },
+    {
+     "id": "tx_28",
+     "date": "2026-10-06",
+     "description": "Groceries",
+     "amount": 66.12,
+     "type": "expense",
+     "category": "groceries",
+     "notes": "",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_main",
+     "toAccount": "",
+     "createdAt": 1791314820000
+    },
+    {
+     "id": "tx_29",
+     "date": "2026-09-30",
+     "description": "Groceries",
+     "amount": 71.36,
+     "type": "expense",
+     "category": "groceries",
+     "notes": "",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_main",
+     "toAccount": "",
+     "createdAt": 1790796480000
+    },
+    {
+     "id": "tx_30",
+     "date": "2026-09-24",
+     "description": "Emergency cheese",
+     "amount": 18.99,
+     "type": "expense",
+     "category": "groceries",
+     "notes": "It was an emergency.",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_main",
+     "toAccount": "",
+     "createdAt": 1790278140000
+    },
+    {
+     "id": "tx_31",
+     "date": "2026-09-18",
+     "description": "Groceries, but hungry",
+     "amount": 124.07,
+     "type": "expense",
+     "category": "groceries",
+     "notes": "Never again.",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_main",
+     "toAccount": "",
+     "createdAt": 1789759800000
+    },
+    {
+     "id": "tx_32",
+     "date": "2026-09-12",
+     "description": "Forty lemons",
+     "amount": 22.4,
+     "type": "expense",
+     "category": "groceries",
+     "notes": "They were on sale.",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_main",
+     "toAccount": "",
+     "createdAt": 1789241460000
+    },
+    {
+     "id": "tx_33",
+     "date": "2026-09-06",
+     "description": "Groceries",
+     "amount": 66.12,
+     "type": "expense",
+     "category": "groceries",
+     "notes": "",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_main",
+     "toAccount": "",
+     "createdAt": 1788723120000
+    },
+    {
+     "id": "tx_34",
+     "date": "2026-08-31",
+     "description": "Groceries",
+     "amount": 71.36,
+     "type": "expense",
+     "category": "groceries",
+     "notes": "",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_main",
+     "toAccount": "",
+     "createdAt": 1788204780000
+    },
+    {
+     "id": "tx_35",
+     "date": "2026-12-28",
+     "description": "Suspiciously cheap sushi",
+     "amount": 14.25,
+     "type": "expense",
+     "category": "dining",
+     "notes": "",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_card",
+     "toAccount": "",
+     "createdAt": 1798486440000
+    },
+    {
+     "id": "tx_36",
+     "date": "2026-12-23",
+     "description": "Burrito the size of a baby",
+     "amount": 16.8,
+     "type": "expense",
+     "category": "dining",
+     "notes": "",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_card",
+     "toAccount": "",
+     "createdAt": 1798054500000
+    },
+    {
+     "id": "tx_37",
+     "date": "2026-12-18",
+     "description": "Coffee",
+     "amount": 5.75,
+     "type": "expense",
+     "category": "dining",
+     "notes": "",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_card",
+     "toAccount": "",
+     "createdAt": 1797622560000
+    },
+    {
+     "id": "tx_38",
+     "date": "2026-12-13",
+     "description": "Second coffee",
+     "amount": 5.75,
+     "type": "expense",
+     "category": "dining",
+     "notes": "The first one was a warm-up.",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_card",
+     "toAccount": "",
+     "createdAt": 1797190620000
+    },
+    {
+     "id": "tx_39",
+     "date": "2026-12-08",
+     "description": "Pizza for one (large)",
+     "amount": 27.5,
+     "type": "expense",
+     "category": "dining",
+     "notes": "",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_card",
+     "toAccount": "",
+     "createdAt": 1796758680000
+    },
+    {
+     "id": "tx_40",
+     "date": "2026-12-03",
+     "description": "Suspiciously cheap sushi",
+     "amount": 14.25,
+     "type": "expense",
+     "category": "dining",
+     "notes": "",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_card",
+     "toAccount": "",
+     "createdAt": 1796326740000
+    },
+    {
+     "id": "tx_41",
+     "date": "2026-11-28",
+     "description": "Burrito the size of a baby",
+     "amount": 16.8,
+     "type": "expense",
+     "category": "dining",
+     "notes": "",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_card",
+     "toAccount": "",
+     "createdAt": 1795894800000
+    },
+    {
+     "id": "tx_42",
+     "date": "2026-11-23",
+     "description": "Coffee",
+     "amount": 5.75,
+     "type": "expense",
+     "category": "dining",
+     "notes": "",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_card",
+     "toAccount": "",
+     "createdAt": 1795462860000
+    },
+    {
+     "id": "tx_43",
+     "date": "2026-11-18",
+     "description": "Second coffee",
+     "amount": 5.75,
+     "type": "expense",
+     "category": "dining",
+     "notes": "The first one was a warm-up.",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_card",
+     "toAccount": "",
+     "createdAt": 1795030920000
+    },
+    {
+     "id": "tx_44",
+     "date": "2026-11-13",
+     "description": "Pizza for one (large)",
+     "amount": 27.5,
+     "type": "expense",
+     "category": "dining",
+     "notes": "",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_card",
+     "toAccount": "",
+     "createdAt": 1794598980000
+    },
+    {
+     "id": "tx_45",
+     "date": "2026-11-08",
+     "description": "Suspiciously cheap sushi",
+     "amount": 14.25,
+     "type": "expense",
+     "category": "dining",
+     "notes": "",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_card",
+     "toAccount": "",
+     "createdAt": 1794167040000
+    },
+    {
+     "id": "tx_46",
+     "date": "2026-11-03",
+     "description": "Burrito the size of a baby",
+     "amount": 16.8,
+     "type": "expense",
+     "category": "dining",
+     "notes": "",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_card",
+     "toAccount": "",
+     "createdAt": 1793735100000
+    },
+    {
+     "id": "tx_47",
+     "date": "2026-10-29",
+     "description": "Coffee",
+     "amount": 5.75,
+     "type": "expense",
+     "category": "dining",
+     "notes": "",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_card",
+     "toAccount": "",
+     "createdAt": 1793303160000
+    },
+    {
+     "id": "tx_48",
+     "date": "2026-10-24",
+     "description": "Second coffee",
+     "amount": 5.75,
+     "type": "expense",
+     "category": "dining",
+     "notes": "The first one was a warm-up.",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_card",
+     "toAccount": "",
+     "createdAt": 1792871220000
+    },
+    {
+     "id": "tx_49",
+     "date": "2026-10-19",
+     "description": "Pizza for one (large)",
+     "amount": 27.5,
+     "type": "expense",
+     "category": "dining",
+     "notes": "",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_card",
+     "toAccount": "",
+     "createdAt": 1792439280000
+    },
+    {
+     "id": "tx_50",
+     "date": "2026-10-14",
+     "description": "Suspiciously cheap sushi",
+     "amount": 14.25,
+     "type": "expense",
+     "category": "dining",
+     "notes": "",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_card",
+     "toAccount": "",
+     "createdAt": 1792007340000
+    },
+    {
+     "id": "tx_51",
+     "date": "2026-10-09",
+     "description": "Burrito the size of a baby",
+     "amount": 16.8,
+     "type": "expense",
+     "category": "dining",
+     "notes": "",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_card",
+     "toAccount": "",
+     "createdAt": 1791575400000
+    },
+    {
+     "id": "tx_52",
+     "date": "2026-10-04",
+     "description": "Coffee",
+     "amount": 5.75,
+     "type": "expense",
+     "category": "dining",
+     "notes": "",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_card",
+     "toAccount": "",
+     "createdAt": 1791143460000
+    },
+    {
+     "id": "tx_53",
+     "date": "2026-09-29",
+     "description": "Second coffee",
+     "amount": 5.75,
+     "type": "expense",
+     "category": "dining",
+     "notes": "The first one was a warm-up.",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_card",
+     "toAccount": "",
+     "createdAt": 1790711520000
+    },
+    {
+     "id": "tx_54",
+     "date": "2026-09-24",
+     "description": "Pizza for one (large)",
+     "amount": 27.5,
+     "type": "expense",
+     "category": "dining",
+     "notes": "",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_card",
+     "toAccount": "",
+     "createdAt": 1790279580000
+    },
+    {
+     "id": "tx_55",
+     "date": "2026-09-19",
+     "description": "Suspiciously cheap sushi",
+     "amount": 14.25,
+     "type": "expense",
+     "category": "dining",
+     "notes": "",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_card",
+     "toAccount": "",
+     "createdAt": 1789847640000
+    },
+    {
+     "id": "tx_56",
+     "date": "2026-09-14",
+     "description": "Burrito the size of a baby",
+     "amount": 16.8,
+     "type": "expense",
+     "category": "dining",
+     "notes": "",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_card",
+     "toAccount": "",
+     "createdAt": 1789415700000
+    },
+    {
+     "id": "tx_57",
+     "date": "2026-09-09",
+     "description": "Coffee",
+     "amount": 5.75,
+     "type": "expense",
+     "category": "dining",
+     "notes": "",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_card",
+     "toAccount": "",
+     "createdAt": 1788983760000
+    },
+    {
+     "id": "tx_58",
+     "date": "2026-09-04",
+     "description": "Second coffee",
+     "amount": 5.75,
+     "type": "expense",
+     "category": "dining",
+     "notes": "The first one was a warm-up.",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_card",
+     "toAccount": "",
+     "createdAt": 1788551820000
+    },
+    {
+     "id": "tx_59",
+     "date": "2026-08-30",
+     "description": "Pizza for one (large)",
+     "amount": 27.5,
+     "type": "expense",
+     "category": "dining",
+     "notes": "",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_card",
+     "toAccount": "",
+     "createdAt": 1788119880000
+    },
+    {
+     "id": "tx_60",
+     "date": "2026-12-27",
+     "description": "Bus pass top-up",
+     "amount": 25,
+     "type": "expense",
+     "category": "transport",
+     "notes": "",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_main",
+     "toAccount": "",
+     "createdAt": 1798401540000
+    },
+    {
+     "id": "tx_61",
+     "date": "2026-12-18",
+     "description": "Taxi, because goose",
+     "amount": 19.4,
+     "type": "expense",
+     "category": "transport",
+     "notes": "It was blocking the path.",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_main",
+     "toAccount": "",
+     "createdAt": 1797620400000
+    },
+    {
+     "id": "tx_62",
+     "date": "2026-12-09",
+     "description": "Bike repair",
+     "amount": 38,
+     "type": "expense",
+     "category": "transport",
+     "notes": "",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_main",
+     "toAccount": "",
+     "createdAt": 1796842860000
+    },
+    {
+     "id": "tx_63",
+     "date": "2026-11-30",
+     "description": "Bus pass top-up",
+     "amount": 25,
+     "type": "expense",
+     "category": "transport",
+     "notes": "",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_main",
+     "toAccount": "",
+     "createdAt": 1796065320000
+    },
+    {
+     "id": "tx_64",
+     "date": "2026-11-21",
+     "description": "Taxi, because goose",
+     "amount": 19.4,
+     "type": "expense",
+     "category": "transport",
+     "notes": "It was blocking the path.",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_main",
+     "toAccount": "",
+     "createdAt": 1795287780000
+    },
+    {
+     "id": "tx_65",
+     "date": "2026-11-12",
+     "description": "Bike repair",
+     "amount": 38,
+     "type": "expense",
+     "category": "transport",
+     "notes": "",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_main",
+     "toAccount": "",
+     "createdAt": 1794510240000
+    },
+    {
+     "id": "tx_66",
+     "date": "2026-11-03",
+     "description": "Bus pass top-up",
+     "amount": 25,
+     "type": "expense",
+     "category": "transport",
+     "notes": "",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_main",
+     "toAccount": "",
+     "createdAt": 1793732700000
+    },
+    {
+     "id": "tx_67",
+     "date": "2026-10-25",
+     "description": "Taxi, because goose",
+     "amount": 19.4,
+     "type": "expense",
+     "category": "transport",
+     "notes": "It was blocking the path.",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_main",
+     "toAccount": "",
+     "createdAt": 1792955160000
+    },
+    {
+     "id": "tx_68",
+     "date": "2026-10-16",
+     "description": "Bike repair",
+     "amount": 38,
+     "type": "expense",
+     "category": "transport",
+     "notes": "",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_main",
+     "toAccount": "",
+     "createdAt": 1792177620000
+    },
+    {
+     "id": "tx_69",
+     "date": "2026-10-07",
+     "description": "Bus pass top-up",
+     "amount": 25,
+     "type": "expense",
+     "category": "transport",
+     "notes": "",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_main",
+     "toAccount": "",
+     "createdAt": 1791400080000
+    },
+    {
+     "id": "tx_70",
+     "date": "2026-09-28",
+     "description": "Taxi, because goose",
+     "amount": 19.4,
+     "type": "expense",
+     "category": "transport",
+     "notes": "It was blocking the path.",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_main",
+     "toAccount": "",
+     "createdAt": 1790622540000
+    },
+    {
+     "id": "tx_71",
+     "date": "2026-09-19",
+     "description": "Bike repair",
+     "amount": 38,
+     "type": "expense",
+     "category": "transport",
+     "notes": "",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_main",
+     "toAccount": "",
+     "createdAt": 1789845000000
+    },
+    {
+     "id": "tx_72",
+     "date": "2026-09-10",
+     "description": "Bus pass top-up",
+     "amount": 25,
+     "type": "expense",
+     "category": "transport",
+     "notes": "",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_main",
+     "toAccount": "",
+     "createdAt": 1789067460000
+    },
+    {
+     "id": "tx_73",
+     "date": "2026-09-01",
+     "description": "Taxi, because goose",
+     "amount": 19.4,
+     "type": "expense",
+     "category": "transport",
+     "notes": "It was blocking the path.",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_main",
+     "toAccount": "",
+     "createdAt": 1788289920000
+    },
+    {
+     "id": "tx_74",
+     "date": "2026-12-23",
+     "description": "Third identical black hoodie",
+     "amount": 54.99,
+     "type": "expense",
+     "category": "shopping",
+     "notes": "",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_card",
+     "toAccount": "",
+     "createdAt": 1798053180000
+    },
+    {
+     "id": "tx_75",
+     "date": "2026-12-04",
+     "description": "Lava lamp",
+     "amount": 32.5,
+     "type": "expense",
+     "category": "shopping",
+     "notes": "",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_card",
+     "toAccount": "",
+     "createdAt": 1796411640000
+    },
+    {
+     "id": "tx_76",
+     "date": "2026-11-15",
+     "description": "Very small cowboy hat",
+     "amount": 12,
+     "type": "expense",
+     "category": "shopping",
+     "notes": "For Biscuit.",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_card",
+     "toAccount": "",
+     "createdAt": 1794770100000
+    },
+    {
+     "id": "tx_77",
+     "date": "2026-10-27",
+     "description": "Third identical black hoodie",
+     "amount": 54.99,
+     "type": "expense",
+     "category": "shopping",
+     "notes": "",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_card",
+     "toAccount": "",
+     "createdAt": 1793128560000
+    },
+    {
+     "id": "tx_78",
+     "date": "2026-10-08",
+     "description": "Lava lamp",
+     "amount": 32.5,
+     "type": "expense",
+     "category": "shopping",
+     "notes": "",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_card",
+     "toAccount": "",
+     "createdAt": 1791487020000
+    },
+    {
+     "id": "tx_79",
+     "date": "2026-09-19",
+     "description": "Very small cowboy hat",
+     "amount": 12,
+     "type": "expense",
+     "category": "shopping",
+     "notes": "For Biscuit.",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_card",
+     "toAccount": "",
+     "createdAt": 1789845480000
+    },
+    {
+     "id": "tx_80",
+     "date": "2026-08-31",
+     "description": "Third identical black hoodie",
+     "amount": 54.99,
+     "type": "expense",
+     "category": "shopping",
+     "notes": "",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_card",
+     "toAccount": "",
+     "createdAt": 1788203940000
+    },
+    {
+     "id": "tx_81",
+     "date": "2026-12-20",
+     "description": "Pharmacy",
+     "amount": 17.85,
+     "type": "expense",
+     "category": "health",
+     "notes": "",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_main",
+     "toAccount": "",
+     "createdAt": 1797794400000
+    },
+    {
+     "id": "tx_82",
+     "date": "2026-11-27",
+     "description": "Dentist (did not floss)",
+     "amount": 90,
+     "type": "expense",
+     "category": "health",
+     "notes": "",
+     "source": "manual",
+     "batchId": null,
+     "dir": null,
+     "account": "acc_main",
+     "toAccount": "",
+     "createdAt": 1795807260000
+    },
+    {
+     "id": "tx_83",
+     "date": "2026-11-04",
+     "description": "Pharmacy",
+     "amount": 17.85,
+     "type": "expense",
+     "category": "health",
      "notes": "",
      "source": "manual",
      "batchId": null,
@@ -446,908 +1346,8 @@
      "createdAt": 1793820120000
     },
     {
-     "id": "tx_24",
-     "date": "2026-10-29",
-     "description": "Groceries",
-     "amount": 71.36,
-     "type": "expense",
-     "category": "groceries",
-     "notes": "",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_main",
-     "toAccount": "",
-     "createdAt": 1793301780000
-    },
-    {
-     "id": "tx_25",
-     "date": "2026-10-23",
-     "description": "Emergency cheese",
-     "amount": 18.99,
-     "type": "expense",
-     "category": "groceries",
-     "notes": "It was an emergency.",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_main",
-     "toAccount": "",
-     "createdAt": 1792783440000
-    },
-    {
-     "id": "tx_26",
-     "date": "2026-10-17",
-     "description": "Groceries, but hungry",
-     "amount": 124.07,
-     "type": "expense",
-     "category": "groceries",
-     "notes": "Never again.",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_main",
-     "toAccount": "",
-     "createdAt": 1792265100000
-    },
-    {
-     "id": "tx_27",
-     "date": "2026-10-11",
-     "description": "Forty lemons",
-     "amount": 22.4,
-     "type": "expense",
-     "category": "groceries",
-     "notes": "They were on sale.",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_main",
-     "toAccount": "",
-     "createdAt": 1791746760000
-    },
-    {
-     "id": "tx_28",
-     "date": "2026-10-05",
-     "description": "Groceries",
-     "amount": 66.12,
-     "type": "expense",
-     "category": "groceries",
-     "notes": "",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_main",
-     "toAccount": "",
-     "createdAt": 1791228420000
-    },
-    {
-     "id": "tx_29",
-     "date": "2026-09-29",
-     "description": "Groceries",
-     "amount": 71.36,
-     "type": "expense",
-     "category": "groceries",
-     "notes": "",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_main",
-     "toAccount": "",
-     "createdAt": 1790710080000
-    },
-    {
-     "id": "tx_30",
-     "date": "2026-09-23",
-     "description": "Emergency cheese",
-     "amount": 18.99,
-     "type": "expense",
-     "category": "groceries",
-     "notes": "It was an emergency.",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_main",
-     "toAccount": "",
-     "createdAt": 1790191740000
-    },
-    {
-     "id": "tx_31",
-     "date": "2026-09-17",
-     "description": "Groceries, but hungry",
-     "amount": 124.07,
-     "type": "expense",
-     "category": "groceries",
-     "notes": "Never again.",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_main",
-     "toAccount": "",
-     "createdAt": 1789673400000
-    },
-    {
-     "id": "tx_32",
-     "date": "2026-09-11",
-     "description": "Forty lemons",
-     "amount": 22.4,
-     "type": "expense",
-     "category": "groceries",
-     "notes": "They were on sale.",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_main",
-     "toAccount": "",
-     "createdAt": 1789155060000
-    },
-    {
-     "id": "tx_33",
-     "date": "2026-09-05",
-     "description": "Groceries",
-     "amount": 66.12,
-     "type": "expense",
-     "category": "groceries",
-     "notes": "",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_main",
-     "toAccount": "",
-     "createdAt": 1788636720000
-    },
-    {
-     "id": "tx_34",
-     "date": "2026-08-30",
-     "description": "Groceries",
-     "amount": 71.36,
-     "type": "expense",
-     "category": "groceries",
-     "notes": "",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_main",
-     "toAccount": "",
-     "createdAt": 1788118380000
-    },
-    {
-     "id": "tx_35",
-     "date": "2026-12-27",
-     "description": "Suspiciously cheap sushi",
-     "amount": 14.25,
-     "type": "expense",
-     "category": "dining",
-     "notes": "",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_card",
-     "toAccount": "",
-     "createdAt": 1798400040000
-    },
-    {
-     "id": "tx_36",
-     "date": "2026-12-22",
-     "description": "Burrito the size of a baby",
-     "amount": 16.8,
-     "type": "expense",
-     "category": "dining",
-     "notes": "",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_card",
-     "toAccount": "",
-     "createdAt": 1797968100000
-    },
-    {
-     "id": "tx_37",
-     "date": "2026-12-17",
-     "description": "Coffee",
-     "amount": 5.75,
-     "type": "expense",
-     "category": "dining",
-     "notes": "",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_card",
-     "toAccount": "",
-     "createdAt": 1797536160000
-    },
-    {
-     "id": "tx_38",
-     "date": "2026-12-12",
-     "description": "Second coffee",
-     "amount": 5.75,
-     "type": "expense",
-     "category": "dining",
-     "notes": "The first one was a warm-up.",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_card",
-     "toAccount": "",
-     "createdAt": 1797104220000
-    },
-    {
-     "id": "tx_39",
-     "date": "2026-12-07",
-     "description": "Pizza for one (large)",
-     "amount": 27.5,
-     "type": "expense",
-     "category": "dining",
-     "notes": "",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_card",
-     "toAccount": "",
-     "createdAt": 1796672280000
-    },
-    {
-     "id": "tx_40",
-     "date": "2026-12-02",
-     "description": "Suspiciously cheap sushi",
-     "amount": 14.25,
-     "type": "expense",
-     "category": "dining",
-     "notes": "",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_card",
-     "toAccount": "",
-     "createdAt": 1796240340000
-    },
-    {
-     "id": "tx_41",
-     "date": "2026-11-27",
-     "description": "Burrito the size of a baby",
-     "amount": 16.8,
-     "type": "expense",
-     "category": "dining",
-     "notes": "",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_card",
-     "toAccount": "",
-     "createdAt": 1795808400000
-    },
-    {
-     "id": "tx_42",
-     "date": "2026-11-22",
-     "description": "Coffee",
-     "amount": 5.75,
-     "type": "expense",
-     "category": "dining",
-     "notes": "",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_card",
-     "toAccount": "",
-     "createdAt": 1795376460000
-    },
-    {
-     "id": "tx_43",
-     "date": "2026-11-17",
-     "description": "Second coffee",
-     "amount": 5.75,
-     "type": "expense",
-     "category": "dining",
-     "notes": "The first one was a warm-up.",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_card",
-     "toAccount": "",
-     "createdAt": 1794944520000
-    },
-    {
-     "id": "tx_44",
-     "date": "2026-11-12",
-     "description": "Pizza for one (large)",
-     "amount": 27.5,
-     "type": "expense",
-     "category": "dining",
-     "notes": "",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_card",
-     "toAccount": "",
-     "createdAt": 1794512580000
-    },
-    {
-     "id": "tx_45",
-     "date": "2026-11-07",
-     "description": "Suspiciously cheap sushi",
-     "amount": 14.25,
-     "type": "expense",
-     "category": "dining",
-     "notes": "",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_card",
-     "toAccount": "",
-     "createdAt": 1794080640000
-    },
-    {
-     "id": "tx_46",
-     "date": "2026-11-02",
-     "description": "Burrito the size of a baby",
-     "amount": 16.8,
-     "type": "expense",
-     "category": "dining",
-     "notes": "",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_card",
-     "toAccount": "",
-     "createdAt": 1793648700000
-    },
-    {
-     "id": "tx_47",
-     "date": "2026-10-28",
-     "description": "Coffee",
-     "amount": 5.75,
-     "type": "expense",
-     "category": "dining",
-     "notes": "",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_card",
-     "toAccount": "",
-     "createdAt": 1793216760000
-    },
-    {
-     "id": "tx_48",
-     "date": "2026-10-23",
-     "description": "Second coffee",
-     "amount": 5.75,
-     "type": "expense",
-     "category": "dining",
-     "notes": "The first one was a warm-up.",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_card",
-     "toAccount": "",
-     "createdAt": 1792784820000
-    },
-    {
-     "id": "tx_49",
-     "date": "2026-10-18",
-     "description": "Pizza for one (large)",
-     "amount": 27.5,
-     "type": "expense",
-     "category": "dining",
-     "notes": "",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_card",
-     "toAccount": "",
-     "createdAt": 1792352880000
-    },
-    {
-     "id": "tx_50",
-     "date": "2026-10-13",
-     "description": "Suspiciously cheap sushi",
-     "amount": 14.25,
-     "type": "expense",
-     "category": "dining",
-     "notes": "",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_card",
-     "toAccount": "",
-     "createdAt": 1791920940000
-    },
-    {
-     "id": "tx_51",
-     "date": "2026-10-08",
-     "description": "Burrito the size of a baby",
-     "amount": 16.8,
-     "type": "expense",
-     "category": "dining",
-     "notes": "",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_card",
-     "toAccount": "",
-     "createdAt": 1791489000000
-    },
-    {
-     "id": "tx_52",
-     "date": "2026-10-03",
-     "description": "Coffee",
-     "amount": 5.75,
-     "type": "expense",
-     "category": "dining",
-     "notes": "",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_card",
-     "toAccount": "",
-     "createdAt": 1791057060000
-    },
-    {
-     "id": "tx_53",
-     "date": "2026-09-28",
-     "description": "Second coffee",
-     "amount": 5.75,
-     "type": "expense",
-     "category": "dining",
-     "notes": "The first one was a warm-up.",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_card",
-     "toAccount": "",
-     "createdAt": 1790625120000
-    },
-    {
-     "id": "tx_54",
-     "date": "2026-09-23",
-     "description": "Pizza for one (large)",
-     "amount": 27.5,
-     "type": "expense",
-     "category": "dining",
-     "notes": "",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_card",
-     "toAccount": "",
-     "createdAt": 1790193180000
-    },
-    {
-     "id": "tx_55",
-     "date": "2026-09-18",
-     "description": "Suspiciously cheap sushi",
-     "amount": 14.25,
-     "type": "expense",
-     "category": "dining",
-     "notes": "",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_card",
-     "toAccount": "",
-     "createdAt": 1789761240000
-    },
-    {
-     "id": "tx_56",
-     "date": "2026-09-13",
-     "description": "Burrito the size of a baby",
-     "amount": 16.8,
-     "type": "expense",
-     "category": "dining",
-     "notes": "",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_card",
-     "toAccount": "",
-     "createdAt": 1789329300000
-    },
-    {
-     "id": "tx_57",
-     "date": "2026-09-08",
-     "description": "Coffee",
-     "amount": 5.75,
-     "type": "expense",
-     "category": "dining",
-     "notes": "",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_card",
-     "toAccount": "",
-     "createdAt": 1788897360000
-    },
-    {
-     "id": "tx_58",
-     "date": "2026-09-03",
-     "description": "Second coffee",
-     "amount": 5.75,
-     "type": "expense",
-     "category": "dining",
-     "notes": "The first one was a warm-up.",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_card",
-     "toAccount": "",
-     "createdAt": 1788465420000
-    },
-    {
-     "id": "tx_59",
-     "date": "2026-08-29",
-     "description": "Pizza for one (large)",
-     "amount": 27.5,
-     "type": "expense",
-     "category": "dining",
-     "notes": "",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_card",
-     "toAccount": "",
-     "createdAt": 1788033480000
-    },
-    {
-     "id": "tx_60",
-     "date": "2026-12-26",
-     "description": "Bus pass top-up",
-     "amount": 25,
-     "type": "expense",
-     "category": "transport",
-     "notes": "",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_main",
-     "toAccount": "",
-     "createdAt": 1798315140000
-    },
-    {
-     "id": "tx_61",
-     "date": "2026-12-17",
-     "description": "Taxi, because goose",
-     "amount": 19.4,
-     "type": "expense",
-     "category": "transport",
-     "notes": "It was blocking the path.",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_main",
-     "toAccount": "",
-     "createdAt": 1797534000000
-    },
-    {
-     "id": "tx_62",
-     "date": "2026-12-08",
-     "description": "Bike repair",
-     "amount": 38,
-     "type": "expense",
-     "category": "transport",
-     "notes": "",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_main",
-     "toAccount": "",
-     "createdAt": 1796756460000
-    },
-    {
-     "id": "tx_63",
-     "date": "2026-11-29",
-     "description": "Bus pass top-up",
-     "amount": 25,
-     "type": "expense",
-     "category": "transport",
-     "notes": "",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_main",
-     "toAccount": "",
-     "createdAt": 1795978920000
-    },
-    {
-     "id": "tx_64",
-     "date": "2026-11-20",
-     "description": "Taxi, because goose",
-     "amount": 19.4,
-     "type": "expense",
-     "category": "transport",
-     "notes": "It was blocking the path.",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_main",
-     "toAccount": "",
-     "createdAt": 1795201380000
-    },
-    {
-     "id": "tx_65",
-     "date": "2026-11-11",
-     "description": "Bike repair",
-     "amount": 38,
-     "type": "expense",
-     "category": "transport",
-     "notes": "",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_main",
-     "toAccount": "",
-     "createdAt": 1794423840000
-    },
-    {
-     "id": "tx_66",
-     "date": "2026-11-02",
-     "description": "Bus pass top-up",
-     "amount": 25,
-     "type": "expense",
-     "category": "transport",
-     "notes": "",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_main",
-     "toAccount": "",
-     "createdAt": 1793646300000
-    },
-    {
-     "id": "tx_67",
-     "date": "2026-10-24",
-     "description": "Taxi, because goose",
-     "amount": 19.4,
-     "type": "expense",
-     "category": "transport",
-     "notes": "It was blocking the path.",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_main",
-     "toAccount": "",
-     "createdAt": 1792868760000
-    },
-    {
-     "id": "tx_68",
-     "date": "2026-10-15",
-     "description": "Bike repair",
-     "amount": 38,
-     "type": "expense",
-     "category": "transport",
-     "notes": "",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_main",
-     "toAccount": "",
-     "createdAt": 1792091220000
-    },
-    {
-     "id": "tx_69",
-     "date": "2026-10-06",
-     "description": "Bus pass top-up",
-     "amount": 25,
-     "type": "expense",
-     "category": "transport",
-     "notes": "",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_main",
-     "toAccount": "",
-     "createdAt": 1791313680000
-    },
-    {
-     "id": "tx_70",
-     "date": "2026-09-27",
-     "description": "Taxi, because goose",
-     "amount": 19.4,
-     "type": "expense",
-     "category": "transport",
-     "notes": "It was blocking the path.",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_main",
-     "toAccount": "",
-     "createdAt": 1790536140000
-    },
-    {
-     "id": "tx_71",
-     "date": "2026-09-18",
-     "description": "Bike repair",
-     "amount": 38,
-     "type": "expense",
-     "category": "transport",
-     "notes": "",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_main",
-     "toAccount": "",
-     "createdAt": 1789758600000
-    },
-    {
-     "id": "tx_72",
-     "date": "2026-09-09",
-     "description": "Bus pass top-up",
-     "amount": 25,
-     "type": "expense",
-     "category": "transport",
-     "notes": "",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_main",
-     "toAccount": "",
-     "createdAt": 1788981060000
-    },
-    {
-     "id": "tx_73",
-     "date": "2026-08-31",
-     "description": "Taxi, because goose",
-     "amount": 19.4,
-     "type": "expense",
-     "category": "transport",
-     "notes": "It was blocking the path.",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_main",
-     "toAccount": "",
-     "createdAt": 1788203520000
-    },
-    {
-     "id": "tx_74",
-     "date": "2026-12-22",
-     "description": "Third identical black hoodie",
-     "amount": 54.99,
-     "type": "expense",
-     "category": "shopping",
-     "notes": "",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_card",
-     "toAccount": "",
-     "createdAt": 1797966780000
-    },
-    {
-     "id": "tx_75",
-     "date": "2026-12-03",
-     "description": "Lava lamp",
-     "amount": 32.5,
-     "type": "expense",
-     "category": "shopping",
-     "notes": "",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_card",
-     "toAccount": "",
-     "createdAt": 1796325240000
-    },
-    {
-     "id": "tx_76",
-     "date": "2026-11-14",
-     "description": "Very small cowboy hat",
-     "amount": 12,
-     "type": "expense",
-     "category": "shopping",
-     "notes": "For Biscuit.",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_card",
-     "toAccount": "",
-     "createdAt": 1794683700000
-    },
-    {
-     "id": "tx_77",
-     "date": "2026-10-26",
-     "description": "Third identical black hoodie",
-     "amount": 54.99,
-     "type": "expense",
-     "category": "shopping",
-     "notes": "",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_card",
-     "toAccount": "",
-     "createdAt": 1793042160000
-    },
-    {
-     "id": "tx_78",
-     "date": "2026-10-07",
-     "description": "Lava lamp",
-     "amount": 32.5,
-     "type": "expense",
-     "category": "shopping",
-     "notes": "",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_card",
-     "toAccount": "",
-     "createdAt": 1791400620000
-    },
-    {
-     "id": "tx_79",
-     "date": "2026-09-18",
-     "description": "Very small cowboy hat",
-     "amount": 12,
-     "type": "expense",
-     "category": "shopping",
-     "notes": "For Biscuit.",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_card",
-     "toAccount": "",
-     "createdAt": 1789759080000
-    },
-    {
-     "id": "tx_80",
-     "date": "2026-08-30",
-     "description": "Third identical black hoodie",
-     "amount": 54.99,
-     "type": "expense",
-     "category": "shopping",
-     "notes": "",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_card",
-     "toAccount": "",
-     "createdAt": 1788117540000
-    },
-    {
-     "id": "tx_81",
-     "date": "2026-12-19",
-     "description": "Pharmacy",
-     "amount": 17.85,
-     "type": "expense",
-     "category": "health",
-     "notes": "",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_main",
-     "toAccount": "",
-     "createdAt": 1797708000000
-    },
-    {
-     "id": "tx_82",
-     "date": "2026-11-26",
-     "description": "Dentist (did not floss)",
-     "amount": 90,
-     "type": "expense",
-     "category": "health",
-     "notes": "",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_main",
-     "toAccount": "",
-     "createdAt": 1795720860000
-    },
-    {
-     "id": "tx_83",
-     "date": "2026-11-03",
-     "description": "Pharmacy",
-     "amount": 17.85,
-     "type": "expense",
-     "category": "health",
-     "notes": "",
-     "source": "manual",
-     "batchId": null,
-     "dir": null,
-     "account": "acc_main",
-     "toAccount": "",
-     "createdAt": 1793733720000
-    },
-    {
      "id": "tx_84",
-     "date": "2026-10-11",
+     "date": "2026-10-12",
      "description": "Dentist (did not floss)",
      "amount": 90,
      "type": "expense",
@@ -1358,11 +1358,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1791746580000
+     "createdAt": 1791832980000
     },
     {
      "id": "tx_85",
-     "date": "2026-09-18",
+     "date": "2026-09-19",
      "description": "Pharmacy",
      "amount": 17.85,
      "type": "expense",
@@ -1373,11 +1373,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1789759440000
+     "createdAt": 1789845840000
     },
     {
      "id": "tx_86",
-     "date": "2026-08-26",
+     "date": "2026-08-27",
      "description": "Dentist (did not floss)",
      "amount": 90,
      "type": "expense",
@@ -1388,11 +1388,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1787772300000
+     "createdAt": 1787858700000
     },
     {
      "id": "tx_87",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "description": "Mini golf",
      "amount": 21,
      "type": "expense",
@@ -1403,11 +1403,11 @@
      "dir": null,
      "account": "acc_card",
      "toAccount": "",
-     "createdAt": 1798226760000
+     "createdAt": 1798313160000
     },
     {
      "id": "tx_88",
-     "date": "2026-12-08",
+     "date": "2026-12-09",
      "description": "Escape room",
      "amount": 34,
      "type": "expense",
@@ -1418,11 +1418,11 @@
      "dir": null,
      "account": "acc_card",
      "toAccount": "",
-     "createdAt": 1796758020000
+     "createdAt": 1796844420000
     },
     {
      "id": "tx_89",
-     "date": "2026-11-21",
+     "date": "2026-11-22",
      "description": "Ukulele",
      "amount": 79.99,
      "type": "expense",
@@ -1433,11 +1433,11 @@
      "dir": null,
      "account": "acc_card",
      "toAccount": "",
-     "createdAt": 1795289280000
+     "createdAt": 1795375680000
     },
     {
      "id": "tx_90",
-     "date": "2026-11-04",
+     "date": "2026-11-05",
      "description": "Mini golf",
      "amount": 21,
      "type": "expense",
@@ -1448,11 +1448,11 @@
      "dir": null,
      "account": "acc_card",
      "toAccount": "",
-     "createdAt": 1793820540000
+     "createdAt": 1793906940000
     },
     {
      "id": "tx_91",
-     "date": "2026-10-18",
+     "date": "2026-10-19",
      "description": "Escape room",
      "amount": 34,
      "type": "expense",
@@ -1463,11 +1463,11 @@
      "dir": null,
      "account": "acc_card",
      "toAccount": "",
-     "createdAt": 1792351800000
+     "createdAt": 1792438200000
     },
     {
      "id": "tx_92",
-     "date": "2026-10-01",
+     "date": "2026-10-02",
      "description": "Ukulele",
      "amount": 79.99,
      "type": "expense",
@@ -1478,11 +1478,11 @@
      "dir": null,
      "account": "acc_card",
      "toAccount": "",
-     "createdAt": 1790883060000
+     "createdAt": 1790969460000
     },
     {
      "id": "tx_93",
-     "date": "2026-09-14",
+     "date": "2026-09-15",
      "description": "Mini golf",
      "amount": 21,
      "type": "expense",
@@ -1493,11 +1493,11 @@
      "dir": null,
      "account": "acc_card",
      "toAccount": "",
-     "createdAt": 1789414320000
+     "createdAt": 1789500720000
     },
     {
      "id": "tx_94",
-     "date": "2026-08-28",
+     "date": "2026-08-29",
      "description": "Escape room",
      "amount": 34,
      "type": "expense",
@@ -1508,11 +1508,11 @@
      "dir": null,
      "account": "acc_card",
      "toAccount": "",
-     "createdAt": 1787945580000
+     "createdAt": 1788031980000
     },
     {
      "id": "tx_95",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "description": "Goose bribery (bread)",
      "amount": 6.5,
      "type": "expense",
@@ -1523,11 +1523,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1797536040000
+     "createdAt": 1797622440000
     },
     {
      "id": "tx_96",
-     "date": "2026-11-06",
+     "date": "2026-11-07",
      "description": "Fine for feeding goose",
      "amount": 40,
      "type": "expense",
@@ -1538,11 +1538,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1793993700000
+     "createdAt": 1794080100000
     },
     {
      "id": "tx_97",
-     "date": "2026-09-26",
+     "date": "2026-09-27",
      "description": "Goose bribery (bread)",
      "amount": 6.5,
      "type": "expense",
@@ -1553,11 +1553,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1790451360000
+     "createdAt": 1790537760000
     },
     {
      "id": "tx_98",
-     "date": "2026-12-20",
+     "date": "2026-12-21",
      "description": "Puppetry degree loan payment",
      "amount": 120,
      "type": "expense",
@@ -1568,11 +1568,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1797795420000
+     "createdAt": 1797881820000
     },
     {
      "id": "tx_99",
-     "date": "2026-11-22",
+     "date": "2026-11-23",
      "description": "Puppetry degree loan payment",
      "amount": 120,
      "type": "expense",
@@ -1583,11 +1583,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1795376280000
+     "createdAt": 1795462680000
     },
     {
      "id": "tx_100",
-     "date": "2026-10-25",
+     "date": "2026-10-26",
      "description": "Puppetry degree loan payment",
      "amount": 120,
      "type": "expense",
@@ -1598,11 +1598,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1792957140000
+     "createdAt": 1793043540000
     },
     {
      "id": "tx_101",
-     "date": "2026-09-27",
+     "date": "2026-09-28",
      "description": "Puppetry degree loan payment",
      "amount": 120,
      "type": "expense",
@@ -1613,11 +1613,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1790538000000
+     "createdAt": 1790624400000
     },
     {
      "id": "tx_102",
-     "date": "2026-08-30",
+     "date": "2026-08-31",
      "description": "Puppetry degree loan payment",
      "amount": 120,
      "type": "expense",
@@ -1628,11 +1628,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1788118860000
+     "createdAt": 1788205260000
     },
     {
      "id": "tx_103",
-     "date": "2026-12-29",
+     "date": "2026-12-30",
      "description": "Celebratory bagel",
      "amount": 4.25,
      "type": "expense",
@@ -1643,11 +1643,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1798573320000
+     "createdAt": 1798659720000
     },
     {
      "id": "tx_104",
-     "date": "2026-12-15",
+     "date": "2026-12-16",
      "description": "Mystery charge",
      "amount": 3.33,
      "type": "expense",
@@ -1658,11 +1658,11 @@
      "dir": null,
      "account": "",
      "toAccount": "",
-     "createdAt": 1797363780000
+     "createdAt": 1797450180000
     },
     {
      "id": "tx_105",
-     "date": "2026-12-09",
+     "date": "2026-12-10",
      "description": "Cat dental insurance top-up",
      "amount": 28,
      "type": "expense",
@@ -1673,11 +1673,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1796845440000
+     "createdAt": 1796931840000
     },
     {
      "id": "tx_106",
-     "date": "2026-11-26",
+     "date": "2026-11-27",
      "description": "A single, extremely long transaction description to see how it wraps",
      "amount": 1234.56,
      "type": "expense",
@@ -1688,11 +1688,11 @@
      "dir": null,
      "account": "acc_card",
      "toAccount": "",
-     "createdAt": 1795722300000
+     "createdAt": 1795808700000
     },
     {
      "id": "tx_107",
-     "date": "2026-11-14",
+     "date": "2026-11-15",
      "description": "Jar marked SAVINGS",
      "amount": 9,
      "type": "expense",
@@ -1703,11 +1703,11 @@
      "dir": null,
      "account": "acc_sock",
      "toAccount": "",
-     "createdAt": 1794685560000
+     "createdAt": 1794771960000
     },
     {
      "id": "tx_108",
-     "date": "2026-12-21",
+     "date": "2026-12-22",
      "description": "Sold the first ukulele",
      "amount": 60,
      "type": "income",
@@ -1718,11 +1718,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1797882420000
+     "createdAt": 1797968820000
     },
     {
      "id": "tx_109",
-     "date": "2026-12-03",
+     "date": "2026-12-04",
      "description": "Work paid me back for llama treats",
      "amount": 43.2,
      "type": "income",
@@ -1733,11 +1733,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1796327280000
+     "createdAt": 1796413680000
     },
     {
      "id": "tx_110",
-     "date": "2026-11-07",
+     "date": "2026-11-08",
      "description": "Birthday money from Grandma",
      "amount": 50,
      "type": "income",
@@ -1748,11 +1748,11 @@
      "dir": null,
      "account": "acc_sock",
      "toAccount": "",
-     "createdAt": 1794080940000
+     "createdAt": 1794167340000
     },
     {
      "id": "tx_111",
-     "date": "2026-12-24",
+     "date": "2026-12-25",
      "description": "Transfer",
      "amount": 150,
      "type": "transfer",
@@ -1763,11 +1763,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "acc_rain",
-     "createdAt": 1798141800000
+     "createdAt": 1798228200000
     },
     {
      "id": "tx_112",
-     "date": "2026-11-24",
+     "date": "2026-11-25",
      "description": "Transfer",
      "amount": 150,
      "type": "transfer",
@@ -1778,11 +1778,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "acc_rain",
-     "createdAt": 1795549860000
+     "createdAt": 1795636260000
     },
     {
      "id": "tx_113",
-     "date": "2026-10-25",
+     "date": "2026-10-26",
      "description": "Transfer",
      "amount": 150,
      "type": "transfer",
@@ -1793,11 +1793,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "acc_rain",
-     "createdAt": 1792957920000
+     "createdAt": 1793044320000
     },
     {
      "id": "tx_114",
-     "date": "2026-09-25",
+     "date": "2026-09-26",
      "description": "Transfer",
      "amount": 150,
      "type": "transfer",
@@ -1808,11 +1808,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "acc_rain",
-     "createdAt": 1790365980000
+     "createdAt": 1790452380000
     },
     {
      "id": "tx_115",
-     "date": "2026-12-11",
+     "date": "2026-12-12",
      "description": "Transfer",
      "amount": 40,
      "type": "transfer",
@@ -1823,11 +1823,11 @@
      "dir": null,
      "account": "acc_rain",
      "toAccount": "acc_main",
-     "createdAt": 1797018840000
+     "createdAt": 1797105240000
     },
     {
      "id": "tx_116",
-     "date": "2026-12-13",
+     "date": "2026-12-14",
      "description": "Transfer",
      "amount": 260,
      "type": "transfer",
@@ -1838,11 +1838,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "acc_card",
-     "createdAt": 1797191700000
+     "createdAt": 1797278100000
     },
     {
      "id": "tx_117",
-     "date": "2026-11-12",
+     "date": "2026-11-13",
      "description": "Transfer",
      "amount": 260,
      "type": "transfer",
@@ -1853,11 +1853,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "acc_card",
-     "createdAt": 1794513360000
+     "createdAt": 1794599760000
     },
     {
      "id": "tx_118",
-     "date": "2026-10-12",
+     "date": "2026-10-13",
      "description": "Transfer",
      "amount": 260,
      "type": "transfer",
@@ -1868,11 +1868,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "acc_card",
-     "createdAt": 1791835020000
+     "createdAt": 1791921420000
     },
     {
      "id": "tx_119",
-     "date": "2026-12-18",
+     "date": "2026-12-19",
      "description": "Transfer",
      "amount": 25,
      "type": "transfer",
@@ -1883,11 +1883,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1797623880000
+     "createdAt": 1797710280000
     },
     {
      "id": "tx_120",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "description": "Transfer to Regret Visa",
      "amount": 75,
      "type": "expense",
@@ -1898,11 +1898,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1797451140000
+     "createdAt": 1797537540000
     },
     {
      "id": "tx_121",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "description": "Transfer from Everyday Chequing",
      "amount": 75,
      "type": "income",
@@ -1913,11 +1913,11 @@
      "dir": null,
      "account": "acc_card",
      "toAccount": "",
-     "createdAt": 1797534000000
+     "createdAt": 1797620400000
     },
     {
      "id": "tx_122",
-     "date": "2026-12-07",
+     "date": "2026-12-08",
      "description": "E-transfer to Definitely Not A Llama",
      "amount": 30,
      "type": "expense",
@@ -1928,11 +1928,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1796670060000
+     "createdAt": 1796756460000
     },
     {
      "id": "tx_123",
-     "date": "2026-12-14",
+     "date": "2026-12-15",
      "description": "HONK MART #0042",
      "amount": 31.18,
      "type": "expense",
@@ -1943,11 +1943,11 @@
      "dir": "out",
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1797274920000
+     "createdAt": 1797361320000
     },
     {
      "id": "tx_124",
-     "date": "2026-12-13",
+     "date": "2026-12-14",
      "description": "POS PURCHASE HAT EMPORIUM",
      "amount": 48,
      "type": "expense",
@@ -1958,11 +1958,11 @@
      "dir": "out",
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1797188580000
+     "createdAt": 1797274980000
     },
     {
      "id": "tx_125",
-     "date": "2026-12-12",
+     "date": "2026-12-13",
      "description": "LATE FEE LIBRARY",
      "amount": 2.75,
      "type": "expense",
@@ -1973,11 +1973,11 @@
      "dir": "out",
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1797102240000
+     "createdAt": 1797188640000
     },
     {
      "id": "tx_126",
-     "date": "2026-12-11",
+     "date": "2026-12-12",
      "description": "DISCO BOWLING LTD",
      "amount": 26.5,
      "type": "expense",
@@ -1988,11 +1988,11 @@
      "dir": "out",
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1797015900000
+     "createdAt": 1797102300000
     },
     {
      "id": "tx_127",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "description": "Moose Mobile",
      "amount": 45,
      "type": "expense",
@@ -2003,11 +2003,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1798225560000
+     "createdAt": 1798311960000
     },
     {
      "id": "tx_128",
-     "date": "2026-12-20",
+     "date": "2026-12-21",
      "description": "Dial-Up Deluxe Internet",
      "amount": 71.5,
      "type": "expense",
@@ -2018,11 +2018,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1797793620000
+     "createdAt": 1797880020000
     },
     {
      "id": "tx_129",
-     "date": "2026-11-25",
+     "date": "2026-11-26",
      "description": "Moose Mobile",
      "amount": 45,
      "type": "expense",
@@ -2033,11 +2033,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1795633680000
+     "createdAt": 1795720080000
     },
     {
      "id": "tx_130",
-     "date": "2026-11-20",
+     "date": "2026-11-21",
      "description": "Dial-Up Deluxe Internet",
      "amount": 64,
      "type": "expense",
@@ -2048,11 +2048,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1795201740000
+     "createdAt": 1795288140000
     },
     {
      "id": "tx_131",
-     "date": "2026-11-27",
+     "date": "2026-11-28",
      "description": "Streamflix",
      "amount": 16.99,
      "type": "expense",
@@ -2063,11 +2063,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1795806600000
+     "createdAt": 1795893000000
     },
     {
      "id": "tx_132",
-     "date": "2026-11-21",
+     "date": "2026-11-22",
      "description": "Gym I Do Not Attend",
      "amount": 39,
      "type": "expense",
@@ -2078,11 +2078,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1795288260000
+     "createdAt": 1795374660000
     },
     {
      "id": "tx_133",
-     "date": "2026-10-25",
+     "date": "2026-10-26",
      "description": "Moose Mobile",
      "amount": 45,
      "type": "expense",
@@ -2093,11 +2093,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1792955520000
+     "createdAt": 1793041920000
     },
     {
      "id": "tx_134",
-     "date": "2026-10-20",
+     "date": "2026-10-21",
      "description": "Dial-Up Deluxe Internet",
      "amount": 64,
      "type": "expense",
@@ -2108,11 +2108,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1792523580000
+     "createdAt": 1792609980000
     },
     {
      "id": "tx_135",
-     "date": "2026-10-27",
+     "date": "2026-10-28",
      "description": "Streamflix",
      "amount": 16.99,
      "type": "expense",
@@ -2123,11 +2123,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1793128440000
+     "createdAt": 1793214840000
     },
     {
      "id": "tx_136",
-     "date": "2026-10-21",
+     "date": "2026-10-22",
      "description": "Gym I Do Not Attend",
      "amount": 39,
      "type": "expense",
@@ -2138,11 +2138,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1792610100000
+     "createdAt": 1792696500000
     },
     {
      "id": "tx_137",
-     "date": "2026-09-25",
+     "date": "2026-09-26",
      "description": "Moose Mobile",
      "amount": 45,
      "type": "expense",
@@ -2153,11 +2153,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1790363760000
+     "createdAt": 1790450160000
     },
     {
      "id": "tx_138",
-     "date": "2026-09-20",
+     "date": "2026-09-21",
      "description": "Dial-Up Deluxe Internet",
      "amount": 64,
      "type": "expense",
@@ -2168,11 +2168,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1789931820000
+     "createdAt": 1790018220000
     },
     {
      "id": "tx_139",
-     "date": "2026-09-27",
+     "date": "2026-09-28",
      "description": "Streamflix",
      "amount": 16.99,
      "type": "expense",
@@ -2183,11 +2183,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1790536680000
+     "createdAt": 1790623080000
     },
     {
      "id": "tx_140",
-     "date": "2026-09-21",
+     "date": "2026-09-22",
      "description": "Gym I Do Not Attend",
      "amount": 39,
      "type": "expense",
@@ -2198,11 +2198,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1790018340000
+     "createdAt": 1790104740000
     },
     {
      "id": "tx_141",
-     "date": "2026-08-27",
+     "date": "2026-08-28",
      "description": "Streamflix",
      "amount": 16.99,
      "type": "expense",
@@ -2213,11 +2213,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1787858400000
+     "createdAt": 1787944800000
     },
     {
      "id": "tx_142",
-     "date": "2026-12-26",
+     "date": "2026-12-27",
      "description": "Cat Snack Box",
      "amount": 12,
      "type": "expense",
@@ -2228,11 +2228,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1798312860000
+     "createdAt": 1798399260000
     },
     {
      "id": "tx_143",
-     "date": "2026-12-19",
+     "date": "2026-12-20",
      "description": "Cat Snack Box",
      "amount": 12,
      "type": "expense",
@@ -2243,11 +2243,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1797708120000
+     "createdAt": 1797794520000
     },
     {
      "id": "tx_144",
-     "date": "2026-12-12",
+     "date": "2026-12-13",
      "description": "Cat Snack Box",
      "amount": 12,
      "type": "expense",
@@ -2258,11 +2258,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1797103380000
+     "createdAt": 1797189780000
     },
     {
      "id": "tx_145",
-     "date": "2026-12-05",
+     "date": "2026-12-06",
      "description": "Cat Snack Box",
      "amount": 12,
      "type": "expense",
@@ -2273,11 +2273,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1796498640000
+     "createdAt": 1796585040000
     },
     {
      "id": "tx_146",
-     "date": "2026-11-28",
+     "date": "2026-11-29",
      "description": "Cat Snack Box",
      "amount": 12,
      "type": "expense",
@@ -2288,11 +2288,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1795893900000
+     "createdAt": 1795980300000
     },
     {
      "id": "tx_147",
-     "date": "2026-11-21",
+     "date": "2026-11-22",
      "description": "Cat Snack Box",
      "amount": 12,
      "type": "expense",
@@ -2303,11 +2303,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1795289160000
+     "createdAt": 1795375560000
     },
     {
      "id": "tx_148",
-     "date": "2026-11-14",
+     "date": "2026-11-15",
      "description": "Cat Snack Box",
      "amount": 12,
      "type": "expense",
@@ -2318,11 +2318,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1794684420000
+     "createdAt": 1794770820000
     },
     {
      "id": "tx_149",
-     "date": "2026-11-07",
+     "date": "2026-11-08",
      "description": "Cat Snack Box",
      "amount": 12,
      "type": "expense",
@@ -2333,11 +2333,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1794079680000
+     "createdAt": 1794166080000
     },
     {
      "id": "tx_150",
-     "date": "2026-10-31",
+     "date": "2026-11-01",
      "description": "Cat Snack Box",
      "amount": 12,
      "type": "expense",
@@ -2348,11 +2348,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1793474940000
+     "createdAt": 1793561340000
     },
     {
      "id": "tx_151",
-     "date": "2026-10-24",
+     "date": "2026-10-25",
      "description": "Cat Snack Box",
      "amount": 12,
      "type": "expense",
@@ -2363,11 +2363,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1792870200000
+     "createdAt": 1792956600000
     },
     {
      "id": "tx_152",
-     "date": "2026-10-17",
+     "date": "2026-10-18",
      "description": "Cat Snack Box",
      "amount": 12,
      "type": "expense",
@@ -2378,11 +2378,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1792265460000
+     "createdAt": 1792351860000
     },
     {
      "id": "tx_153",
-     "date": "2026-10-10",
+     "date": "2026-10-11",
      "description": "Cat Snack Box",
      "amount": 12,
      "type": "expense",
@@ -2393,11 +2393,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1791660720000
+     "createdAt": 1791747120000
     },
     {
      "id": "tx_154",
-     "date": "2026-10-03",
+     "date": "2026-10-04",
      "description": "Cat Snack Box",
      "amount": 12,
      "type": "expense",
@@ -2408,11 +2408,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1791055980000
+     "createdAt": 1791142380000
     },
     {
      "id": "tx_155",
-     "date": "2026-09-26",
+     "date": "2026-09-27",
      "description": "Cat Snack Box",
      "amount": 12,
      "type": "expense",
@@ -2423,11 +2423,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1790451240000
+     "createdAt": 1790537640000
     },
     {
      "id": "tx_156",
-     "date": "2026-09-19",
+     "date": "2026-09-20",
      "description": "Cat Snack Box",
      "amount": 12,
      "type": "expense",
@@ -2438,11 +2438,11 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1789846500000
+     "createdAt": 1789932900000
     },
     {
      "id": "tx_157",
-     "date": "2026-09-12",
+     "date": "2026-09-13",
      "description": "Cat Snack Box",
      "amount": 12,
      "type": "expense",
@@ -2453,7 +2453,7 @@
      "dir": null,
      "account": "acc_main",
      "toAccount": "",
-     "createdAt": 1789241760000
+     "createdAt": 1789328160000
     }
    ],
    "budget": {
@@ -2465,7 +2465,7 @@
      "name": "Everyday Chequing",
      "savings": false,
      "start": {
-      "date": "2026-08-26",
+      "date": "2026-08-27",
       "amount": 1204.18
      }
     },
@@ -2474,11 +2474,11 @@
      "name": "Rainy Day Fund",
      "savings": true,
      "start": {
-      "date": "2026-08-26",
+      "date": "2026-08-27",
       "amount": 640
      },
      "check": {
-      "date": "2026-12-28",
+      "date": "2026-12-29",
       "bank": 1200,
       "ok": false
      }
@@ -2488,7 +2488,7 @@
      "name": "Regret Visa",
      "savings": false,
      "start": {
-      "date": "2026-08-26",
+      "date": "2026-08-27",
       "amount": -312.4
      }
     },
@@ -2505,7 +2505,7 @@
      "match": "",
      "amount": 45,
      "freq": "monthly",
-     "next": "2026-08-25",
+     "next": "2026-08-26",
      "category": "utilities",
      "paused": false
     },
@@ -2515,7 +2515,7 @@
      "match": "",
      "amount": 64,
      "freq": "monthly",
-     "next": "2026-08-20",
+     "next": "2026-08-21",
      "category": "utilities",
      "paused": false
     },
@@ -2525,7 +2525,7 @@
      "match": "",
      "amount": 16.99,
      "freq": "monthly",
-     "next": "2026-08-27",
+     "next": "2026-08-28",
      "category": "subscriptions",
      "paused": false
     },
@@ -2535,7 +2535,7 @@
      "match": "",
      "amount": 39,
      "freq": "monthly",
-     "next": "2026-08-21",
+     "next": "2026-08-22",
      "category": "health",
      "paused": false
     },
@@ -2545,7 +2545,7 @@
      "match": "",
      "amount": 12,
      "freq": "weekly",
-     "next": "2026-09-12",
+     "next": "2026-09-13",
      "category": "subscriptions",
      "paused": false
     },
@@ -2555,7 +2555,7 @@
      "match": "",
      "amount": 54,
      "freq": "quarterly",
-     "next": "2027-01-10",
+     "next": "2027-01-11",
      "category": "insurance",
      "paused": false
     },
@@ -2565,7 +2565,7 @@
      "match": "",
      "amount": 19,
      "freq": "yearly",
-     "next": "2027-02-14",
+     "next": "2027-02-15",
      "category": "subscriptions",
      "paused": false
     },
@@ -2575,7 +2575,7 @@
      "match": "",
      "amount": 80,
      "freq": "biweekly",
-     "next": "2026-12-09",
+     "next": "2026-12-10",
      "category": "entertainment",
      "paused": true
     }
@@ -2584,7 +2584,7 @@
     {
      "id": "imp_sample",
      "fileName": "bank-of-geese.csv",
-     "importedAt": 1797265800000,
+     "importedAt": 1797352200000,
      "imported": 4,
      "duplicates": 1,
      "invalid": 0,
@@ -2604,8 +2604,8 @@
      "pin": "",
      "title": "The goose knows my name",
      "body": "<p>It honked twice when I left and once when I came back. That is <strong>a pattern</strong>.</p>",
-     "createdAt": 1798517400000,
-     "updatedAt": 1798517400000
+     "createdAt": 1798603800000,
+     "updatedAt": 1798603800000
     },
     {
      "id": "jr_2",
@@ -2615,8 +2615,8 @@
      "pin": "",
      "title": "A productive day, legally speaking",
      "body": "<h2>What I did</h2><ul><li>Opened the budget</li><li>Looked at the budget</li><li>Closed the budget</li></ul><h3>What I learned</h3><p>Forty lemons is <em>too many</em> lemons. I have made <u>so much</u> lemonade.</p><ol><li>Buy fewer lemons</li><li>Sell lemonade</li><li>Retire</li></ol>",
-     "createdAt": 1798431000000,
-     "updatedAt": 1798470000000
+     "createdAt": 1798517400000,
+     "updatedAt": 1798556400000
     },
     {
      "id": "jr_3",
@@ -2626,8 +2626,8 @@
      "pin": "",
      "title": "",
      "body": "<p>Forgot to add a title. Leaving it like this for science.</p>",
-     "createdAt": 1798258200000,
-     "updatedAt": 1798258200000
+     "createdAt": 1798344600000,
+     "updatedAt": 1798344600000
     },
     {
      "id": "jr_4",
@@ -2637,8 +2637,8 @@
      "pin": "",
      "title": "Biscuit wore the hat",
      "body": "<p>Eleven full seconds. A new record.</p>",
-     "createdAt": 1798085400000,
-     "updatedAt": 1798085400000
+     "createdAt": 1798171800000,
+     "updatedAt": 1798171800000
     },
     {
      "id": "jr_5",
@@ -2648,8 +2648,8 @@
      "pin": "",
      "title": "",
      "body": "",
-     "createdAt": 1797912600000,
-     "updatedAt": 1797912600000
+     "createdAt": 1797999000000,
+     "updatedAt": 1797999000000
     },
     {
      "id": "jr_6",
@@ -2659,8 +2659,8 @@
      "pin": "",
      "title": "Hot dog couch: a review",
      "body": "<p>Comfort: 4/10. Shape: hot dog. Would I buy it again? I have not finished buying it the first time.</p><p>Guests do not know where to sit. I do not know where to sit. Biscuit sits in the bun. She has never looked more at home, and I have never felt less at home, and yet here we all are, in the glow of the lava lamp, on a hot dog. She has never looked more at home, and I have never felt less at home, and yet here we all are, in the glow of the lava lamp, on a hot dog. She has never looked more at home, and I have never felt less at home, and yet here we all are, in the glow of the lava lamp, on a hot dog. She has never looked more at home, and I have never felt less at home, and yet here we all are, in the glow of the lava lamp, on a hot dog. </p>",
-     "createdAt": 1797739800000,
-     "updatedAt": 1797739800000
+     "createdAt": 1797826200000,
+     "updatedAt": 1797826200000
     },
     {
      "id": "jr_7",
@@ -2670,8 +2670,8 @@
      "pin": "",
      "title": "Morning",
      "body": "<p>Today I will be calm.</p>",
-     "createdAt": 1797516300000,
-     "updatedAt": 1797516300000
+     "createdAt": 1797602700000,
+     "updatedAt": 1797602700000
     },
     {
      "id": "jr_8",
@@ -2681,8 +2681,8 @@
      "pin": "",
      "title": "Evening",
      "body": "<p>I was not calm.</p>",
-     "createdAt": 1797572400000,
-     "updatedAt": 1797572400000
+     "createdAt": 1797658800000,
+     "updatedAt": 1797658800000
     },
     {
      "id": "jr_9",
@@ -2692,8 +2692,8 @@
      "pin": "",
      "title": "Escape room",
      "body": "<p>We did not escape. They let us out at closing. I would like to thank the staff.</p>",
-     "createdAt": 1796962200000,
-     "updatedAt": 1796962200000
+     "createdAt": 1797048600000,
+     "updatedAt": 1797048600000
     },
     {
      "id": "jr_10",
@@ -2703,8 +2703,8 @@
      "pin": "",
      "title": "Day one of ukulele",
      "body": "<p>Only one string left. Going great.</p>",
-     "createdAt": 1796271000000,
-     "updatedAt": 1796271000000
+     "createdAt": 1796357400000,
+     "updatedAt": 1796357400000
     },
     {
      "id": "jr_11",
@@ -2714,8 +2714,8 @@
      "pin": "",
      "title": "Taxi, because goose",
      "body": "<p>It stood on the path and looked at me the way a landlord looks at a nail hole.</p>",
-     "createdAt": 1795147800000,
-     "updatedAt": 1795147800000
+     "createdAt": 1795234200000,
+     "updatedAt": 1795234200000
     },
     {
      "id": "jr_12",
@@ -2725,8 +2725,8 @@
      "pin": "",
      "title": "Doughlores rises",
      "body": "<p>The sourdough has doubled in size and, I believe, ambition.</p>",
-     "createdAt": 1793160600000,
-     "updatedAt": 1793160600000
+     "createdAt": 1793247000000,
+     "updatedAt": 1793247000000
     },
     {
      "id": "jr_13",
@@ -2736,8 +2736,8 @@
      "pin": "",
      "title": "Llama Farm, week one",
      "body": "<p>Nobody told me they spit. <strong>Everybody</strong> knew they spit.</p>",
-     "createdAt": 1790136600000,
-     "updatedAt": 1790136600000
+     "createdAt": 1790223000000,
+     "updatedAt": 1790223000000
     },
     {
      "id": "jr_14",
@@ -2747,8 +2747,8 @@
      "pin": "",
      "title": "First goose sighting",
      "body": "<p>There is a goose by the bus stop. Seems friendly.</p>",
-     "createdAt": 1785643800000,
-     "updatedAt": 1785643800000
+     "createdAt": 1785730200000,
+     "updatedAt": 1785730200000
     },
     {
      "id": "jr_15",
@@ -2758,8 +2758,8 @@
      "pin": "",
      "title": "New apartment",
      "body": "<p>Cheap rent! Cold spot in the hallway. The door opens by itself, which is handy.</p>",
-     "createdAt": 1777867800000,
-     "updatedAt": 1777867800000
+     "createdAt": 1777954200000,
+     "updatedAt": 1777954200000
     },
     {
      "id": "jr_16",
@@ -2769,8 +2769,8 @@
      "pin": "",
      "title": "Dear diary",
      "body": "<p>I am going to write in here every day.</p>",
-     "createdAt": 1764043800000,
-     "updatedAt": 1764043800000
+     "createdAt": 1764130200000,
+     "updatedAt": 1764130200000
     },
     {
      "id": "jr_17",
@@ -2780,8 +2780,8 @@
      "pin": "",
      "title": "A list of enemies",
      "body": "<p>1. The goose.</p>",
-     "createdAt": 1793851800000,
-     "updatedAt": 1793851800000
+     "createdAt": 1793938200000,
+     "updatedAt": 1793938200000
     },
     {
      "id": "jr_18",
@@ -2791,8 +2791,8 @@
      "pin": "all",
      "title": "Wi-Fi password",
      "body": "<p>It's written on the back of the lava lamp. (It is not a real password.)</p>",
-     "createdAt": 1798517400000,
-     "updatedAt": 1798517400000
+     "createdAt": 1798603800000,
+     "updatedAt": 1798603800000
     },
     {
      "id": "jr_19",
@@ -2802,8 +2802,9 @@
      "pin": "cat",
      "title": "Things the goose has stolen",
      "body": "<ul><li>Half a bagel</li><li>One glove</li><li>My confidence</li></ul>",
-     "createdAt": 1798344600000,
-     "updatedAt": 1798344600000
+     "createdAt": 1798431000000,
+     "updatedAt": 1798431000000,
+     "sub": "An ongoing investigation"
     },
     {
      "id": "jr_20",
@@ -2813,8 +2814,9 @@
      "pin": "",
      "title": "Business ideas",
      "body": "<ol><li>Hats for cats</li><li>Cats for hats</li><li>Lemonade (urgent)</li></ol>",
-     "createdAt": 1797999000000,
-     "updatedAt": 1797999000000
+     "createdAt": 1798085400000,
+     "updatedAt": 1798085400000,
+     "sub": "Investors welcome. Geese are not."
     },
     {
      "id": "jr_21",
@@ -2824,8 +2826,9 @@
      "pin": "",
      "title": "Lasagna, allegedly",
      "body": "<h2>Ingredients</h2><p>Cheese. More cheese. The emergency cheese.</p><h2>Method</h2><p>Stack it. Bake it. Do not open the door to look at it, it can tell.</p>",
-     "createdAt": 1797307800000,
-     "updatedAt": 1797307800000
+     "createdAt": 1797394200000,
+     "updatedAt": 1797394200000,
+     "sub": "Serves four, or one after a long day"
     },
     {
      "id": "jr_22",
@@ -2835,8 +2838,8 @@
      "pin": "",
      "title": "Biscuit's list of demands",
      "body": "<p>Snacks at 5. Snacks at 5:10. A reason.</p>",
-     "createdAt": 1796011800000,
-     "updatedAt": 1796011800000
+     "createdAt": 1796098200000,
+     "updatedAt": 1796098200000
     },
     {
      "id": "jr_23",
@@ -2846,8 +2849,8 @@
      "pin": "",
      "title": "Passwords I will definitely remember",
      "body": "<p>I did not remember them.</p>",
-     "createdAt": 1791691800000,
-     "updatedAt": 1791691800000
+     "createdAt": 1791778200000,
+     "updatedAt": 1791778200000
     }
    ],
    "cats": [
@@ -2879,242 +2882,242 @@
     {
      "id": "cal_1",
      "title": "Stare at the lava lamp",
-     "date": "2026-12-29",
+     "date": "2026-12-30",
      "time": "09:00",
      "end": "09:45",
      "type": "event",
      "notes": "",
      "done": false,
-     "createdAt": 1795965000000,
-     "updatedAt": 1795965000000
+     "createdAt": 1796051400000,
+     "updatedAt": 1796051400000
     },
     {
      "id": "cal_2",
      "title": "Standup (sitting down)",
-     "date": "2026-12-29",
+     "date": "2026-12-30",
      "time": "09:30",
      "end": "10:00",
      "type": "event",
      "notes": "Overlaps with lava lamp time. Priorities.",
      "done": false,
-     "createdAt": 1795965000000,
-     "updatedAt": 1795965000000
+     "createdAt": 1796051400000,
+     "updatedAt": 1796051400000
     },
     {
      "id": "cal_3",
      "title": "Lunch with the goose lawyer",
-     "date": "2026-12-29",
+     "date": "2026-12-30",
      "time": "12:00",
      "end": "13:30",
      "type": "event",
      "notes": "",
      "done": false,
-     "createdAt": 1795965000000,
-     "updatedAt": 1795965000000
+     "createdAt": 1796051400000,
+     "updatedAt": 1796051400000
     },
     {
      "id": "cal_4",
      "title": "National Sock Day",
-     "date": "2026-12-29",
+     "date": "2026-12-30",
      "time": "",
      "end": "",
      "type": "other",
      "notes": "",
      "done": false,
-     "createdAt": 1795965000000,
-     "updatedAt": 1795965000000
+     "createdAt": 1796051400000,
+     "updatedAt": 1796051400000
     },
     {
      "id": "cal_5",
      "title": "Feed Doughlores the sourdough",
-     "date": "2026-12-29",
+     "date": "2026-12-30",
      "time": "00:05",
      "end": "",
      "type": "reminder",
      "notes": "",
      "done": false,
-     "createdAt": 1795965000000,
-     "updatedAt": 1795965000000
+     "createdAt": 1796051400000,
+     "updatedAt": 1796051400000
     },
     {
      "id": "cal_6",
      "title": "Water the plastic plant",
-     "date": "2026-12-29",
+     "date": "2026-12-30",
      "time": "",
      "end": "",
      "type": "reminder",
      "notes": "",
      "done": false,
-     "createdAt": 1795965000000,
-     "updatedAt": 1795965000000
+     "createdAt": 1796051400000,
+     "updatedAt": 1796051400000
     },
     {
      "id": "cal_7",
      "title": "Biscuit's vet appointment",
-     "date": "2026-12-30",
+     "date": "2026-12-31",
      "time": "15:15",
      "end": "16:00",
      "type": "event",
      "notes": "Bring the small cowboy hat. She behaves better in it.",
      "done": false,
-     "createdAt": 1795965000000,
-     "updatedAt": 1795965000000
+     "createdAt": 1796051400000,
+     "updatedAt": 1796051400000
     },
     {
      "id": "cal_8",
      "title": "Midnight disco bowling",
-     "date": "2026-12-31",
+     "date": "2027-01-01",
      "time": "22:30",
      "end": "01:30",
      "type": "event",
      "notes": "",
      "done": false,
-     "createdAt": 1795965000000,
-     "updatedAt": 1795965000000
+     "createdAt": 1796051400000,
+     "updatedAt": 1796051400000
     },
     {
      "id": "cal_9",
      "title": "An event with a remarkably long title so you can check that it wraps instead of escaping the card",
-     "date": "2027-01-02",
+     "date": "2027-01-03",
      "time": "18:00",
      "end": "",
      "type": "event",
      "notes": "",
      "done": false,
-     "createdAt": 1795965000000,
-     "updatedAt": 1795965000000
+     "createdAt": 1796051400000,
+     "updatedAt": 1796051400000
     },
     {
      "id": "cal_10",
      "title": "Biscuit turns 7 (44 in cat years)",
-     "date": "2027-01-04",
+     "date": "2027-01-05",
      "time": "",
      "end": "",
      "type": "birthday",
      "notes": "",
      "done": false,
-     "createdAt": 1795965000000,
-     "updatedAt": 1795965000000
+     "createdAt": 1796051400000,
+     "updatedAt": 1796051400000
     },
     {
      "id": "cal_11",
      "title": "Return library book from 2019",
-     "date": "2027-01-06",
+     "date": "2027-01-07",
      "time": "10:00",
      "end": "",
      "type": "reminder",
      "notes": "",
      "done": false,
-     "createdAt": 1795965000000,
-     "updatedAt": 1795965000000
+     "createdAt": 1796051400000,
+     "updatedAt": 1796051400000
     },
     {
      "id": "cal_12",
      "title": "Llama yoga",
-     "date": "2027-01-09",
+     "date": "2027-01-10",
      "time": "07:00",
      "end": "08:00",
      "type": "event",
      "notes": "",
      "done": false,
-     "createdAt": 1795965000000,
-     "updatedAt": 1795965000000
+     "createdAt": 1796051400000,
+     "updatedAt": 1796051400000
     },
     {
      "id": "cal_13",
      "title": "Escape room rematch",
-     "date": "2027-01-14",
+     "date": "2027-01-15",
      "time": "19:00",
      "end": "20:00",
      "type": "event",
      "notes": "",
      "done": false,
-     "createdAt": 1795965000000,
-     "updatedAt": 1795965000000
+     "createdAt": 1796051400000,
+     "updatedAt": 1796051400000
     },
     {
      "id": "cal_14",
      "title": "Grandma's birthday (CALL HER)",
-     "date": "2027-01-21",
+     "date": "2027-01-22",
      "time": "",
      "end": "",
      "type": "birthday",
      "notes": "",
      "done": false,
-     "createdAt": 1795965000000,
-     "updatedAt": 1795965000000
+     "createdAt": 1796051400000,
+     "updatedAt": 1796051400000
     },
     {
      "id": "cal_15",
      "title": "Goose court date",
-     "date": "2027-02-05",
+     "date": "2027-02-06",
      "time": "09:00",
      "end": "",
      "type": "other",
      "notes": "",
      "done": false,
-     "createdAt": 1795965000000,
-     "updatedAt": 1795965000000
+     "createdAt": 1796051400000,
+     "updatedAt": 1796051400000
     },
     {
      "id": "cal_16",
      "title": "Regional ukulele semifinals",
-     "date": "2027-03-09",
+     "date": "2027-03-10",
      "time": "13:00",
      "end": "17:00",
      "type": "event",
      "notes": "",
      "done": false,
-     "createdAt": 1795965000000,
-     "updatedAt": 1795965000000
+     "createdAt": 1796051400000,
+     "updatedAt": 1796051400000
     },
     {
      "id": "cal_17",
      "title": "Apologize to upstairs neighbour",
-     "date": "2026-12-26",
+     "date": "2026-12-27",
      "time": "",
      "end": "",
      "type": "reminder",
      "notes": "Re: ukulele.",
      "done": false,
-     "createdAt": 1795965000000,
-     "updatedAt": 1795965000000
+     "createdAt": 1796051400000,
+     "updatedAt": 1796051400000
     },
     {
      "id": "cal_18",
      "title": "Cancel gym",
-     "date": "2026-12-20",
+     "date": "2026-12-21",
      "time": "17:00",
      "end": "",
      "type": "reminder",
      "notes": "",
      "done": false,
-     "createdAt": 1795965000000,
-     "updatedAt": 1795965000000
+     "createdAt": 1796051400000,
+     "updatedAt": 1796051400000
     },
     {
      "id": "cal_19",
      "title": "Buy cheese",
-     "date": "2026-12-24",
+     "date": "2026-12-25",
      "time": "",
      "end": "",
      "type": "reminder",
      "notes": "",
      "done": true,
-     "createdAt": 1795965000000,
-     "updatedAt": 1795965000000
+     "createdAt": 1796051400000,
+     "updatedAt": 1796051400000
     },
     {
      "id": "cal_20",
      "title": "Buy backup cheese",
-     "date": "2026-12-13",
+     "date": "2026-12-14",
      "time": "",
      "end": "",
      "type": "reminder",
      "notes": "",
      "done": true,
-     "createdAt": 1795965000000,
-     "updatedAt": 1795965000000
+     "createdAt": 1796051400000,
+     "updatedAt": 1796051400000
     },
     {
      "id": "cal_21",
@@ -3125,8 +3128,8 @@
      "type": "reminder",
      "notes": "",
      "done": false,
-     "createdAt": 1795965000000,
-     "updatedAt": 1795965000000
+     "createdAt": 1796051400000,
+     "updatedAt": 1796051400000
     },
     {
      "id": "cal_22",
@@ -3137,95 +3140,95 @@
      "type": "reminder",
      "notes": "",
      "done": false,
-     "createdAt": 1795965000000,
-     "updatedAt": 1795965000000
+     "createdAt": 1796051400000,
+     "updatedAt": 1796051400000
     },
     {
      "id": "cal_23",
      "title": "Movie night: Llamageddon",
-     "date": "2026-12-22",
+     "date": "2026-12-23",
      "time": "20:00",
      "end": "22:15",
      "type": "other",
      "notes": "",
      "done": false,
-     "createdAt": 1795965000000,
-     "updatedAt": 1795965000000
+     "createdAt": 1796051400000,
+     "updatedAt": 1796051400000
     },
     {
      "id": "cal_24",
      "title": "Dentist",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "time": "09:00",
      "end": "09:40",
      "type": "event",
      "notes": "",
      "done": false,
-     "createdAt": 1795965000000,
-     "updatedAt": 1795965000000
+     "createdAt": 1796051400000,
+     "updatedAt": 1796051400000
     },
     {
      "id": "cal_25",
      "title": "Hot dog couch delivery",
-     "date": "2026-12-08",
+     "date": "2026-12-09",
      "time": "08:00",
      "end": "17:00",
      "type": "event",
      "notes": "",
      "done": false,
-     "createdAt": 1795965000000,
-     "updatedAt": 1795965000000
+     "createdAt": 1796051400000,
+     "updatedAt": 1796051400000
     },
     {
      "id": "cal_26",
      "title": "Goose patrol",
-     "date": "2026-12-29",
+     "date": "2026-12-30",
      "time": "16:00",
      "end": "16:30",
      "type": "event",
      "notes": "Bring bread. Do not make eye contact.",
      "done": false,
-     "createdAt": 1795965000000,
-     "updatedAt": 1795965000000,
+     "createdAt": 1796051400000,
+     "updatedAt": 1796051400000,
      "cal": "own_goose"
     },
     {
      "id": "cal_27",
      "title": "Ukulele practice (windows closed)",
-     "date": "2027-01-01",
+     "date": "2027-01-02",
      "time": "18:00",
      "end": "19:00",
      "type": "event",
      "notes": "",
      "done": false,
-     "createdAt": 1795965000000,
-     "updatedAt": 1795965000000,
+     "createdAt": 1796051400000,
+     "updatedAt": 1796051400000,
      "cal": "own_uke"
     },
     {
      "id": "cal_28",
      "title": "Ukulele practice (windows closed)",
-     "date": "2027-01-08",
+     "date": "2027-01-09",
      "time": "18:00",
      "end": "19:00",
      "type": "event",
      "notes": "",
      "done": false,
-     "createdAt": 1795965000000,
-     "updatedAt": 1795965000000,
+     "createdAt": 1796051400000,
+     "updatedAt": 1796051400000,
      "cal": "own_uke"
     },
     {
      "id": "cal_29",
      "title": "Improv class (was not told in advance)",
-     "date": "2026-11-25",
+     "date": "2026-11-26",
      "time": "18:30",
      "end": "20:00",
      "type": "event",
      "notes": "",
      "done": false,
-     "createdAt": 1795965000000,
-     "updatedAt": 1795965000000
+     "createdAt": 1796051400000,
+     "updatedAt": 1796051400000
     }
    ],
    "calendars": [

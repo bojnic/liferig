@@ -37,7 +37,8 @@
     try { return (JSON.parse(localStorage.getItem(window.LiferigData.STORAGE.settings) || "{}") || {}).hideMoney === true; } catch (e) { return false; }
   }
   let hide = hideByDefault();
-  function setHide(on) { hide = !!on; renderHome(); }
+  // Only this card changes, so the page stays where it is
+  function setHide(on) { hide = !!on; renderSpendingCard(); renderDebtCard(); renderEye(); layoutCards(); }
   window.Liferig.hideMoney = setHide;
   const m0 = (v) => (hide ? HIDDEN : money0(v));
 
@@ -191,10 +192,10 @@
     const grid = document.querySelector(".home-grid");
     if (!grid) return;
     const cards = Array.from(grid.querySelectorAll("[data-home-card]"));
-    Array.from(document.querySelectorAll("#nav button[data-page]")).forEach((btn) => {
-      const card = cards.find((c) => c.dataset.homeCard === btn.dataset.page);
-      if (card) grid.appendChild(card); // appendChild moves the existing node
-    });
+    const wanted = Array.from(document.querySelectorAll("#nav button[data-page]")).map((btn) => cards.find((c) => c.dataset.homeCard === btn.dataset.page)).filter(Boolean);
+    // Moving a card takes it off the page for a moment, which loses the scroll position and focus
+    if (cards.filter((c) => wanted.includes(c)).every((c, i) => c === wanted[i])) return;
+    wanted.forEach((card) => grid.appendChild(card)); // appendChild moves the existing node
   }
 
   function renderCalendarCard() {
@@ -254,7 +255,7 @@
   });
   document.addEventListener("liferig:datachange", renderHome);
   $("home-sp-open").addEventListener("click", () => window.Liferig.navigate("spending"));
-  $("home-debt-open").addEventListener("click", () => window.Liferig.openFinances("debt"));
+  $("home-tx-add").addEventListener("click", () => window.Liferig.addTransaction());
   document.addEventListener("liferig:resume", (e) => { if (e.detail.home) hide = hideByDefault(); renderHome(); });
 
   document.addEventListener("liferig:pagechange", (e) => {
