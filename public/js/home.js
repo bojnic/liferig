@@ -41,14 +41,22 @@
   window.Liferig.hideMoney = setHide;
   const m0 = (v) => (hide ? HIDDEN : money0(v));
 
+  // A word on how it's going, in the corner of a section
+  function setFlag(id, tone, text) {
+    $(id).hidden = !text || hide;
+    $(id).textContent = text;
+    $(id).className = "home-flag " + tone;
+  }
+
   function renderSpendingCard() {
     const sp = window.Liferig.getSpendingSummary(), plan = sp.plan;
     $("home-sp-month").textContent = sp.monthLabel;
+    setFlag("home-sp-flag", "", "");
     $("home-sp-empty").hidden = sp.hasAny;
     $("home-sp-body").hidden = !sp.hasAny;
     if (!sp.hasAny) return;
     const budget = plan.extra > 0, over = plan.left < 0, main = $("home-sp-left"), bar = $("home-sp-bar");
-    $("home-sp-label").textContent = !budget ? "Spent this month" : over && !hide ? "Over budget by" : "Left to spend";
+    $("home-sp-label").textContent = !budget ? "Spent this month" : over && !hide ? "Over by" : "Left to spend";
     main.textContent = m0(budget ? Math.abs(plan.left) : sp.spent);
     main.classList.toggle("val-neg", budget && over && !hide);
     $("home-sp-barwrap").hidden = !budget;
@@ -58,8 +66,11 @@
       bar.style.width = Math.max(0, Math.min(100, pct)).toFixed(1) + "%";
       if (over) bar.classList.add("over");
       else if (pct >= 75) bar.classList.add("warn");
+      if (over) setFlag("home-sp-flag", "bad", "Over budget");
+      else if (pct >= 75) setFlag("home-sp-flag", "warn", "Almost spent");
+      else setFlag("home-sp-flag", "good", "On track");
     } else bar.style.width = "0%";
-    $("home-sp-budget").textContent = !budget ? "Set a budget in Ledger to see what\u2019s left." : "of " + m0(plan.extra) + ", after bills and debt";
+    $("home-sp-budget").textContent = !budget ? "Set a budget in Ledger to see what\u2019s left." : "Your budget is " + m0(plan.extra) + " after bills and debt.";
     $("home-sp-spent").textContent = m0(sp.spent);
     $("home-sp-income").textContent = m0(sp.income);
     setSigned($("home-sp-net"), hide ? 0 : sp.net, hide ? HIDDEN : signed0(sp.net));
@@ -76,24 +87,26 @@
     $("home-debt").hidden = !on;
     if (!on) return;
     const d = window.Liferig.getDebtSummary(), main = $("home-debt-main");
-    const say = (label, value, date, interest) => {
+    const say = (label, value, date) => {
       $("home-debt-headline-label").textContent = label;
       main.textContent = value;
       $("home-debt-date").textContent = hide ? "" : date;
-      $("home-debt-interest").textContent = hide ? "" : interest;
     };
+    setFlag("home-debt-flag", "", "");
     $("home-debt-empty").hidden = d.count > 0;
     $("home-debt-body").hidden = !d.count;
     if (!d.count) return;
     main.classList.remove("val-neg", "val-warn");
     $("home-debt-total").textContent = m0(d.totalDebt);
     $("home-debt-payment").textContent = !d.planCount ? "\u2014" : hide ? HIDDEN : money0(d.budget) + "/mo";
-    if (!d.planCount) say("Total debt", m0(d.totalDebt), "No debts in the payoff plan.", "");
+    $("home-debt-interest").textContent = !d.planCount || !d.finished ? "\u2014" : m0(d.totalInterest);
+    if (!d.planCount) say("Total debt", m0(d.totalDebt), "No debts in the payoff plan.");
     else if (d.finished) {
-      say("Debt-free in", hide ? HIDDEN : d.timeLabel, d.missed.length ? "Misses the payoff date for " + d.missed.join(", ") + "." : "Debt-free by " + d.dateLabel + ".", "Total interest " + money0(d.totalInterest) + " with the " + d.strategy + " plan.");
+      say("Debt-free in", hide ? HIDDEN : d.timeLabel, d.missed.length ? "Misses the payoff date for " + d.missed.join(", ") + "." : "Debt-free by " + d.dateLabel + " with the " + d.strategy + " plan.");
       if (d.missed.length && !hide) main.classList.add("val-warn");
+      setFlag("home-debt-flag", d.missed.length ? "warn" : "good", d.missed.length ? "Behind" : "On track");
     } else {
-      say("Payoff plan", hide ? HIDDEN : "Not on track", "These payments are too low to clear the debt within 50 years.", "Raise the minimums or add an extra monthly payment.");
+      say("Payoff plan", hide ? HIDDEN : "Not on track", "These payments are too low to clear the debt within 50 years. Raise the minimums or add an extra monthly payment.");
       if (!hide) main.classList.add("val-warn");
     }
   }
@@ -121,8 +134,21 @@
   // Cards keep the height their own content needs, and sit in two columns. Each card
   // spans its height in 1px grid rows so the next card can rise under the shorter column.
   const grid = document.querySelector(".home-grid");
+  // Buttons share a row if they fit. If not, the ones on the left stack beside the one
+  // that opens the page, and if that is too wide as well, they all stack on the right.
+  function fitButtons() {
+    grid.querySelectorAll(".home-card-foot").forEach((foot) => {
+      if (!foot.offsetParent) return;
+      foot.classList.remove("pair", "stack");
+      const wide = (b) => Math.ceil(b.getBoundingClientRect().width), gap = parseFloat(getComputedStyle(foot).columnGap) || 0;
+      const acts = Array.from(foot.querySelectorAll(".home-acts .btn"), wide), open = wide(foot.querySelector(".home-open")) + gap;
+      if (acts.reduce((sum, w) => sum + w + gap, 0) - gap + open <= foot.clientWidth) return;
+      foot.classList.add(acts.length > 1 && Math.max(...acts) + open <= foot.clientWidth ? "pair" : "stack");
+    });
+  }
   function layoutCards() {
     if (!grid) return;
+    fitButtons();
     const gap = parseFloat(getComputedStyle(grid).getPropertyValue("--home-row-gap")) || 30;
     Array.from(grid.querySelectorAll(".home-card")).forEach((card) => {
       if (!card.offsetParent) return; // its module is turned off
@@ -137,6 +163,7 @@
     Array.from(grid.querySelectorAll(".home-card")).forEach((c) => watch.observe(c));
   }
   window.addEventListener("resize", layoutCards);
+  if (document.fonts) document.fonts.ready.then(layoutCards);
   const rowHtml = (attrs, dot, title, sub) => '<button type="button" ' + attrs + '><span class="cal-dot ' + dot + '"></span><div class="cal-row-main">' +
     '<div class="cal-row-title">' + esc(title) + '</div><div class="cal-row-sub">' + esc(sub) + "</div></div></button>";
 

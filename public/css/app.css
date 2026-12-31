@@ -837,24 +837,40 @@ main .editor { padding: 16px; border-radius: 10px; text-align: left; white-space
 .home-rem.late .cal-row-title, .home-rem.late .cal-row-sub, .home-due.late { color: var(--danger); }
 .home-rem.late .cal-dot { background: var(--danger); }
 .home-line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; margin-bottom: 10px; }
+/* Ledger: a block for each question, with the answer first and what's behind it below */
+.home-panel { container-type: inline-size; padding: 0 14px 14px; border-radius: 10px; background: var(--block); box-shadow: inset 0 1px 0 var(--shine), 0 3px 0 var(--side); }
+.home-panel + .home-panel { margin-top: 14px; }
+.home-panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 10px; margin: 0 -14px 10px; padding: 6px 14px; border-radius: 10px 10px 0 0; background: color-mix(in srgb, var(--frame) 34%, var(--surface)); box-shadow: inset 0 1px 0 var(--shine); }
+.home-panel-head h3 { font-size: .9rem; }
+.home-flag { padding: 1px 9px; border-radius: 99px; background: var(--surface); color: var(--c); font-size: .76rem; font-weight: 700; white-space: nowrap; }
+.home-flag.good { --c: var(--success); } .home-flag.warn { --c: var(--warning); } .home-flag.bad { --c: var(--danger); }
+.home-panel .progress { margin: 6px 0; }
+.home-ledger .home-metric { font-size: 2.1rem; }
+.home-facts { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 6px; align-items: end; margin-top: 12px; }
+.home-sum { grid-template-columns: repeat(5, auto); }
+.home-sum > span { font-weight: 700; color: var(--text-muted); }
+/* Too narrow for three across: one figure a line, so no number is split */
+@container (max-width: 17rem) {
+  .home-facts { grid-template-columns: minmax(0, 1fr); }
+  .home-facts > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 10px; }
+  .home-facts > span { display: none; }
+}
 /* On phones the shape turns on its side: wider than tall, with a slimmer picture.
    Ledger leaves out the extra lines about the month there. */
 @media (max-width: 700px) {
   .home-grid .card-art { aspect-ratio: 340 / 56; margin-bottom: 10px; }
-  .home-grid .home-card-foot { padding-top: 10px; }
+  .home-grid .home-card-foot { padding-top: 14px; }
   .wk-items.home-day .tg-pill { padding: 6px 10px; }
   .home-list > .cal-row { padding: 5px 10px; }
   .home-line { margin-bottom: 6px; }
   #home-sp-count { display: none; }
-  #home-sp-body { display: grid; grid-template-columns: 1fr auto; align-items: baseline; }
-  #home-sp-body > .home-budget, #home-sp-body > .home-pair { grid-column: 1 / -1; margin-top: 6px; }
-  #home-fin .home-metric { font-size: 1.6rem; margin: 0; }
+  .home-top-line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; }
+  .home-ledger .home-metric { font-size: 1.7rem; }
+  .home-panel { padding: 0 11px 11px; }
+  .home-panel-head { margin: 0 -11px 8px; padding: 5px 11px; }
 }
 .home-ledger .home-card-tag { margin-left: auto; }
 .home-ledger .home-card-head { align-items: center; flex-wrap: nowrap; }
-.home-ledger .home-metric { font-size: 2.1rem; }
-.home-pair.home-trio { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.home-split { margin: 18px 0; }
 .home-lines { margin-top: 12px; font-size: .85rem; }
 .home-lines div { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; }
 .home-lines span { color: var(--text-muted); }
@@ -895,19 +911,18 @@ main .editor { padding: 16px; border-radius: 10px; text-align: left; white-space
 .home-metric.val-warn { color: var(--warning); }
 .home-note { font-size: .8rem; color: var(--text-muted); margin-top: 2px; }
 .home-note strong { color: var(--text); }
-.home-note-gap { margin-top: 12px; }
-.home-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
 .home-pair-value { font-size: .95rem; font-weight: 600; margin-top: 1px; overflow-wrap: anywhere; }
 .home-pair-value.val-pos { color: var(--success); }
 .home-pair-value.val-neg { color: var(--danger); }
-.home-budget { margin-top: 14px; }
-.home-budget .progress { margin-bottom: 6px; }
-.home-card-foot { margin-top: auto; padding-top: 16px; }
-.home-card-foot .btn { width: 100%; }
+/* fitButtons in home.js picks the layout: one row, .pair or .stack */
+.home-card-foot { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin-top: auto; padding-top: 18px; }
+.home-acts { display: flex; flex-wrap: wrap; gap: 10px; }
+.home-card-foot.pair .home-acts { flex-flow: column; }
+.home-card-foot.stack, .home-card-foot.stack .home-acts { flex-flow: column; align-items: stretch; }
+.home-card-foot.stack { align-self: flex-end; max-width: 100%; }
+.home-card-foot.stack .home-open { margin-left: 0; }
 .home-due { text-align: left; font-size: .9rem; font-weight: 600; }
 .home-jr-note { font-size: .9rem; color: var(--text); margin-top: 0; }
-.home-journal-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.home-card-foot.home-journal-actions .btn { width: auto; }
 .home-card-foot .home-open { margin-left: auto; }
 
 /* ---------- Journal ---------- */

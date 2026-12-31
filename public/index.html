@@ -89,8 +89,10 @@
           <div id="home-cal-empty" class="home-note home-jr-note">Nothing scheduled.</div>
           <div class="wk-items home-day" id="home-cal-list" hidden></div>
           <div class="home-note home-count" id="home-cal-count" hidden></div>
-          <div class="home-card-foot home-journal-actions">
-            <button type="button" class="btn small" id="home-cal-new">New event</button>
+          <div class="home-card-foot">
+            <div class="home-acts">
+              <button type="button" class="btn small" id="home-cal-new">New event</button>
+            </div>
             <button type="button" class="btn secondary small home-open" id="home-cal-open">Open Calendar</button>
           </div>
         </section>
@@ -107,9 +109,11 @@
             <button type="button" class="link-btn home-due" id="home-jr-due" hidden></button>
           </div>
           <div class="home-list" id="home-jr-list" hidden></div>
-          <div class="home-card-foot home-journal-actions">
-            <button type="button" class="btn small" id="home-jr-new">New entry</button>
-            <button type="button" class="btn small" id="home-jr-note-new">New note</button>
+          <div class="home-card-foot">
+            <div class="home-acts">
+              <button type="button" class="btn small" id="home-jr-new">New entry</button>
+              <button type="button" class="btn small" id="home-jr-note-new">New note</button>
+            </div>
             <button type="button" class="btn secondary small home-open" id="home-jr-open">Open Daybook</button>
           </div>
         </section>
@@ -124,37 +128,46 @@
             </button>
           </div>
           <svg class="card-art art-skyline" viewBox="0 0 340 92" preserveAspectRatio="xMidYMin slice" aria-hidden="true" focusable="false"><rect class="a-sky" x="0" y="0" width="340" height="92"/><g class="art-night art-star"><circle cx="24" cy="14" r="1.2"/><circle cx="104" cy="10" r="1.2"/><circle cx="128" cy="22" r="1.2"/><circle cx="210" cy="12" r="1.2"/><circle cx="244" cy="24" r="1.2"/><circle cx="326" cy="14" r="1.2"/></g><circle class="art-day brand-sun" cx="66" cy="24" r="14"/><g class="art-night"><circle class="brand-moon" cx="66" cy="24" r="14"/><g class="brand-crater"><circle cx="61.1" cy="21.2" r="3.36"/><circle cx="70.9" cy="28.9" r="2.8"/><circle cx="69.5" cy="17.7" r="1.82"/></g></g><path class="a-back" d="M-4 50h30V92h-30zM28 36h22V92h-22zM92 32h26V92h-26zM120 46h18V92h-18zM142 24h26V92h-26zM178 40h20V92h-20zM200 30h28V92h-28zM238 46h18V92h-18zM258 34h26V92h-26zM288 22h24V92h-24zM316 42h28V92h-28z"/><path class="a-back" d="M298 22L300 8L302 22z"/><path class="a-front" d="M6 60h24V92h-24zM36 48h28V92h-28zM70 64h20V92h-20zM98 50h28V92h-28zM132 60h18V92h-18zM156 34h32V92h-32zM194 58h22V92h-22zM222 46h30V92h-30zM258 63h20V92h-20zM284 42h28V92h-28zM318 58h26V92h-26z"/><path class="a-front" d="M162 34L172 24L182 34zM171 26L172 6L173 26zM36 48L50 41L64 48zM284 42V37H300V42z"/><path class="a-win" d="M10 65h3v3.500h-3zM16 65h3v3.500h-3zM16 72h3v3.500h-3zM22 72h3v3.500h-3zM58 53h3v3.500h-3zM40 60h3v3.500h-3zM46 60h3v3.500h-3zM52 60h3v3.500h-3zM46 67h3v3.500h-3zM52 67h3v3.500h-3zM58 67h3v3.500h-3zM40 74h3v3.500h-3zM74 76h3v3.500h-3zM80 76h3v3.500h-3zM108 55h3v3.500h-3zM114 55h3v3.500h-3zM120 55h3v3.500h-3zM102 62h3v3.500h-3zM102 69h3v3.500h-3zM108 69h3v3.500h-3zM114 69h3v3.500h-3zM120 69h3v3.500h-3zM114 76h3v3.500h-3zM120 76h3v3.500h-3zM136 72h3v3.500h-3zM142 72h3v3.500h-3zM160 39h3v3.500h-3zM166 39h3v3.500h-3zM160 46h3v3.500h-3zM166 46h3v3.500h-3zM172 46h3v3.500h-3zM178 46h3v3.500h-3zM178 53h3v3.500h-3zM160 60h3v3.500h-3zM166 60h3v3.500h-3zM172 60h3v3.500h-3zM166 67h3v3.500h-3zM172 67h3v3.500h-3zM178 67h3v3.500h-3zM160 74h3v3.500h-3zM198 63h3v3.500h-3zM204 63h3v3.500h-3zM204 70h3v3.500h-3zM210 70h3v3.500h-3zM198 77h3v3.500h-3zM204 77h3v3.500h-3zM226 51h3v3.500h-3zM232 51h3v3.500h-3zM238 51h3v3.500h-3zM244 51h3v3.500h-3zM244 58h3v3.500h-3zM226 65h3v3.500h-3zM232 65h3v3.500h-3zM238 65h3v3.500h-3zM232 72h3v3.500h-3zM238 72h3v3.500h-3zM244 72h3v3.500h-3zM268 68h3v3.500h-3zM262 75h3v3.500h-3zM268 75h3v3.500h-3zM288 47h3v3.500h-3zM294 47h3v3.500h-3zM300 47h3v3.500h-3zM306 47h3v3.500h-3zM306 54h3v3.500h-3zM288 61h3v3.500h-3zM294 61h3v3.500h-3zM300 61h3v3.500h-3zM294 68h3v3.500h-3zM300 68h3v3.500h-3zM306 68h3v3.500h-3zM288 75h3v3.500h-3zM322 63h3v3.500h-3zM322 70h3v3.500h-3zM328 70h3v3.500h-3zM334 70h3v3.500h-3zM322 77h3v3.500h-3z"/><path class="a-base" d="M0 84Q90 79 170 83T340 82V92H0z"/><path class="a-base" transform="translate(1.568 61.838) scale(0.064)" d="M256 96L302 190L276 190L322 260L286 260L338 330L273 330L273 392L239 392L239 330L174 330L226 260L190 260L236 190L210 190Z"/><path class="a-base" transform="translate(18.757 70.784) scale(0.044)" d="M256 96L302 190L276 190L322 260L286 260L338 330L273 330L273 392L239 392L239 330L174 330L226 260L190 260L236 190L210 190Z"/><path class="a-base" transform="translate(73.297 64.486) scale(0.057)" d="M256 96L302 190L276 190L322 260L286 260L338 330L273 330L273 392L239 392L239 330L174 330L226 260L190 260L236 190L210 190Z"/><path class="a-base" transform="translate(137.892 68.459) scale(0.047)" d="M256 96L302 190L276 190L322 260L286 260L338 330L273 330L273 392L239 392L239 330L174 330L226 260L190 260L236 190L210 190Z"/><path class="a-base" transform="translate(196.432 63.162) scale(0.061)" d="M256 96L302 190L276 190L322 260L286 260L338 330L273 330L273 392L239 392L239 330L174 330L226 260L190 260L236 190L210 190Z"/><path class="a-base" transform="translate(263.027 67.135) scale(0.051)" d="M256 96L302 190L276 190L322 260L286 260L338 330L273 330L273 392L239 392L239 330L174 330L226 260L190 260L236 190L210 190Z"/><path class="a-base" transform="translate(304.703 60.514) scale(0.068)" d="M256 96L302 190L276 190L322 260L286 260L338 330L273 330L273 392L239 392L239 330L174 330L226 260L190 260L236 190L210 190Z"/></svg>
-          <div id="home-sp-empty" class="mini-empty" hidden>No transactions yet.</div>
-          <div id="home-sp-body" hidden>
-            <div class="home-metric-label" id="home-sp-label">Left to spend</div>
-            <div class="home-metric" id="home-sp-left">—</div>
-            <div class="home-budget">
+          <div class="home-panel">
+            <div class="home-panel-head"><h3>This month</h3><span class="home-flag" id="home-sp-flag" hidden></span></div>
+            <div id="home-sp-empty" class="mini-empty" hidden>No transactions yet.</div>
+            <div id="home-sp-body" hidden>
+              <div class="home-top-line">
+                <div class="home-metric-label" id="home-sp-label">Left to spend</div>
+                <div class="home-metric" id="home-sp-left">—</div>
+              </div>
               <div class="progress" id="home-sp-barwrap"><div class="progress-fill" id="home-sp-bar"></div></div>
               <div class="home-note" id="home-sp-budget"></div>
+              <div class="home-facts home-sum">
+                <div><div class="stat-label">Income</div><div class="home-pair-value" id="home-sp-income">—</div></div>
+                <span aria-hidden="true">−</span>
+                <div><div class="stat-label">Spent</div><div class="home-pair-value" id="home-sp-spent">—</div></div>
+                <span aria-hidden="true">=</span>
+                <div><div class="stat-label">Net</div><div class="home-pair-value" id="home-sp-net">—</div></div>
+              </div>
+              <div class="home-lines" id="home-sp-count"></div>
             </div>
-            <div class="home-pair home-trio">
-              <div><div class="stat-label">Spent</div><div class="home-pair-value" id="home-sp-spent">—</div></div>
-              <div><div class="stat-label">Income</div><div class="home-pair-value" id="home-sp-income">—</div></div>
-              <div><div class="stat-label">Net</div><div class="home-pair-value" id="home-sp-net">—</div></div>
+          </div>
+          <div class="home-panel" id="home-debt" hidden>
+            <div class="home-panel-head"><h3>Debt payoff</h3><span class="home-flag" id="home-debt-flag" hidden></span></div>
+            <div id="home-debt-empty" class="mini-empty" hidden>No debts yet.</div>
+            <div id="home-debt-body" hidden>
+              <div class="home-top-line">
+                <div class="home-metric-label" id="home-debt-headline-label">Debt-free in</div>
+                <div class="home-metric" id="home-debt-main">—</div>
+              </div>
+              <div class="home-note" id="home-debt-date"></div>
+              <div class="home-facts">
+                <div><div class="stat-label">Total debt</div><div class="home-pair-value" id="home-debt-total">—</div></div>
+                <div><div class="stat-label">Payment</div><div class="home-pair-value" id="home-debt-payment">—</div></div>
+                <div><div class="stat-label">Interest left</div><div class="home-pair-value" id="home-debt-interest">—</div></div>
+              </div>
             </div>
-            <div class="home-lines" id="home-sp-count"></div>
           </div>
-          <div id="home-debt" hidden>
-          <div class="home-split"></div>
-          <div id="home-debt-empty" class="mini-empty" hidden>No debts yet.</div>
-          <div id="home-debt-body" hidden>
-            <div class="home-metric-label" id="home-debt-headline-label">Debt-free in</div>
-            <div class="home-metric" id="home-debt-main">—</div>
-            <div class="home-note" id="home-debt-date"></div>
-            <div class="home-pair">
-              <div><div class="stat-label">Total debt</div><div class="home-pair-value" id="home-debt-total">—</div></div>
-              <div><div class="stat-label">Monthly payment</div><div class="home-pair-value" id="home-debt-payment">—</div></div>
+          <div class="home-card-foot">
+            <div class="home-acts">
+              <button type="button" class="btn small" id="home-tx-add">Add transaction</button>
             </div>
-            <div class="home-note home-note-gap" id="home-debt-interest"></div>
-          </div>
-          </div>
-          <div class="home-card-foot home-journal-actions">
-            <button type="button" class="btn small" id="home-tx-add">Add transaction</button>
             <button type="button" class="btn secondary small home-open" id="home-sp-open">Open Ledger</button>
           </div>
         </section>
