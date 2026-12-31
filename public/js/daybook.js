@@ -233,7 +233,8 @@
     ["jr-view-seg", "jr-chips", "jr-summary", "jr-combine", "jr-groups", "jr-empty"].forEach((id) => { if (rem) $(id).hidden = true; });
     $("rem-view").hidden = !rem;
     if (rem) { $("jr-new-btn").textContent = "New reminder"; renderReminders(); return; }
-    ["jr-summary", "jr-groups"].forEach((id) => { $(id).hidden = false; });
+    els.groups.hidden = false;
+    els.summary.hidden = note; // notes are counted under the list instead
     $("jr-new-btn").textContent = note ? "New note" : todaysEntry() ? "Today\u2019s entry" : "New entry";
     $("jr-view-seg").hidden = note;
     $("jr-empty-title").textContent = note ? "No notes yet" : "No entries yet";
@@ -241,7 +242,7 @@
     const mine = active(shownEntries()), total = ofKind().length;
     const ws = weekStartTs(Date.now());
     const thisWeek = mine.filter((e) => e.createdAt >= ws).length;
-    els.summary.textContent = !total ? "" : note ? mine.length + (mine.length === 1 ? " note" : " notes") : pluralEntries(mine.length) + (thisWeek ? " \u00b7 " + thisWeek + " this week" : "");
+    els.summary.textContent = !total ? "" : pluralEntries(mine.length) + (thisWeek ? " \u00b7 " + thisWeek + " this week" : "");
     els.empty.hidden = total > 0;
     renderCombine();
     if (!total) { els.groups.innerHTML = ""; return; }
@@ -268,7 +269,7 @@
         (g.label ? '<div class="jr-group-head"><h3 class="jr-group-title">' + esc(g.label) + '</h3></div>' : "") +
         '<div class="jr-items">' + items + '</div>' +
       '</section>';
-    }).join("") + (old.length ? '<details class="jr-archive"' + (open ? " open" : "") + '><summary>Archive (' + old.length + ')</summary><div class="jr-items">' + old.map(itemHtml).join("") + '</div></details>' : "");
+    }).join("") + (note ? '<div class="jr-summary">' + mine.length + (mine.length === 1 ? " note" : " notes") + "</div>" : "") + (old.length ? '<details class="jr-archive"' + (open ? " open" : "") + '><summary>Archive (' + old.length + ')</summary><div class="jr-items">' + old.map(itemHtml).join("") + '</div></details>' : "");
   }
 
   // ---------- one journal entry a day ----------

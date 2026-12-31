@@ -921,6 +921,8 @@ main .editor { padding: 16px; border-radius: 10px; text-align: left; white-space
 .jr-view-seg .seg-btn { flex: 1 0 20%; min-width: auto; }
 .jr-summary { font-size: .82rem; color: var(--text-muted); margin-bottom: 14px; min-height: 1.1em; }
 .jr-groups { display: flex; flex-direction: column; gap: 20px; }
+.jr-groups > .jr-summary { margin: -4px 2px 0; }
+.jr-groups > .jr-summary + .jr-archive { margin-top: -18px; }
 .jr-group-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 8px; padding: 0 2px; }
 .jr-group-title { font-size: .8rem; font-weight: 700; color: var(--text-muted); }
 .jr-group-count { font-size: .8rem; color: var(--text-muted); white-space: nowrap; }
