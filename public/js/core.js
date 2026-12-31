@@ -97,7 +97,7 @@
 
   const els = {
     name: $("set-name"),
-    theme: $("set-theme"), fontsize: $("set-fontsize"), motion: $("set-motion"), bold: $("set-bold"), art: $("set-art"),
+    theme: $("set-theme"), fontsize: $("set-fontsize"), motion: $("set-motion"), bold: $("set-bold"), boldNotes: $("set-bold-notes"), art: $("set-art"),
     currency: $("set-currency"),
     home: $("set-home"), hide: $("set-hide"),
     week: $("set-week")
@@ -128,6 +128,7 @@
     els.fontsize.value = s.fontsize;
     els.motion.checked = s.motion;
     els.bold.checked = s.bold === true;
+    els.boldNotes.checked = s.boldNotes === true;
     els.art.checked = s.cardArt !== false;
     els.currency.value = s.currency;
     els.home.value = String(homeHours(s));
@@ -144,6 +145,7 @@
   function apply(s) {
     window.liferigTheme.set(s.theme);
     window.liferigText(s);
+    els.boldNotes.disabled = s.bold !== true; // it keeps its setting for next time
     document.body.style.setProperty("transition", s.motion ? "none" : "");
     const style = document.getElementById("motion-style") || (() => {
       const el = document.createElement("style");
@@ -161,7 +163,7 @@
       name: els.name.value.trim(),
       theme: els.theme.value, themeSet: true,
       fontsize: els.fontsize.value, fontsizeSet: els.fontsize.value !== "auto",
-      motion: els.motion.checked, bold: els.bold.checked, cardArt: els.art.checked,
+      motion: els.motion.checked, bold: els.bold.checked, boldNotes: els.boldNotes.checked, cardArt: els.art.checked,
       currency: els.currency.value,
       homeAfter: Number(els.home.value), hideMoney: els.hide.checked,
       weekStart: Number(els.week.value)

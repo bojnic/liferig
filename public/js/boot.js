@@ -24,6 +24,7 @@ window.liferigTheme = (function () {
     var size = textSize(s);
     if (size === "auto") root.style.removeProperty("--font-size"); else root.style.setProperty("--font-size", size);
     root.classList.toggle("bold-text", s.bold === true);
+    root.classList.toggle("bold-notes", s.bold === true && s.boldNotes === true);
     root.classList.toggle("no-card-art", s.cardArt === false);
   };
   try { window.liferigText(JSON.parse(localStorage.getItem(window.LiferigData.STORAGE.settings) || "{}") || {}); } catch (e) {}

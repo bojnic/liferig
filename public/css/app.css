@@ -327,6 +327,8 @@ h1 { font-size: 1.6rem; }
   padding: 10px 0;
 }
 .row label { font-weight: 500; }
+.row:has(input:disabled) { opacity: .5; }
+.row:has(input:disabled) .toggle input { cursor: not-allowed; }
 .row .hint { font-size: .8rem; color: var(--text-muted); }
 
 input[type="text"], input[type="email"], input[type="number"], input[type="date"], input[type="time"], select, textarea {
@@ -1252,8 +1254,14 @@ main:has(#jr-editor-view:not([hidden])):has(#page-journal:not([hidden])) { paddi
 /* Accessibility: bold text, with stronger grey */
 .bold-text { --text-muted: #404040; }
 .bold-text[data-theme="dark"] { --text-muted: #D6D6D6; }
-.bold-text body, .bold-text body * { font-weight: 700 !important; }
-.bold-text h1, .bold-text h2, .bold-text h3, .bold-text .stat-value, .bold-text .home-metric { font-weight: 800 !important; }
+.bold-text body, .bold-text body :not(.jr-text, .jr-text *) { font-weight: 700 !important; }
+.bold-text :is(h1, h2, h3):not(.jr-text *), .bold-text .stat-value, .bold-text .home-metric { font-weight: 800 !important; }
+/* What people write keeps its own weight, so their bold words still stand out and the
+   editor's B button can tell them apart. The second setting makes the letters heavier
+   through the font instead of font-weight, which the editor would read as bold. */
+.bold-text .jr-text { font-weight: 400; }
+.bold-notes .jr-text { font-variation-settings: "wght" 620; }
+.bold-notes .jr-text :is(strong, b, h2, h3) { font-variation-settings: "wght" 800; }
 
 /* ---------- The rig ----------
    A card is a solid plate and everything is mounted on it, like keys on a keyboard.
