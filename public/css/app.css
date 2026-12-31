@@ -838,15 +838,14 @@ main .editor { padding: 16px; border-radius: 10px; text-align: left; white-space
 .home-rem.late .cal-dot { background: var(--danger); }
 .home-line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; margin-bottom: 10px; }
 /* On phones the shape turns on its side: wider than tall, with a slimmer picture.
-   Ledger shows only the month there; debts are one tap away. */
+   Ledger leaves out the extra lines about the month there. */
 @media (max-width: 700px) {
   .home-grid .card-art { aspect-ratio: 340 / 56; margin-bottom: 10px; }
   .home-grid .home-card-foot { padding-top: 10px; }
   .wk-items.home-day .tg-pill { padding: 6px 10px; }
   .home-list > .cal-row { padding: 5px 10px; }
   .home-line { margin-bottom: 6px; }
-  #home-sp-count, #home-debt-date, #home-debt-interest, #home-debt-body .home-pair,
-  #home-sp-body:not([hidden]) ~ :is(.home-split, #home-debt-empty, #home-debt-body) { display: none; }
+  #home-sp-count { display: none; }
   #home-sp-body { display: grid; grid-template-columns: 1fr auto; align-items: baseline; }
   #home-sp-body > .home-budget, #home-sp-body > .home-pair { grid-column: 1 / -1; margin-top: 6px; }
   #home-fin .home-metric { font-size: 1.6rem; margin: 0; }

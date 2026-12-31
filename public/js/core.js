@@ -91,7 +91,7 @@
   const defaults = {
     name: "",
     theme: "system", fontsize: "auto", motion: false, cardArt: true,
-    currency: DEFAULT_CURRENCY, homeAfter: 12, hideMoney: false, weekStart: DEFAULT_WEEK_START
+    currency: DEFAULT_CURRENCY, homeAfter: 12, hideMoney: false, homeDebt: false, weekStart: DEFAULT_WEEK_START
   };
   const homeHours = (s) => { const h = Math.round(Number(s.homeAfter)); return h >= 1 && h <= 12 ? h : 12; };
 
@@ -99,7 +99,7 @@
     name: $("set-name"),
     theme: $("set-theme"), fontsize: $("set-fontsize"), motion: $("set-motion"), bold: $("set-bold"), boldNotes: $("set-bold-notes"), art: $("set-art"),
     currency: $("set-currency"),
-    home: $("set-home"), hide: $("set-hide"),
+    home: $("set-home"), hide: $("set-hide"), debt: $("set-home-debt"),
     week: $("set-week")
   };
 
@@ -133,6 +133,7 @@
     els.currency.value = s.currency;
     els.home.value = String(homeHours(s));
     els.hide.checked = s.hideMoney === true;
+    els.debt.checked = s.homeDebt === true;
     if (WEEK_STARTS.indexOf(s.weekStart) < 0) s.weekStart = DEFAULT_WEEK_START;
     els.week.value = String(s.weekStart);
     apply(s);
@@ -165,7 +166,7 @@
       fontsize: els.fontsize.value, fontsizeSet: els.fontsize.value !== "auto",
       motion: els.motion.checked, bold: els.bold.checked, boldNotes: els.boldNotes.checked, cardArt: els.art.checked,
       currency: els.currency.value,
-      homeAfter: Number(els.home.value), hideMoney: els.hide.checked,
+      homeAfter: Number(els.home.value), hideMoney: els.hide.checked, homeDebt: els.debt.checked,
       weekStart: Number(els.week.value)
     };
   }

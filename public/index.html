@@ -139,6 +139,7 @@
             </div>
             <div class="home-lines" id="home-sp-count"></div>
           </div>
+          <div id="home-debt" hidden>
           <div class="home-split"></div>
           <div id="home-debt-empty" class="mini-empty" hidden>No debts yet.</div>
           <div id="home-debt-body" hidden>
@@ -150,6 +151,7 @@
               <div><div class="stat-label">Monthly payment</div><div class="home-pair-value" id="home-debt-payment">—</div></div>
             </div>
             <div class="home-note home-note-gap" id="home-debt-interest"></div>
+          </div>
           </div>
           <div class="home-card-foot home-journal-actions">
             <button type="button" class="btn small" id="home-tx-add">Add transaction</button>
@@ -902,6 +904,13 @@
             <div class="payoff-meta">Each time the app opens. The eye on the card shows them.</div>
           </div>
           <span class="toggle"><input type="checkbox" id="set-hide"><span class="track"></span><span class="thumb"></span></span>
+        </div>
+        <div class="row">
+          <div>
+            <label for="set-home-debt">Show debt overview</label>
+            <div class="payoff-meta">Your payoff date and total debt, on the Ledger card.</div>
+          </div>
+          <span class="toggle"><input type="checkbox" id="set-home-debt"><span class="track"></span><span class="thumb"></span></span>
         </div>
       </div>
 

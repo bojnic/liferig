@@ -22,10 +22,11 @@
     else if (value < 0) el.classList.add("val-neg");
   }
 
+  function settings() {
+    try { return JSON.parse(localStorage.getItem(window.LiferigData.STORAGE.settings) || "{}") || {}; } catch (e) { return {}; }
+  }
   function renderGreeting() {
-    let s = {};
-    try { s = JSON.parse(localStorage.getItem(window.LiferigData.STORAGE.settings) || "{}") || {}; } catch (e) {}
-    const name = String(s.name || "").trim();
+    const name = String(settings().name || "").trim();
     $("home-sub").textContent = name;
     $("home-sub").hidden = !name;
   }
@@ -33,9 +34,7 @@
   // The eye hides every amount on the card. It resets to your Settings choice
   // each time the app is opened.
   const HIDDEN = "\u2022\u2022\u2022\u2022";
-  function hideByDefault() {
-    try { return (JSON.parse(localStorage.getItem(window.LiferigData.STORAGE.settings) || "{}") || {}).hideMoney === true; } catch (e) { return false; }
-  }
+  const hideByDefault = () => settings().hideMoney === true;
   let hide = hideByDefault();
   // Only this card changes, so the page stays where it is
   function setHide(on) { hide = !!on; renderSpendingCard(); renderDebtCard(); renderEye(); layoutCards(); }
@@ -71,7 +70,11 @@
     $("home-sp-count").innerHTML = lines.map((l) => "<div><span>" + l[0] + "</span><strong>" + esc(l[1]) + "</strong></div>").join("");
   }
 
+  // Shown only if it's switched on in Settings
   function renderDebtCard() {
+    const on = settings().homeDebt === true;
+    $("home-debt").hidden = !on;
+    if (!on) return;
     const d = window.Liferig.getDebtSummary(), main = $("home-debt-main");
     const say = (label, value, date, interest) => {
       $("home-debt-headline-label").textContent = label;
