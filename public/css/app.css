@@ -253,9 +253,9 @@ button.nav-reorderable.dragging .nav-drag { cursor: grabbing; color: var(--accen
 [data-off~="calendar"] [data-mod="calendar"], [data-off~="journal"] [data-mod="journal"], [data-off~="spending"] [data-mod="spending"] { display: none; }
 
 /* ---------- Main ---------- */
-main { flex: 1; padding: 32px 40px; max-width: 920px; min-width: 0; }
-h1 { font-size: 1.6rem; margin-bottom: 4px; }
-.subtitle { color: var(--text-muted); }
+main { flex: 1; padding: 8px 40px; max-width: 920px; min-width: 0; }
+h1 { font-size: 1.6rem; }
+.subtitle { color: var(--text-muted); margin-bottom: 8px; }
 /* On big screens every page starts beside the sidebar and is the same width: two cards
    across, including on Home. */
 /* Card grid: cards are one column (.half) or the full width, and cards that share a
@@ -267,7 +267,7 @@ h1 { font-size: 1.6rem; margin-bottom: 4px; }
 .card-grid > .half:nth-last-child(1 of .half:not([hidden])):nth-child(odd of .half:not([hidden])) { grid-column: 1 / -1; }
 @media (min-width: 701px) { .half .row input:not([type="checkbox"]), .half .row select { width: 48%; min-width: 0; flex: none; } }
 /* Every page header is the same height. Home's can have a name under its title. */
-.home-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: calc(3.9rem + 4px); margin-bottom: 20px; }
+.home-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: calc(3.9rem + 4px); margin-bottom: 2px; }
 .home-top .btn { flex-shrink: 0; }
 .home-top > h1 { margin-bottom: 0; }
 /* With large text the button drops below instead of leaving the screen */
@@ -1214,7 +1214,7 @@ main:has(#jr-editor-view:not([hidden])):has(#page-journal:not([hidden])) { paddi
   .nav-backdrop.show { opacity: 1; pointer-events: auto; }
   body.nav-open { overflow: hidden; }
 
-  main { padding: 20px; touch-action: pan-y pinch-zoom; }
+  main { padding: 0px 20px; touch-action: pan-y pinch-zoom; }
   .row { flex-direction: column; align-items: flex-start; }
   input[type="text"], input[type="email"], input[type="number"], input[type="date"], input[type="time"], select, textarea { width: 100%; min-width: 0; }
   .section { padding: 13px 11px; }
