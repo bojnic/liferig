@@ -1,7 +1,7 @@
 {
  "app": "liferig",
  "formatVersion": 1,
- "exportedAt": "2026-12-31T22:32:17.164Z",
+ "exportedAt": "2026-12-31T23:15:46.495Z",
  "data": {
   "settings": {
    "name": "Pat Placeholder",
@@ -2852,7 +2852,7 @@
      "body": "<div># Lemon plan</div><div>- Sell **forty** lemons</div><div>- Keep one</div><div><br></div><div>• Name it</div>",
      "createdAt": 1797999000000,
      "updatedAt": 1797999000000,
-     "sub": "Format Markdown tidies this one up"
+     "sub": "Format text tidies this one up"
     },
     {
      "id": "jr_24",

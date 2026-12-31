@@ -278,7 +278,11 @@
     <div id="page-journal" hidden>
       <div class="home-top">
         <h1>Daybook</h1>
-        <button type="button" class="btn" id="jr-new-btn">New entry</button>
+        <div class="home-top-acts">
+          <button type="button" class="btn secondary" id="jr-import" aria-label="Import .md or .txt files">Import</button>
+          <button type="button" class="btn" id="jr-new-btn">New entry</button>
+        </div>
+        <input type="file" id="jr-import-file" multiple hidden accept=".md,.markdown,.txt,text/markdown,text/plain,application/octet-stream">
       </div>
 
       <!-- List view -->
@@ -292,6 +296,15 @@
         </div>
         <div class="section" id="jr-card">
         <h2 class="tab-strip" id="jr-head">Journal</h2>
+        <section class="editor jr-import" id="jr-import-box" aria-labelledby="jr-import-title" hidden>
+          <h2 id="jr-import-title">Import</h2>
+          <ul id="jr-import-files" tabindex="0" aria-label="Files"></ul>
+          <div class="editor-actions">
+            <button type="button" class="btn" id="jr-import-go">Import</button>
+            <button type="button" class="btn secondary" id="jr-import-cancel">Cancel</button>
+          </div>
+        </section>
+        <div class="callout info jr-formatted jr-imported" id="jr-imported" role="status" hidden><span id="jr-imported-text"></span> <button type="button" class="btn secondary small" id="jr-import-undo">Undo</button></div>
         <div class="segmented jr-view-seg" id="jr-view-seg" role="group" aria-label="Group entries by">
           <button type="button" class="seg-btn" data-jrview="all" aria-pressed="false">All</button>
           <button type="button" class="seg-btn active" data-jrview="weeks" aria-pressed="true">Weeks</button>
@@ -339,14 +352,14 @@
           <h2 class="jr-read-title" id="jr-read-title"></h2>
           <div class="jr-editor-meta" id="jr-read-meta"></div>
           <p class="jr-sub" id="jr-read-sub" hidden></p>
-          <div class="callout info jr-formatted" id="jr-formatted" hidden><span>Markdown turned into formatting.</span> <button type="button" class="btn secondary small" id="jr-format-undo">Undo</button></div>
+          <div class="callout info jr-formatted" id="jr-formatted" hidden><span>Text formatted.</span> <button type="button" class="btn secondary small" id="jr-format-undo">Undo</button></div>
           <div class="jr-text" id="jr-read-body"></div>
           <div class="jr-editor-foot">
             <span class="jr-word-count" id="jr-read-words"></span>
             <div class="actions wrap">
               <button type="button" class="btn secondary small" id="jr-pin-all" aria-pressed="false" hidden>Pin to top</button>
               <button type="button" class="btn secondary small" id="jr-pin-cat" aria-pressed="false" hidden></button>
-              <button type="button" class="btn secondary small" id="jr-format" hidden>Format Markdown</button>
+              <button type="button" class="btn secondary small" id="jr-format" hidden>Format text</button>
               <button type="button" class="btn secondary small" id="jr-export">Export</button>
               <button type="button" class="btn secondary small" id="jr-archive">Archive</button>
               <button type="button" class="btn secondary small" id="jr-delete">Delete</button>

@@ -6,7 +6,10 @@
    - fromHtml(html)  the sanitizer's HTML -> Markdown
    - tidy(html, {paste})  one clean spelling of the sanitizer's HTML
    - format(html)    converts Markdown typed into an entry, keeping its formatting
+   - formatText(html)  "Format text": the same, plus lists typed with other dashes,
+                     extra blank lines and spaces at the ends of lines
    - exportFile(entry, category)  the name and text of an entry's .md file
+   - importFile(name, text)  the parts of an entry, read from a .md or .txt file
 
    It only knows the tags the sanitizer allows, never writes attributes, and its
    HTML still goes through the sanitizer before it is shown or saved.
@@ -521,7 +524,7 @@
   // ---------- convert Markdown that was typed or pasted as text ----------
   // Formatting that is already there is set aside as \u0001number\u0002 while the text
   // around it is read, then put back.
-  function format(html) {
+  function format(html, wide) {
     const kept = [], restore = (s, f) => s.replace(/\u0001(\d+)\u0002/g, (all, n) => f(kept[n]));
     const ctx = { hits: 0, keepIndent: true, code: (s) => restore(s, (k) => k.text) };
     const put = (s) => restore(s, (k) => k.html);
@@ -548,7 +551,7 @@
         }
         if (isFence(t) && !(t.includes("\n") && fenceEnd(t.split("\n"), 0) > 0)) fence = !fence && texts.slice(i + 1).some((x) => /^\s*(`{3,}|~{3,})\s*$/m.test(x));
       });
-      const out = put(join(blocks(lines2(s), ctx)));
+      const out = put(join(blocks(wide ? dashLists(lines2(s)) : lines2(s), ctx)));
       return ctx.hits > was ? out : group.map((g) => g.raw).join("");
     };
     const lines2 = (s) => s.split("\n"); // the set-aside marks must survive
@@ -576,6 +579,58 @@
     return { html: ctx.hits ? out : String(html || ""), hits: ctx.hits };
   }
 
+  // ---------- "Format text" ----------
+  // Lists typed as "\u2013 milk", "\u00b7 milk" or "-milk". There have to be two in a row, and
+  // "-5 degrees" or "-$5" is a number, not a list.
+  const DASH = /^([ \t\u00a0]*)(?:([\u2013\u2014\u00b7])(?:[ \t\u00a0]+(?=\S)|(?=[^\s\d\p{Sc}.\u2013\u2014\u00b7]))|(-)(?=[^\s\d\p{Sc}.>-]))/u;
+  function dashLists(all) {
+    const out = all.slice(), typed = all.map((l) => DASH.exec(l));
+    const mark = (i) => (typed[i] ? typed[i][2] || "-" : /^[ \t\u00a0]*-[ \t\u00a0]+\S/.test(all[i]) ? "-" : "");
+    for (let i = 0; i < all.length;) {
+      const end = fenceEnd(all, i), m = mark(i);
+      if (end > 0) { i = end + 1; continue; }
+      const run = [i++];
+      if (!m) continue;
+      for (; i < all.length && (blank(all[i]) || mark(i) === m); i++) if (!blank(all[i])) run.push(i);
+      if (run.length > 1) run.forEach((n) => { if (typed[n]) out[n] = typed[n][1] + "- " + all[n].slice(typed[n][0].length); });
+    }
+    return out;
+  }
+  // No spaces at the ends of lines, and no more than one blank line in a row. Code is left alone.
+  function trimLine(kids) {
+    while (kids.length) {
+      const last = kids[kids.length - 1];
+      if (isText(last)) { if ((kids[kids.length - 1] = last.replace(/[ \t\u00a0]+$/, ""))) return; }
+      else { if (!MARK[last.tag]) return; trimLine(last.kids); if (last.kids.length) return; }
+      kids.pop();
+    }
+  }
+  function neaten(node) {
+    const out = [];
+    let blanks = 0, empty = true; // is there nothing on this line yet?
+    node.kids.flatMap((k) => (isText(k) ? k.split(/(\n)/).filter(Boolean) : [k])).forEach((k) => {
+      const box = hasBlock(k), line = box && /^(p|div)$/.test(k.tag) && !k.kids.some(hasBlock);
+      if (k === "\n" || k.tag === "br" || (line && !/\S/.test(textOf(k)))) {
+        if (box || !empty) trimLine(out);
+        if (box || empty) blanks++;
+        if (blanks < 2) out.push(k);
+        empty = true;
+        return;
+      }
+      if (box) { trimLine(out); if (k.tag !== "pre" && k.tag !== "hr") neaten(k); empty = true; blanks = 0; }
+      else if (k.tag === "code" || /\S/.test(textOf(k))) { empty = false; blanks = 0; }
+      out.push(k);
+    });
+    trimLine(out);
+    node.kids = out.length || !node.kids.length ? out : [{ tag: "br", kids: [] }];
+  }
+  function formatText(html) {
+    const was = String(html || ""), made = format(was, true), top = tree(made.html), before = top.kids.map(serial).join("");
+    neaten(top);
+    const after = top.kids.map(serial).join(""), changed = made.hits > 0 || after !== before;
+    return { html: changed ? after : was, changed: changed };
+  }
+
   // ---------- one entry as a file ----------
   // A quoted value: a title can hold colons, quotes or a line of dashes
   const quoted = (v) => JSON.stringify(String(v == null ? "" : v)).replace(/[\u007f-\u009f\u2028\u2029\ufeff]/g, (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
@@ -592,6 +647,34 @@
     return { name: fileName(e.title, e.createdAt), text: "---\n" + head.join("\n") + "\n---\n" + (body ? "\n" + body + "\n" : "") };
   }
 
-  root.LiferigMarkdown = Object.freeze({ parse: parse, toHtml: (s) => parse(s).html, fromHtml: fromHtml, tidy: tidy, format: format, exportFile: exportFile, showAddress: showAddress, sameAddress: sameAddress });
+  // Reads a file back. A .txt file stays exactly as it was written. The lines at the top of a
+  // .md file are only taken as details if they are all ones we write, so nothing from
+  // another app's file goes missing. Dates are 0 when the file doesn't give any.
+  const DETAILS = { title: 1, subtitle: 1, category: 1, pin: 1, created: 1, updated: 1 };
+  function details(all) {
+    const end = /^---\s*$/.test(all[0]) ? all.findIndex((l, i) => i && /^---\s*$/.test(l)) : -1, found = {};
+    if (end < 2) return null;
+    for (const l of all.slice(1, end)) {
+      const m = /^([a-z]+):[ \t]*(.*?)[ \t]*$/.exec(l);
+      if (!m || !Object.prototype.hasOwnProperty.call(DETAILS, m[1])) return null;
+      let v = m[2];
+      if (/^".*"$/.test(v)) { try { v = String(JSON.parse(v)); } catch (e) { return null; } }
+      found[m[1]] = v;
+    }
+    return { found: found, rest: all.slice(end + 1).join("\n") };
+  }
+  function importFile(name, text) {
+    const all = lines(String(text).replace(/^\ufeff/, "")), md = !/\.txt$/i.test(name), head = md ? details(all) : null, d = head ? head.found : {};
+    // A date with no time is that day here, not in Greenwich
+    const time = (v) => { const t = Date.parse(/^\d{4}-\d\d-\d\d$/.test(v || "") ? v + "T12:00" : v || ""); return t > 0 ? t : 0; };
+    if (!md && all.length > 1 && !all[all.length - 1]) all.pop(); // the new line that ends a file
+    return {
+      title: d.title === undefined ? String(name).replace(/\.(md|markdown|txt)$/i, "") : d.title,
+      sub: d.subtitle || "", category: d.category || "", pin: d.pin || "", createdAt: time(d.created), updatedAt: time(d.updated),
+      html: md ? parse(head ? head.rest : all.join("\n")).html : all.map((l) => "<div>" + (esc(l) || "<br>") + "</div>").join("")
+    };
+  }
+
+  root.LiferigMarkdown = Object.freeze({ parse: parse, toHtml: (s) => parse(s).html, fromHtml: fromHtml, tidy: tidy, format: format, formatText: formatText, exportFile: exportFile, importFile: importFile, showAddress: showAddress, sameAddress: sameAddress });
   if (typeof module === "object" && module.exports) module.exports = root.LiferigMarkdown;
 })(typeof window !== "undefined" ? window : globalThis);

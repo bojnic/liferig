@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
-const { parse, toHtml, fromHtml, tidy, format, exportFile } = require("../public/js/markdown.js");
+const { parse, toHtml, fromHtml, tidy, format, formatText, exportFile, importFile } = require("../public/js/markdown.js");
 const { makeSample } = require("../public/js/sample-data.js");
 
 const each = (cases) => { for (const [md, html] of cases) assert.equal(toHtml(md), html, JSON.stringify(md)); };
@@ -140,6 +140,56 @@ test("format converts typed Markdown and keeps what is already formatted", () =>
   for (const html of ["", "<p>plain</p>", "text<div>more</div>", "<ul><li>a</li></ul>", "<pre>- a\n**b**</pre>", "<p><code>**a**</code></p>", "<p>2 * 3 * 4</p>"]) assert.deepEqual(format(html), { html, hits: 0 });
   const once = format("<p># a</p><p>- b **c**</p>").html;
   assert.equal(format(once).hits, 0);
+});
+
+test("format text also takes other dashes, blank lines and stray spaces", () => {
+  const go = (html, want) => { const r = formatText(html); assert.equal(r.html, want, html); assert.equal(r.changed, true); assert.deepEqual(formatText(want), { html: want, changed: false }, "twice: " + html); };
+  go("<div>\u2013 a</div><div>\u2013 b</div>", "<ul><li>a</li><li>b</li></ul>");
+  go("<p>\u00b7a</p><p>\u00b7b</p>", "<ul><li>a</li><li>b</li></ul>");
+  go("List<div>-milk</div><div>-<strong>eggs</strong></div>", "<p>List</p><ul><li>milk</li><li><strong>eggs</strong></li></ul>");
+  go("<div>- a</div><div>-b</div>", "<ul><li>a</li><li>b</li></ul>");
+  go("<div>a</div><div><br></div><div><br></div><div><br></div><div>b</div>", "<div>a</div><div><br></div><div>b</div>");
+  go("a<br><br><br><br>b", "a<br><br>b");
+  go("<p>a\n\n\nb</p>", "<p>a\n\nb</p>");
+  go("<p>a <strong>b </strong> </p><p>c&nbsp;<br>d</p>", "<p>a <strong>b</strong></p><p>c<br>d</p>");
+  go("<ul><li>a </li><li> </li></ul>", "<ul><li>a</li><li><br></li></ul>");
+  for (const html of ["", "<p>plain</p>", "<div>\u2013 just one</div>", "<div>-5 degrees</div><div>-3 degrees</div>", "<div>-$5 tea</div><div>-$3 bun</div>", "<div>\u20135</div><div>\u20133</div>", "<div>-&gt; a</div><div>-&gt; b</div>",
+    "<pre>-a \n\n\n\n-b </pre>", "<p>Groceries:</p><p>MILK</p>", "<p><strong>a</strong> <em>b</em></p>", "a<br><br>b", "<p>  indented</p>", "<hr><p><br></p>"]) assert.deepEqual(formatText(html), { html, changed: false });
+  assert.equal(formatText("<div>```</div><div>-a</div><div><br></div><div><br></div><div>-b</div><div>```</div>").html, "<pre>-a\n\n\n-b</pre>");
+  // Words never go missing, and a second go finds nothing new
+  const bits = ["<div>", "</div>", "<br>", "<p>", "</p>", "\u2013 ", "-", "a", "b ", " ", "<strong>", "</strong>", "\n", "&nbsp;", "<ul><li>", "</li></ul>", "<h2>c</h2>", "\u00b7"];
+  for (let i = 0, n = 11; i < 4000; i++) {
+    let s = "";
+    for (let k = 0; k < 16; k++) { n = (n * 48271) % 2147483647; s += bits[n % bits.length]; }
+    const words = (h) => h.replace(/<[^>]*>|&nbsp;/g, "").replace(/[^abc]/g, ""), once = formatText(s).html;
+    assert.equal(words(once), words(s), s);
+    assert.equal(formatText(formatText(once).html).changed, false, s);
+  }
+});
+
+test("importing an exported file gives the same entry back", () => {
+  const e = { title: "---\nx: \"1\" \\ #", sub: "a: b", body: "<h2>T</h2><p>a <strong>b</strong></p><hr><ul><li>x</li></ul>", pin: "cat", createdAt: Date.UTC(2027, 0, 2, 3), updatedAt: Date.UTC(2027, 0, 3) };
+  assert.deepEqual(importFile("x.md", exportFile(e, "Bad: ideas").text), { title: e.title, sub: e.sub, category: "Bad: ideas", pin: "cat", createdAt: e.createdAt, updatedAt: e.updatedAt, html: e.body });
+  assert.equal(importFile("2027-01-02.md", exportFile({ ...e, title: "" }, "").text).title, "");
+  for (const s of makeSample(new Date(2027, 0, 5)).data.journal.entries.filter((x) => !x.body.includes("\u2022"))) assert.equal(importFile("x.md", exportFile(s, "").text).html, tidy(s.body), s.title);
+});
+
+test("other .md files keep everything", () => {
+  const got = importFile("My note.md", "\ufeff# Hi\r\n\r\n- a\r\n");
+  assert.deepEqual(got, { title: "My note", sub: "", category: "", pin: "", createdAt: 0, updatedAt: 0, html: "<h2>Hi</h2><ul><li>a</li></ul>" });
+  assert.match(importFile("a.md", "---\ntitle: A\ntags: [x]\n---\nHi").html, /tags: \[x\]/);
+  assert.equal(importFile("a.md", "---\nnot details\n---").html, "<hr><p>not details</p><hr>");
+  const own = importFile("a.md", "---\ntitle: My day\ncreated: 2027-01-02\nupdated: nonsense\n---\nHi");
+  assert.equal(own.title, "My day");
+  assert.equal(new Date(own.createdAt).getDate(), 2);
+  assert.equal(own.updatedAt, 0);
+  assert.equal(importFile("a.md", "<script>x</script>").html, "<p>&lt;script&gt;x&lt;/script&gt;</p>");
+});
+
+test(".txt files stay as they were written", () => {
+  assert.equal(importFile("List.v2.TXT", "# not a heading\r\n- a  b\n\n\n**c** <b>\n").html, "<div># not a heading</div><div>- a  b</div><div><br></div><div><br></div><div>**c** &lt;b&gt;</div>");
+  assert.equal(importFile("List.v2.TXT", "a").title, "List.v2");
+  assert.equal(importFile("a.txt", "---\ntitle: x\n---").title, "a");
 });
 
 test("an exported file has safe front matter and a safe name", () => {

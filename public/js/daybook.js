@@ -4,6 +4,7 @@
      bold/italic/underline/strikethrough, lists, quotes, code, dividers
    - Markdown (see markdown.js) can be pasted, typed at the start of a
      line, converted in an old entry, and exported. Entries stay HTML
+   - .md and .txt files can be imported as new entries or notes
    - List views: one scrollable list, or grouped by week,
      month or year (weeks start on the day set in Settings).
      Groups fold; only the current one starts open
@@ -257,6 +258,7 @@
       if (on) $("jr-head").textContent = b.textContent;
     });
     renderCats();
+    renderImported();
     const rem = state.kind === "reminder";
     ["jr-view-seg", "jr-chips", "jr-summary", "jr-combine", "jr-groups", "jr-empty"].forEach((id) => { if (rem) $(id).hidden = true; });
     $("rem-view").hidden = !rem;
@@ -418,7 +420,7 @@
     window.scrollTo(0, 0);
   }
   function showListView() {
-    closeRemForm();
+    closeRemForm(); closeImport();
     window.Liferig.closeSub(leaveEditor);
     window.Liferig.closeSub(showListView);
     flushEditor();
@@ -449,18 +451,19 @@
     $("jr-pin-cat").textContent = (e.pin === "cat" ? "Pinned in " : "Pin in ") + cat;
     $("jr-pin-cat").setAttribute("aria-pressed", String(e.pin === "cat"));
     $("jr-archive").textContent = e.archived ? "Move out of archive" : "Archive";
-    $("jr-format").hidden = !markdown.format(e.body).hits;
+    $("jr-format").hidden = !plainTextOf(e.body);
     const undo = beforeFormat && beforeFormat.id === e.id && beforeFormat.after === e.body;
     if (!undo) beforeFormat = null;
     $("jr-formatted").hidden = !undo;
     setDeleteArmed(false);
   }
-  // Turns Markdown that was typed or pasted as text into formatting, for this entry only and
-  // only when asked. It can be undone until the entry changes or you leave it.
+  // Turns typed Markdown and lists into formatting and tidies the spacing, for this entry only
+  // and only when asked. It can be undone until the entry changes or you leave it.
   let beforeFormat = null;
   function formatEntry() {
-    const e = state.entries.find((x) => x.id === reading), body = e && sanitizeJournalHtml(markdown.format(e.body).html);
-    if (!e || body === e.body) return;
+    const e = state.entries.find((x) => x.id === reading), made = e && markdown.formatText(e.body), body = e && sanitizeJournalHtml(made.html);
+    if (!e) return;
+    if (!made.changed || body === e.body) { toast("Nothing to format"); return; }
     beforeFormat = { id: e.id, body: e.body, updatedAt: e.updatedAt, after: body };
     e.body = body; e.updatedAt = Date.now();
     const ok = save();
@@ -487,10 +490,106 @@
   $("jr-format").addEventListener("click", formatEntry);
   $("jr-format-undo").addEventListener("click", undoFormat);
   $("jr-export").addEventListener("click", exportEntry);
+  // ---------- import .md and .txt files ----------
+  // Files are read on the device, shown first, and always added as new entries
+  const importWord = (n, kind) => (kind === "note" ? window.Liferig.plural(n, "note") : pluralEntries(n));
+  let importing = null, imported = null, importRun = 0;
+  async function readImport(f) {
+    if (!/\.(md|markdown|txt)$/i.test(f.name)) return { name: f.name, problem: "Not a .md or .txt file" };
+    if (f.size > 1024 * 1024) return { name: f.name, problem: "Too big (over 1 MB)" };
+    let text = "";
+    try {
+      const bytes = new Uint8Array(await f.arrayBuffer()), wide = bytes[0] === 255 && bytes[1] === 254 ? "utf-16le" : bytes[0] === 254 && bytes[1] === 255 ? "utf-16be" : "";
+      try { text = new TextDecoder(wide || "utf-8", { fatal: true }).decode(bytes); }
+      catch (e) { text = new TextDecoder("windows-1252").decode(bytes); } // older Windows files
+    } catch (e) { return { name: f.name, problem: "Could not be read" }; }
+    if (/[\u0000-\u0008\u000e-\u001a\u001c-\u001f]/.test(text)) return { name: f.name, problem: "Not a text file" };
+    if (!text.trim()) return { name: f.name, problem: "Empty" };
+    const part = markdown.importFile(f.name, text), when = f.lastModified > 0 ? f.lastModified : Date.now();
+    part.createdAt = part.createdAt || when;
+    part.updatedAt = Math.max(part.createdAt, part.updatedAt || part.createdAt);
+    part.title = part.title.replace(/\s+/g, " ").trim().slice(0, 120);
+    part.category = part.category.replace(/\s+/g, " ").trim().slice(0, 30);
+    return { name: f.name, part: part };
+  }
+  async function previewImport(files) {
+    const kind = state.kind, run = ++importRun, list = await Promise.all(files.map(readImport));
+    if (run !== importRun || state.kind !== kind || els.listView.hidden) return; // you went somewhere else
+    const good = list.filter((x) => x.part), n = good.length;
+    importing = { kind: kind, parts: good.map((x) => x.part) };
+    $("jr-import-title").textContent = n ? "Import " + importWord(n, kind) + "?" : "Nothing to import";
+    $("jr-import-files").innerHTML = list.map((x) => "<li><strong>" + esc(x.name) + "</strong><span>" + esc(x.problem ? "Skipped: " + x.problem
+      : [x.part.title && x.part.title !== x.name.replace(/\.[^.]+$/, "") ? x.part.title : "", formatEntryDate(x.part.createdAt), x.part.category].filter(Boolean).join(" \u00b7 ")) + "</span></li>").join("");
+    $("jr-import-go").hidden = !n;
+    $("jr-import-cancel").textContent = n ? "Cancel" : "Close";
+    if ($("jr-import-box").hidden) window.Liferig.openSub(closeImport);
+    $("jr-import-box").hidden = false;
+    $("jr-import-box").scrollIntoView({ block: "nearest" });
+    $(n ? "jr-import-go" : "jr-import-cancel").focus();
+  }
+  function closeImport() {
+    importRun++; importing = null;
+    if ($("jr-import-box").hidden) return;
+    window.Liferig.closeSub(closeImport);
+    $("jr-import-box").hidden = true;
+  }
+  function runImport() {
+    if (!importing) return;
+    const kind = importing.kind, note = kind === "note", entries = state.entries, cats = state.cats, added = [];
+    state.cats = cats.slice();
+    const made = importing.parts.map((p) => {
+      let cat = p.category && state.cats.find((c) => c.name.toLowerCase() === p.category.toLowerCase());
+      if (p.category && !cat && state.cats.length < 50) { cat = { id: "cat_" + uid(), name: p.category }; state.cats.push(cat); added.push(cat.id); }
+      const sub = cleanSub(p.sub);
+      return {
+        id: "jr_" + uid(), kind: kind, archived: false, cat: cat ? cat.id : "", pin: note && (p.pin === "all" || (p.pin === "cat" && cat)) ? p.pin : "",
+        title: p.title, sub: note ? sub : "",
+        body: sanitizeJournalHtml((sub && !note ? "<p><em>" + esc(sub) + "</em></p>" : "") + p.html), // journal entries have no subtitle
+        createdAt: p.createdAt, updatedAt: p.updatedAt
+      };
+    });
+    state.entries = entries.concat(made);
+    closeImport();
+    if (!save()) {
+      state.entries = entries; state.cats = cats;
+      save(); renderJournalList();
+      toast("Not enough storage. Nothing was imported.", true);
+      return;
+    }
+    imported = { kind: kind, ids: made.map((e) => e.id), cats: added, after: JSON.stringify(made) };
+    catFilter = "all";
+    renderJournalList();
+    $("jr-import-undo").focus();
+  }
+  // Undo is there until you change one of the imported entries or leave Daybook
+  const importedNow = () => state.entries.filter((e) => imported.ids.indexOf(e.id) >= 0);
+  function renderImported() {
+    if (imported && JSON.stringify(importedNow()) !== imported.after) imported = null;
+    $("jr-import").hidden = state.kind === "reminder";
+    $("jr-imported").hidden = !imported || imported.kind !== state.kind;
+    if (imported) $("jr-imported-text").textContent = "Imported " + importWord(imported.ids.length, imported.kind) + ".";
+  }
+  function undoImport() {
+    if (!imported) return;
+    const was = imported;
+    imported = null;
+    state.entries = state.entries.filter((e) => was.ids.indexOf(e.id) < 0);
+    state.cats = state.cats.filter((c) => was.cats.indexOf(c.id) < 0 || state.entries.some((e) => e.cat === c.id));
+    save(); renderJournalList();
+    $("jr-import").focus();
+    toast("Import undone");
+  }
+  $("jr-import").addEventListener("click", () => { $("jr-import-file").value = ""; $("jr-import-file").click(); });
+  $("jr-import-file").addEventListener("change", () => { const files = Array.from($("jr-import-file").files || []); if (files.length) previewImport(files); });
+  $("jr-import-go").addEventListener("click", runImport);
+  $("jr-import-cancel").addEventListener("click", () => { closeImport(); $("jr-import").focus(); });
+  $("jr-import-undo").addEventListener("click", undoImport);
+
   // Saved entries open to read. Edit switches to writing.
   function openEntry(id) {
     const e = state.entries.find((x) => x.id === id);
     if (!e) return;
+    closeImport();
     if (state.kind !== e.kind) state.kind = e.kind;
     if (els.readView.hidden) window.Liferig.openSub(showListView);
     reading = e.id;
@@ -498,6 +597,7 @@
     show("readView");
   }
   function startWriting(e) {
+    closeImport();
     clearTimeout(editor.timer);
     editor.id = e ? e.id : null; editor.createdAt = e ? e.createdAt : Date.now(); editor.dirty = false;
     els.title.value = e ? e.title : "";
@@ -1020,7 +1120,7 @@
   document.querySelector(".jr-kinds").addEventListener("click", (e) => {
     const b = e.target.closest("[data-jrkind]");
     if (!b || b.dataset.jrkind === state.kind) return;
-    closeRemForm();
+    closeRemForm(); closeImport();
     state.kind = b.dataset.jrkind; catFilter = "all";
     save(); renderJournalList();
   });
@@ -1084,7 +1184,7 @@
   // Leaving the Journal page flushes any pending autosave; entering shows the list
   document.addEventListener("liferig:pagechange", (e) => {
     const page = e.detail && e.detail.page;
-    if (page !== "journal") folds.clear();
+    if (page !== "journal") { folds.clear(); closeImport(); imported = null; }
     if (page === "journal") showListView();
     else flushEditor();
   });
@@ -1098,6 +1198,7 @@
     editor.id = null;
     editor.dirty = false;
     setDeleteArmed(false);
+    closeImport(); imported = null;
     load();
     reading = null; catFilter = "all";
     els.editorView.hidden = true;

@@ -1046,6 +1046,10 @@ main:has(#jr-editor-view:not([hidden])):has(#page-journal:not([hidden])) { paddi
 .jr-text > :first-child { margin-top: 0; }
 .jr-formatted { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 14px 0 0; }
 .jr-formatted[hidden] { display: none; }
+.jr-imported, .jr-import { margin: 0 0 14px; }
+.jr-import ul { list-style: none; margin: 0 0 14px; padding: 0; max-height: 45vh; overflow-y: auto; }
+.jr-import li { padding: 8px 0; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.jr-import li span { display: block; font-size: .85rem; color: var(--text-muted); }
 .jr-editor-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
 .jr-word-count { font-size: .82rem; color: var(--text-muted); }
 

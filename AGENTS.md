@@ -71,8 +71,8 @@ LifeRig is one page with no build step. `public/index.html` loads `liferig-data.
 3. **`debt-math.js`:** pure simulation helpers on `Liferig.debtMath`. Keep free of DOM code.
 4. **`debts.js`:** debts, strategies, payoff plan, minimum-payment baseline.
 5. **`ledger.js`:** overview, transactions, accounts, bills, budget, CSV import, summary getters.
-6. **`markdown.js`:** Markdown to HTML and back, "Format Markdown", and exported `.md` files, on `LiferigMarkdown`. Pure; keep free of DOM code.
-7. **`daybook.js`:** journal entries, notes, rich-text editor, sanitizer, copy and paste, categories, reminders UI.
+6. **`markdown.js`:** Markdown to HTML and back, "Format text", and reading and writing entry files (`.md`, `.txt`), on `LiferigMarkdown`. Pure; keep free of DOM code.
+7. **`daybook.js`:** journal entries, notes, rich-text editor, sanitizer, copy and paste, importing `.md` and `.txt` files, categories, reminders UI.
 8. **`calendar.js`:** month, week, and day views, event editor, upcoming list, read-only overlays from Daybook and Ledger.
 9. **`home.js`:** read-only cards driven by the modules' `get*Summary()` getters.
 10. **`sample-data.js`:** the made-up test data, dated from today. Pure; also used by `scripts/make-sample-data.mjs`.
@@ -95,7 +95,7 @@ Update all three, or `npm test` fails: the reference in `index.html`, `FILES` in
 - Share data between modules through `Liferig` getters and events. Do not reach into another module's private state or duplicate its math.
 - Events: `liferig:currencychange`, `pagechange`, `tabchange`, `datachange`, `orderchange`, and `resume` (all with the `liferig:` prefix).
 - Escape all user text with `Liferig.esc` or build it through DOM APIs. Journal HTML must go through `sanitizeJournalHtml` before storing or rendering. Pasted content may keep its formatting: LifeRig's own clipboard format (`application/x-liferig`, or the older `application/x-lifeos`), then HTML with real structure, then Markdown, then plain text. All of it must go through `sanitizeJournalHtml`, which strips every attribute, and pasting inside a code block stays plain text.
-- Entries are stored as HTML. Markdown is only a way in and out, and saved entries are never converted unless the user asks.
+- Entries are stored as HTML. Markdown is only a way in and out, and saved entries are never converted unless the user asks. Imported `.txt` files stay as written. Imports only ever add entries.
 - A tag the sanitizer allows also needs a style in `.jr-text`, support in `markdown.js` both ways, and a round-trip test. Note text keeps a computed font-weight of 400; tags that look bold also need a `.bold-notes` rule.
 - Do not weaken the sanitizer, clipboard safeguards, CSP, or headers to make a feature easier.
 
