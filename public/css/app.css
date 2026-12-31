@@ -1075,8 +1075,9 @@ main:has(#jr-editor-view:not([hidden])):has(#page-journal:not([hidden])) { paddi
 .wk-day strong { display: block; width: 2.1rem; margin: 2px auto 0; border-radius: 99px; font-size: 1.05rem; line-height: 2.1rem; color: var(--text); }
 .wk-row.today .wk-day strong { background: var(--sun); color: var(--on-sun); }
 .wk-items { display: flex; flex-direction: column; justify-content: center; gap: 5px; min-width: 0; }
-.wk-items .tg-pill { padding: 8px 10px; }
-.wk-items .tg-pill span { color: var(--text-muted); font-weight: 400; }
+/* The time sits on the right, and moves below the name in one piece when both don't fit */
+.wk-items .tg-pill { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; padding: 8px 10px; overflow-wrap: anywhere; }
+.wk-items .tg-pill span { flex: none; max-width: 100%; margin-left: auto; color: var(--text-muted); font-weight: 400; text-align: right; }
 
 .cal-weekdays { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-bottom: 4px; }
 .cal-weekdays span { text-align: center; font-size: .76rem; font-weight: 700; color: var(--text-muted); }
