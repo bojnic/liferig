@@ -830,31 +830,7 @@
 
       <div class="card-grid">
       <div class="section half">
-        <h2>Profile</h2>
-        <div class="row">
-          <label for="set-name">Display name</label>
-          <input type="text" id="set-name">
-        </div>
-      </div>
-
-      <div class="section half">
-        <h2>Money</h2>
-        <div class="row">
-          <div>
-            <label for="set-currency">Currency</label>
-          </div>
-          <select id="set-currency">
-            <option value="CAD">CAD — $</option>
-            <option value="USD">USD — $</option>
-            <option value="EUR">EUR — €</option>
-            <option value="GBP">GBP — £</option>
-            <option value="RON">RON — lei</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="section half">
-        <h2>Appearance</h2>
+        <h2>Display &amp; accessibility</h2>
         <div class="row">
           <div>
             <label for="set-theme">Theme</label>
@@ -887,27 +863,33 @@
         </div>
         <div class="row">
           <div>
-            <label for="set-art">Card art</label>
-            <div class="payoff-meta">The pictures on the Home cards.</div>
-          </div>
-          <span class="toggle"><input type="checkbox" id="set-art"><span class="track"></span><span class="thumb"></span></span>
-        </div>
-        <div class="row">
-          <div>
-            <label>Reduced motion</label>
+            <label for="set-motion">Reduced motion</label>
           </div>
           <span class="toggle"><input type="checkbox" id="set-motion"><span class="track"></span><span class="thumb"></span></span>
         </div>
       </div>
 
-      <div class="section half">
+      <div class="section half" id="set-home-card">
         <h2>Home</h2>
+        <div class="row">
+          <div>
+            <label for="set-name">Display name</label>
+          </div>
+          <input type="text" id="set-name">
+        </div>
         <div class="row">
           <div>
             <label for="set-home">Go back to Home after</label>
             <div class="payoff-meta">If you've been away this long, the app opens on Home.</div>
           </div>
           <select id="set-home"><option value="1">1 hour</option><option value="2">2 hours</option><option value="3">3 hours</option><option value="4">4 hours</option><option value="5">5 hours</option><option value="6">6 hours</option><option value="7">7 hours</option><option value="8">8 hours</option><option value="9">9 hours</option><option value="10">10 hours</option><option value="11">11 hours</option><option value="12">12 hours</option></select>
+        </div>
+        <div class="row">
+          <div>
+            <label for="set-art">Card art</label>
+            <div class="payoff-meta">The pictures on the Home cards.</div>
+          </div>
+          <span class="toggle"><input type="checkbox" id="set-art"><span class="track"></span><span class="thumb"></span></span>
         </div>
         <div class="row">
           <div>
@@ -918,8 +900,38 @@
         </div>
       </div>
 
-      <div class="section half">
-        <h2>Accounts</h2>
+      <!-- One card per module: data-set-card="<page name>". They follow the side menu order (see core.js). -->
+      <div class="section half" data-set-card="journal">
+        <h2>Daybook <span class="badge set-off">Off</span></h2>
+        <div class="row">
+          <div>
+            <label for="set-cats">Categories</label>
+            <div class="payoff-meta">For journal entries and notes. Turning them off keeps them saved.</div>
+          </div>
+          <span class="toggle"><input type="checkbox" id="set-cats"><span class="track"></span><span class="thumb"></span></span>
+        </div>
+        <div id="cats-manage">
+          <div id="cats-list"></div>
+          <div class="acc-new">
+            <input type="text" id="cats-name" maxlength="30" autocomplete="off" aria-label="New category name" placeholder="Category name">
+            <button type="button" class="btn small" id="cats-add">Add</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section half" data-set-card="spending">
+        <h2>Ledger <span class="badge set-off">Off</span></h2>
+        <div class="row">
+          <label for="set-currency">Currency</label>
+        <select id="set-currency">
+          <option value="CAD">CAD — $</option>
+          <option value="USD">USD — $</option>
+          <option value="EUR">EUR — €</option>
+          <option value="GBP">GBP — £</option>
+          <option value="RON">RON — lei</option>
+        </select>
+        </div>
+        <h3 class="set-sub">Accounts</h3>
         <div id="acc-empty" class="mini-empty">No accounts yet.</div>
         <div id="acc-list"></div>
         <div class="acc-new">
@@ -943,24 +955,8 @@
             </div>
           </div>
         </div>
-      </div>
-
-      <div class="section half">
-        <h2>Daybook</h2>
-        <div class="row">
-          <div>
-            <label for="set-cats">Categories</label>
-            <div class="payoff-meta">For journal entries and notes. Turning them off keeps them saved.</div>
-          </div>
-          <span class="toggle"><input type="checkbox" id="set-cats"><span class="track"></span><span class="thumb"></span></span>
-        </div>
-        <div id="cats-manage">
-          <div id="cats-list"></div>
-          <div class="acc-new">
-            <input type="text" id="cats-name" maxlength="30" autocomplete="off" aria-label="New category name" placeholder="Category name">
-            <button type="button" class="btn small" id="cats-add">Add</button>
-          </div>
-        </div>
+        <h3 class="set-sub">Transactions</h3>
+        <button type="button" class="btn secondary small" id="backup-csv">Export transactions (.csv)</button>
       </div>
 
       <div class="section" id="backup-section">
@@ -968,7 +964,6 @@
         <div class="backup-actions">
           <button type="button" class="btn" id="backup-export">Export backup (.json)</button>
           <button type="button" class="btn secondary" id="backup-import-btn">Import backup</button>
-          <button type="button" class="btn secondary" id="backup-csv">Export transactions (.csv)</button>
         </div>
         <input type="file" id="backup-file" accept=".json,application/json" hidden>
         <div class="backup-status" id="backup-status"></div>
@@ -982,12 +977,6 @@
             <button type="button" class="btn secondary" id="backup-cancel">Cancel</button>
           </div>
         </div>
-        <div class="backup-danger" role="group" aria-labelledby="backup-sample-title">
-          <h3 id="backup-sample-title">Test data</h3>
-          <div class="actions wrap">
-            <button type="button" class="btn secondary small" id="backup-sample">Load data</button>
-          </div>
-        </div>
         <div class="backup-danger" role="group" aria-labelledby="backup-clear-title">
           <h3 id="backup-clear-title">Clear one module</h3>
           <div class="actions wrap">
@@ -996,9 +985,10 @@
             <button type="button" class="btn secondary small" data-clear="spending">Ledger</button>
           </div>
         </div>
-        <div class="backup-danger" role="group" aria-labelledby="backup-reset-title">
-          <h3 id="backup-reset-title">Start over</h3>
+        <div class="backup-danger" role="group" aria-labelledby="backup-manage-title">
+          <h3 id="backup-manage-title">Manage data</h3>
           <div class="actions wrap">
+            <button type="button" class="btn secondary small" id="backup-sample">Load test data</button>
             <button type="button" class="btn secondary small" id="backup-reset">Reset all data</button>
             <button type="button" class="btn small danger" id="backup-reset-confirm" hidden>Delete everything?</button>
             <button type="button" class="btn secondary small" id="backup-reset-cancel" hidden>Cancel</button>

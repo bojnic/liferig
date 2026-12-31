@@ -75,9 +75,9 @@
   --frame-spending: #4B7F5F;
 }
 /* Each module has its own card color, on its page and on Home */
-#page-calendar, [data-home-card="calendar"], #nav [data-page="calendar"] { --frame: var(--frame-calendar); }
-#page-journal, [data-home-card="journal"], #nav [data-page="journal"] { --frame: var(--frame-journal); }
-#page-spending, [data-home-card="spending"], #nav [data-page="spending"] { --frame: var(--frame-spending); }
+#page-calendar, [data-home-card="calendar"], [data-set-card="calendar"], #nav [data-page="calendar"] { --frame: var(--frame-calendar); }
+#page-journal, [data-home-card="journal"], [data-set-card="journal"], #nav [data-page="journal"] { --frame: var(--frame-journal); }
+#page-spending, [data-home-card="spending"], [data-set-card="spending"], #nav [data-page="spending"] { --frame: var(--frame-spending); }
 [hidden] { display: none !important; }
 /* Nothing has a border: fills and side walls separate things. The arrow, reminder checks and
    strategy circles are shapes drawn with borders. Focus outlines are for keyboard use. */
@@ -247,6 +247,11 @@ button.nav-reorderable.dragging .nav-drag { cursor: grabbing; color: var(--accen
 [data-off~="calendar"] [data-home-card="calendar"], [data-off~="journal"] [data-home-card="journal"], [data-off~="spending"] [data-home-card="spending"],
 [data-off~="spending"] .leg-money, [data-off~="journal"] .leg-journal,
 [data-off~="calendar"] [data-mod="calendar"], [data-off~="journal"] [data-mod="journal"], [data-off~="spending"] [data-mod="spending"] { display: none; }
+
+/* Settings keeps the card of a module that is off, and says so */
+.set-off { display: none; }
+[data-off~="calendar"] [data-set-card="calendar"] .set-off, [data-off~="journal"] [data-set-card="journal"] .set-off, [data-off~="spending"] [data-set-card="spending"] .set-off { display: inline-block; }
+.set-sub { margin: 18px 0 8px; font-size: 1rem; }
 
 /* ---------- Main ---------- */
 main { flex: 1; padding: 8px 40px; max-width: 920px; min-width: 0; }

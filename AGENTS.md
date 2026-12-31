@@ -90,6 +90,7 @@ Update all three, or `npm test` fails: the reference in `index.html`, `FILES` in
 
 - Each script is a self-contained function. No inline scripts or inline event handlers: the CSP blocks them.
 - `window.LiferigData` is the pure data contract; `window.Liferig` is the shared API.
+- Settings has one card per module, marked `data-set-card="<page>"`. `core.js` keeps them in side menu order; cards of modules that are off stay visible.
 - Share data between modules through `Liferig` getters and events. Do not reach into another module's private state or duplicate its math.
 - Events: `liferig:currencychange`, `pagechange`, `tabchange`, `datachange`, `orderchange`, and `resume` (all with the `liferig:` prefix).
 - Escape all user text with `Liferig.esc` or build it through DOM APIs. Journal HTML must go through `sanitizeJournalHtml` before storing or rendering. Insert pasted content as plain text, except LifeRig's own clipboard format (`application/x-liferig`, or the older `application/x-lifeos`).
@@ -161,7 +162,7 @@ When describing hosting, be accurate: Cloudflare, like any web host, processes s
 - To release, open a pull request from `test` to `main`, complete the template, and merge it with a merge commit (not squash) once CI passes and the change has been tried out. Only release when the maintainer asks.
 - Neither branch is protected, so nothing enforces this. Check which branch you are on before committing, and never force-push either one.
 - For large or risky work, use a short-lived branch and merge it into `test`. Do not stack pull requests on each other.
-- When Cloudflare preview builds are on, `test` has its own address and its own empty browser storage. It never shares data with the live app. Use Settings > Backup & restore > Load data there instead of real data; preview addresses are public. When a feature stores something new, add an example to `public/js/sample-data.js` and run `npm run sample`.
+- When Cloudflare preview builds are on, `test` has its own address and its own empty browser storage. It never shares data with the live app. Use Settings > Backup & restore > Load test data there instead of real data; preview addresses are public. When a feature stores something new, add an example to `public/js/sample-data.js` and run `npm run sample`.
 - Before finishing, run `npm test`. If the UI changed, check the affected screens at desktop and mobile widths.
 - One writer per checkout at a time. Use separate worktrees only for genuinely parallel work.
 - Commit messages are short imperative summaries; explain the "why" in the PR.

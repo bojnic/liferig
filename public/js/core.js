@@ -331,7 +331,7 @@
   // ---------- menu ordering ("Edit order" mode) ----------
   // Reorderable items are the section buttons sitting directly inside #nav,
   // excluding Home (always first) and Settings (pinned in .nav-bottom).
-  // The saved order drives both this menu and the order of the Home cards.
+  // The saved order drives this menu, the Home cards, and the module cards in Settings.
   const NAV_ORDER_KEY = window.LiferigData.STORAGE.nav;
   let editMode = false;
   let editSnapshot = null;
@@ -382,6 +382,15 @@
     });
     buttons.forEach((b) => { if (!used[b.dataset.page]) { seq.push(b); used[b.dataset.page] = true; } });
     seq.forEach((btn) => navEl.insertBefore(btn, anchor));
+    orderSettingsCards();
+  }
+  // Settings has a card for each module, in the same order as the menu
+  function orderSettingsCards() {
+    const end = $("backup-section");
+    getReorderableButtons().forEach((b) => {
+      const card = end.parentElement.querySelector('[data-set-card="' + b.dataset.page + '"]');
+      if (card) end.parentElement.insertBefore(card, end);
+    });
   }
 
   // Modules that are switched off: hidden everywhere, data untouched
@@ -431,6 +440,7 @@
     const off = offNow();
     Liferig.store(NAV_ORDER_KEY, { order: order, off: off });
     applyOff(off);
+    orderSettingsCards();
     setEditMode(false);
     closeMenu();
     if (off.indexOf(currentPage) >= 0) showPage("home", true); else if (currentPage !== "home") showPage(currentPage, true);
