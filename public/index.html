@@ -339,12 +339,15 @@
           <h2 class="jr-read-title" id="jr-read-title"></h2>
           <div class="jr-editor-meta" id="jr-read-meta"></div>
           <p class="jr-sub" id="jr-read-sub" hidden></p>
+          <div class="callout info jr-formatted" id="jr-formatted" hidden><span>Markdown turned into formatting.</span> <button type="button" class="btn secondary small" id="jr-format-undo">Undo</button></div>
           <div class="jr-text" id="jr-read-body"></div>
           <div class="jr-editor-foot">
             <span class="jr-word-count" id="jr-read-words"></span>
             <div class="actions wrap">
               <button type="button" class="btn secondary small" id="jr-pin-all" aria-pressed="false" hidden>Pin to top</button>
               <button type="button" class="btn secondary small" id="jr-pin-cat" aria-pressed="false" hidden></button>
+              <button type="button" class="btn secondary small" id="jr-format" hidden>Format Markdown</button>
+              <button type="button" class="btn secondary small" id="jr-export">Export</button>
               <button type="button" class="btn secondary small" id="jr-archive">Archive</button>
               <button type="button" class="btn secondary small" id="jr-delete">Delete</button>
               <button type="button" class="btn small danger" id="jr-delete-confirm" hidden>Delete it?</button>
@@ -1194,6 +1197,7 @@
 <script src="js/debt-math.js"></script>
 <script src="js/debts.js"></script>
 <script src="js/ledger.js"></script>
+<script src="js/markdown.js"></script>
 <script src="js/daybook.js"></script>
 <script src="js/calendar.js"></script>
 <script src="js/home.js"></script>

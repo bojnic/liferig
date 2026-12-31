@@ -1027,13 +1027,25 @@ main:has(#jr-editor-view:not([hidden])):has(#page-journal:not([hidden])) { paddi
 .jr-text { font-size: 1.02rem; line-height: 1.7; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
 .jr-body { flex: 1; min-height: 200px; margin-top: 12px; outline: none; }
 .jr-body:empty::before { content: attr(data-placeholder); color: var(--text-muted); pointer-events: none; }
-.jr-text h2, .jr-text h3 { display: block; text-transform: none; letter-spacing: 0; }
+.jr-text h2, .jr-text h3, .jr-text h4 { display: block; text-transform: none; letter-spacing: 0; }
 .jr-text h2 { font-size: 1.3rem; font-weight: 700; margin: 12px 0 4px; }
 .jr-text h3 { font-size: 1.12rem; font-weight: 700; margin: 10px 0 4px; }
+.jr-text h4 { font-size: 1.02rem; font-weight: 700; margin: 8px 0 4px; }
 .jr-text p { margin: 0 0 8px; }
+.jr-text p:empty { display: none; } /* left around a list by the browser */
 .jr-text ul, .jr-text ol { margin: 4px 0 8px 22px; }
 .jr-text li { margin-bottom: 2px; }
+/* !important: a quote started while writing has the browser's own inline spacing until it is saved */
+.jr-text blockquote { margin: 8px 0 !important; padding: 2px 0 2px 14px !important; border: none !important; border-left: 3px solid var(--control) !important; }
+.jr-text blockquote > :last-child, .jr-text li > p:last-child { margin-bottom: 0; }
+.jr-text pre, .jr-text code { font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace; font-size: .9em; background: var(--accent-soft); }
+.jr-text code { padding: .1em .35em; border-radius: 5px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.jr-text pre { margin: 8px 0; padding: 10px 12px; border-radius: 8px; line-height: 1.55; white-space: pre-wrap; }
+.jr-text s { text-decoration: line-through; }
+.jr-text hr { height: 0; margin: 16px 0; border: none; border-top: 2px solid var(--border); }
 .jr-text > :first-child { margin-top: 0; }
+.jr-formatted { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 14px 0 0; }
+.jr-formatted[hidden] { display: none; }
 .jr-editor-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
 .jr-word-count { font-size: .82rem; color: var(--text-muted); }
 
@@ -1282,7 +1294,7 @@ main:has(#jr-editor-view:not([hidden])):has(#page-journal:not([hidden])) { paddi
    through the font instead of font-weight, which the editor would read as bold. */
 .bold-text .jr-text { font-weight: 400; }
 .bold-notes .jr-text { font-variation-settings: "wght" 620; }
-.bold-notes .jr-text :is(strong, b, h2, h3) { font-variation-settings: "wght" 800; }
+.bold-notes .jr-text :is(strong, b, h2, h3, h4) { font-variation-settings: "wght" 800; }
 
 /* ---------- The rig ----------
    A card is a solid plate and everything is mounted on it, like keys on a keyboard.

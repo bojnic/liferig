@@ -17,7 +17,7 @@
     LEGACY_STORAGE, isLegacyBackup, validateBackup
   } = window.LiferigData;
   const META_KEY = STORAGE.backupMeta;
-  const { toast } = window.Liferig;
+  const { toast, downloadFile } = window.Liferig;
   const $ = (id) => document.getElementById(id);
   let pendingBackup = null, pendingDone = ""; // pendingDone = what to say once it's in
   let resetArmed = false;
@@ -38,18 +38,6 @@
   function csvCell(v) {
     const s = String(v == null ? "" : v);
     return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
-  }
-  function downloadFile(filename, text, mime) {
-    const blob = new Blob([text], { type: mime });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = filename;
-    a.rel = "noopener";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) {} }, 1500);
   }
 
   // ---------- backup meta (last export time, device-local) ----------

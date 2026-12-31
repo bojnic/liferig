@@ -1,7 +1,9 @@
 /* ============================================================
    Journal
-   - Entries with an optional title and a rich-text body
-     (headings, bold/italic/underline, bullet/numbered lists)
+   - Entries with an optional title and a rich-text body: headings,
+     bold/italic/underline/strikethrough, lists, quotes, code, dividers
+   - Markdown (see markdown.js) can be pasted, typed at the start of a
+     line, converted in an old entry, and exported. Entries stay HTML
    - List views: one scrollable list, or grouped by week,
      month or year (weeks start on the day set in Settings).
      Groups fold; only the current one starts open
@@ -13,6 +15,7 @@
   "use strict";
   const KEY = window.LiferigData.STORAGE.journal;
   const { esc, uid, toast } = window.Liferig;
+  const markdown = window.LiferigMarkdown;
   const VIEWS = ["all", "weeks", "months", "years"];
   const state = { entries: [], view: "weeks", kind: "journal", cats: [], useCats: true };
   let catFilter = "all", reading = null; // reading = id open in the reading view
@@ -72,12 +75,33 @@
   const isEdited = (e) => e.updatedAt && e.createdAt && (e.updatedAt - e.createdAt > 60000);
   const pluralEntries = (n) => n + (n === 1 ? " entry" : " entries");
 
+  const BLOCKS = /^(P|DIV|H[1-6]|UL|OL|LI|BLOCKQUOTE|PRE|HR)$/;
+
   // ---------- sanitizer: allow only formatting tags, strip all attributes ----------
-  const ALLOWED_TAGS = { P: 1, BR: 1, DIV: 1, H2: 1, H3: 1, H4: 1, STRONG: 1, B: 1, EM: 1, I: 1, U: 1, UL: 1, OL: 1, LI: 1 };
+  const ALLOWED_TAGS = { P: 1, BR: 1, DIV: 1, H2: 1, H3: 1, H4: 1, STRONG: 1, B: 1, EM: 1, I: 1, U: 1, UL: 1, OL: 1, LI: 1, BLOCKQUOTE: 1, PRE: 1, CODE: 1, S: 1, HR: 1 };
+  const SAME_TAGS = { H1: "h2", H5: "h4", H6: "h4", DEL: "s", STRIKE: "s" };
   const DROP_TAGS = {
-    SCRIPT: 1, STYLE: 1, IFRAME: 1, OBJECT: 1, EMBED: 1, LINK: 1, META: 1, SVG: 1, MATH: 1, TEMPLATE: 1, NOSCRIPT: 1,
+    SCRIPT: 1, STYLE: 1, TITLE: 1, IFRAME: 1, OBJECT: 1, EMBED: 1, LINK: 1, META: 1, SVG: 1, MATH: 1, TEMPLATE: 1, NOSCRIPT: 1,
     FORM: 1, INPUT: 1, BUTTON: 1, TEXTAREA: 1, SELECT: 1, IMG: 1, VIDEO: 1, AUDIO: 1, SOURCE: 1, CANVAS: 1
   };
+  // The lines of a code block, whatever a page or the editor built them from
+  function codeText(node) {
+    let s = "";
+    (function read(n) {
+      n.childNodes.forEach((c) => {
+        if (c.nodeType === 3) s += c.nodeValue;
+        else if (c.nodeType !== 1 || DROP_TAGS[c.tagName.toUpperCase()]) return;
+        else if (c.tagName === "BR") s += "\n";
+        else {
+          const line = /^(P|DIV|LI|TR|PRE)$/.test(c.tagName);
+          if (line && s && !s.endsWith("\n")) s += "\n";
+          read(c);
+          if (line && !s.endsWith("\n")) s += "\n";
+        }
+      });
+    })(node);
+    return s.replace(/\r\n?/g, "\n").replace(/\n+$/, "");
+  }
   function sanitizeJournalHtml(html) {
     const tpl = document.createElement("template");
     tpl.innerHTML = String(html || "");
@@ -88,9 +112,14 @@
         if (node.nodeType !== 1) return;
         const tag = node.tagName.toUpperCase();
         if (DROP_TAGS[tag]) return;
-        if (ALLOWED_TAGS[tag]) {
-          const el = document.createElement(tag.toLowerCase());
-          copy(node, el);
+        if (ALLOWED_TAGS[tag] || SAME_TAGS[tag]) {
+          const el = document.createElement(SAME_TAGS[tag] || tag.toLowerCase());
+          if (tag === "PRE") {
+            // Reading HTML skips a new line right after <pre>, so a first empty line is a <br>
+            const text = codeText(node), gap = text[0] === "\n";
+            if (gap) el.appendChild(document.createElement("br"));
+            el.appendChild(document.createTextNode(gap ? text.slice(1) : text));
+          } else if (tag !== "HR" && tag !== "BR") copy(node, el);
           dest.appendChild(el);
         } else {
           copy(node, dest); // unwrap unknown tags, keep their text
@@ -102,8 +131,7 @@
   function plainTextOf(html) {
     // Put a space at block boundaries so snippets don't glue words together
     const spaced = sanitizeJournalHtml(html)
-      .replace(/<\/(p|div|h2|h3|h4|li|ul|ol)>/gi, " ")
-      .replace(/<br\s*\/?>/gi, " ");
+      .replace(/<\/?(p|div|h2|h3|h4|li|ul|ol|blockquote|pre|hr|br)>/gi, " ");
     const tmp = document.createElement("div");
     tmp.innerHTML = spaced;
     return (tmp.textContent || "").replace(/\s+/g, " ").trim();
@@ -394,7 +422,7 @@
     window.Liferig.closeSub(leaveEditor);
     window.Liferig.closeSub(showListView);
     flushEditor();
-    reading = null;
+    reading = null; beforeFormat = null;
     show("listView");
     renderJournalList();
   }
@@ -421,8 +449,44 @@
     $("jr-pin-cat").textContent = (e.pin === "cat" ? "Pinned in " : "Pin in ") + cat;
     $("jr-pin-cat").setAttribute("aria-pressed", String(e.pin === "cat"));
     $("jr-archive").textContent = e.archived ? "Move out of archive" : "Archive";
+    $("jr-format").hidden = !markdown.format(e.body).hits;
+    const undo = beforeFormat && beforeFormat.id === e.id && beforeFormat.after === e.body;
+    if (!undo) beforeFormat = null;
+    $("jr-formatted").hidden = !undo;
     setDeleteArmed(false);
   }
+  // Turns Markdown that was typed or pasted as text into formatting, for this entry only and
+  // only when asked. It can be undone until the entry changes or you leave it.
+  let beforeFormat = null;
+  function formatEntry() {
+    const e = state.entries.find((x) => x.id === reading), body = e && sanitizeJournalHtml(markdown.format(e.body).html);
+    if (!e || body === e.body) return;
+    beforeFormat = { id: e.id, body: e.body, updatedAt: e.updatedAt, after: body };
+    e.body = body; e.updatedAt = Date.now();
+    const ok = save();
+    fillReading(e);
+    $("jr-format-undo").focus();
+    toast(ok ? "Formatted" : "Not saved");
+  }
+  function undoFormat() {
+    const e = state.entries.find((x) => x.id === reading), was = beforeFormat;
+    beforeFormat = null;
+    if (!e || !was || was.id !== e.id || was.after !== e.body) return;
+    e.body = was.body; e.updatedAt = was.updatedAt;
+    save(); fillReading(e);
+    $("jr-format").focus();
+    toast("Back to how it was");
+  }
+  function exportEntry() {
+    const e = state.entries.find((x) => x.id === reading);
+    if (!e) return;
+    const file = markdown.exportFile(e, (state.cats.find((c) => c.id === e.cat) || {}).name);
+    window.Liferig.downloadFile(file.name, file.text, "text/markdown");
+    toast("Exported", true);
+  }
+  $("jr-format").addEventListener("click", formatEntry);
+  $("jr-format-undo").addEventListener("click", undoFormat);
+  $("jr-export").addEventListener("click", exportEntry);
   // Saved entries open to read. Edit switches to writing.
   function openEntry(id) {
     const e = state.entries.find((x) => x.id === id);
@@ -551,11 +615,95 @@
     window.visualViewport.addEventListener("scroll", lift);
   }
   document.addEventListener("selectionchange", () => { if (!els.editorView.hidden) { showActiveFormats(); keepCaretVisible(); } });
+  // The nearest matching element around the cursor, inside the text
+  function caretIn(tags) {
+    const n = window.getSelection().anchorNode, el = n && (n.nodeType === 1 ? n : n.parentElement).closest(tags);
+    return el && el !== els.body && els.body.contains(el) ? el : null;
+  }
+  // Is there nothing but the start of its line in front of this text?
+  function startsLine(node) {
+    for (; node !== els.body; node = node.parentElement) {
+      if (BLOCKS.test(node.nodeName)) return true;
+      const prev = node.previousSibling;
+      if (prev) return prev.nodeName === "BR" || BLOCKS.test(prev.nodeName);
+    }
+    return true;
+  }
+  // Markdown typed at the start of a line. Each takes a few steps in the browser's undo list
+  // (format the line, remove the marks), so undoing takes them all back and the marks return.
+  const SHORTCUTS = { "# ": "h2", "## ": "h3", "- ": "ul", "1. ": "ol", "> ": "quote" };
+  let shortcutSteps = 0, inShortcut = false;
+  function typeShortcut(e) {
+    const more = e.inputType === "historyUndo" ? shortcutSteps - 1 : 0;
+    shortcutSteps = 0;
+    if (more > 0) { inShortcut = true; for (let i = 0; i < more; i++) document.execCommand("undo"); inShortcut = false; return; }
+    if (!/^insert(Composition)?Text$/.test(e.inputType) || !/[ \u00a0]$/.test(e.data || "")) return;
+    const sel = window.getSelection(), node = sel.anchorNode;
+    if (!sel.isCollapsed || !node || node.nodeType !== 3) return;
+    const marks = node.nodeValue.slice(0, sel.anchorOffset).replace(/\u00a0/g, " ");
+    const cmd = Object.prototype.hasOwnProperty.call(SHORTCUTS, marks) && SHORTCUTS[marks];
+    if (!cmd || !startsLine(node) || caretIn("li, pre, code, h2, h3, h4" + (cmd === "quote" ? ", blockquote" : ""))) return;
+    inShortcut = true;
+    let steps = 2;
+    // A quote around a loose line would split in two at the next Enter
+    if (cmd === "quote" && !caretIn("p, div")) { document.execCommand("formatBlock", false, "p"); steps++; }
+    if (cmd === "ul" || cmd === "ol") document.execCommand(cmd === "ul" ? "insertUnorderedList" : "insertOrderedList");
+    else if (cmd === "quote") document.execCommand("indent");
+    else document.execCommand("formatBlock", false, cmd);
+    // The line may have been rebuilt, and the cursor moved
+    const now = window.getSelection(), line = caretIn("li, p, div, h2, h3") || els.body;
+    const text = node.isConnected ? node : document.createTreeWalker(line, 4).nextNode();
+    if (text && text.nodeValue.slice(0, marks.length).replace(/\u00a0/g, " ") === marks) {
+      const r = document.createRange();
+      r.setStart(text, 0); r.setEnd(text, marks.length);
+      now.removeAllRanges(); now.addRange(r);
+      document.execCommand("delete");
+      shortcutSteps = steps;
+    }
+    inShortcut = false;
+  }
+  // Enter on an empty last line leaves a quote or a code block, as it does in a list
+  function leaveBlock(e) {
+    if (e.inputType !== "insertParagraph" || !window.getSelection().isCollapsed) return;
+    const pre = caretIn("pre"), quote = !pre && !caretIn("li") && caretIn("blockquote");
+    if (quote) {
+      const line = caretIn("p, div, h2, h3, h4") || quote;
+      if (!quote.contains(line) || line.textContent.trim()) return;
+      e.preventDefault(); document.execCommand("outdent");
+    } else if (pre) {
+      const sel = window.getSelection(), rest = document.createRange(), text = codeEndsEmpty(pre);
+      rest.selectNodeContents(pre); rest.setStart(sel.anchorNode, sel.anchorOffset);
+      if (!text || rest.toString().trim()) return;
+      e.preventDefault(); document.execCommand("delete"); lineAfter(pre);
+    } else return;
+    onEditorInput();
+  }
+  function pick(el, end) {
+    const r = document.createRange(), sel = window.getSelection();
+    r.selectNodeContents(el);
+    if (end) r.collapse(false);
+    sel.removeAllRanges(); sel.addRange(r);
+  }
+  // Browsers keep new text inside a code block. Only an empty line put in at its very end gets out.
+  function lineAfter(pre) { pick(pre, true); document.execCommand("insertHTML", false, "<p><br></p>"); }
+  // Every editing command leaves the text inside the block, so this one can't be undone
+  function codeToText(pre) {
+    const p = document.createElement("p");
+    p.textContent = codeText(pre); // .jr-text shows its new lines as they are
+    if (!p.textContent) p.appendChild(document.createElement("br"));
+    pre.replaceWith(p);
+    pick(p, true);
+  }
+  function codeEndsEmpty(pre) {
+    const last = pre.lastChild;
+    return !!last && ((last.nodeName === "BR" && (!last.previousSibling || last.previousSibling.nodeName === "BR" || /\n$/.test(last.previousSibling.nodeValue || ""))) || /\n\n?$/.test(last.nodeValue || ""));
+  }
   function applyFormat(cmd) {
     els.body.focus();
     if (cmd === "h2") document.execCommand("formatBlock", false, currentBlock() === "h2" ? "p" : "h2");
     else if (cmd === "h3") document.execCommand("formatBlock", false, currentBlock() === "h3" ? "p" : "h3");
-    else if (cmd === "p") document.execCommand("formatBlock", false, "p");
+    else if (cmd === "p" && caretIn("pre")) codeToText(caretIn("pre"));
+    else if (cmd === "p") { if (caretIn("blockquote")) document.execCommand("outdent"); document.execCommand("formatBlock", false, "p"); }
     else if (cmd === "bold") document.execCommand("bold", false, null);
     else if (cmd === "italic") document.execCommand("italic", false, null);
     else if (cmd === "underline") document.execCommand("underline", false, null);
@@ -588,55 +736,248 @@
   els.sub.addEventListener("input", () => { fitSub(); onEditorInput(); });
   els.sub.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); els.body.focus(); } });
   window.addEventListener("resize", () => { if (!els.editorView.hidden && writingNote()) fitSub(); });
-  els.body.addEventListener("input", () => { onEditorInput(); keepCaretVisible(); });
-  els.body.addEventListener("paste", (e) => {
-    // Paste as plain text so entries stay clean and predictable
-    e.preventDefault();
+  els.body.addEventListener("beforeinput", leaveBlock);
+  els.body.addEventListener("input", (e) => { if (inShortcut) return; typeShortcut(e); onEditorInput(); keepCaretVisible(); });
+  // ---------- paste ----------
+  // Other apps' HTML, reduced to the tags we keep. It reads styles, because that is where
+  // Google Docs and Word put bold and lists, but writes none. The result still goes through
+  // the sanitizer. Returns { html, blocks, marks }: blocks and marks say whether there was
+  // real structure in it, or only styling.
+  const WEB_BLOCK = /^(P|DIV|H[1-6]|SECTION|ARTICLE|HEADER|FOOTER|MAIN|ASIDE|NAV|ADDRESS|FIGURE|FIGCAPTION|DETAILS|SUMMARY|DL|DT|DD|TR|TD|TH|CAPTION|FIELDSET|CENTER|LI|UL|OL|BLOCKQUOTE|PRE|HR|TABLE)$/;
+  const styleOf = (el) => el.getAttribute("style") || "";
+  function wordLists(root) {
+    let box = null, open = [];
+    root.querySelectorAll("p").forEach((p) => {
+      const at = /mso-list:\s*(l\d+)\s+level(\d+)/i.exec(styleOf(p));
+      if (!at) return;
+      const mark = Array.from(p.querySelectorAll("span")).find((s) => /mso-list:\s*ignore/i.test(styleOf(s)));
+      const text = mark ? mark.textContent.trim() : "", tag = /^\(?[a-z0-9]{1,6}[.)]/i.test(text) ? "ol" : "ul", level = Number(at[2]);
+      if (mark) mark.remove();
+      if (!box || p.previousElementSibling !== box) { box = document.createElement("div"); p.before(box); open = []; }
+      while (open.length && (open[open.length - 1].level > level || (open[open.length - 1].level === level && (open[open.length - 1].tag !== tag || open[open.length - 1].id !== at[1])))) open.pop();
+      let top = open[open.length - 1];
+      if (!top || top.level < level) {
+        const list = document.createElement(tag);
+        if (tag === "ol" && Number.parseInt(text, 10) > 1) list.setAttribute("start", Number.parseInt(text, 10));
+        (top ? top.list.lastElementChild : box).appendChild(list);
+        top = { level: level, tag: tag, id: at[1], list: list };
+        open.push(top);
+      }
+      const li = document.createElement("li");
+      li.append(...p.childNodes);
+      top.list.appendChild(li);
+      p.remove();
+    });
+  }
+  // Entries can't store a list that starts at 3. When one carries on after other text, keep
+  // its numbers as text. When it comes first, it is just part of a list, and starts again.
+  function lateLists(root) {
+    root.querySelectorAll("ol[start]").forEach((ol) => {
+      let n = Number.parseInt(ol.getAttribute("start"), 10), later = false;
+      for (let x = ol; x && x !== root; x = x.parentNode) for (let p = x.previousSibling; p; p = p.previousSibling) if (p.nodeType !== 8 && !(p.nodeType === 1 && DROP_TAGS[p.tagName]) && p.textContent.trim()) later = true;
+      if (!(n > 1) || !later || ol.parentNode.nodeName === "LI") return;
+      const box = document.createElement("div");
+      Array.from(ol.children).forEach((li) => {
+        const line = document.createElement("div");
+        line.append(...li.childNodes);
+        const first = document.createTreeWalker(line, 4);
+        let t = first.nextNode();
+        while (t && !t.nodeValue.trim()) t = first.nextNode();
+        if (t) t.nodeValue = n + ". " + t.nodeValue.trimStart(); else line.prepend(n + ". ");
+        n++;
+        box.appendChild(line);
+      });
+      ol.replaceWith(box);
+    });
+  }
+  function pastedHtml(html) {
+    const tpl = document.createElement("template");
+    tpl.innerHTML = String(html || "");
+    wordLists(tpl.content); lateLists(tpl.content);
+    let extra = false; // a link or a table, which end up as text
+    const isBlock = (n) => !!n && n.nodeType === 1 && WEB_BLOCK.test(n.tagName);
+    const marked = (text, on) => (on.b && !on.head ? "<strong>" : "") + (on.i ? "<em>" : "") + (on.u && !on.link ? "<u>" : "") + (on.s ? "<s>" : "") + text +
+      (on.s ? "</s>" : "") + (on.u && !on.link ? "</u>" : "") + (on.i ? "</em>" : "") + (on.b && !on.head ? "</strong>" : "");
+    const walk = (node, on) => Array.from(node.childNodes).map((n) => one(n, on)).join("");
+    function one(n, on) {
+      if (n.nodeType === 3) {
+        const t = n.nodeValue;
+        // Spaces between tags are how the page was typed, not part of the text
+        if (!/[^ \t\r\n\f]/.test(t) && (isBlock(n.previousSibling) || isBlock(n.nextSibling) || /^(UL|OL)$/.test(n.parentNode.nodeName))) return " ";
+        if (on.keep) return t.split(/\r?\n/).map((x) => (x ? marked(esc(x), on) : "")).join("<br>");
+        return marked(esc(t.replace(/[ \t\r\n\f]+/g, " ")), on);
+      }
+      const tag = n.nodeType === 1 ? n.tagName.toUpperCase() : "";
+      if (!tag || DROP_TAGS[tag] || n.hidden || /mso-list:\s*ignore|mso-hide:\s*all|(^|[;\s])display:\s*none/i.test(styleOf(n))) return "";
+      if (tag === "BR") return n.className === "Apple-interchange-newline" ? "" : "<br>";
+      if (tag === "HR") return on.flat ? " " : "<hr>";
+      const now = Object.assign({}, on), css = n.style, weight = css.fontWeight, line = css.textDecorationLine || css.textDecoration || "", space = css.whiteSpace + " " + (css.whiteSpaceCollapse || "");
+      // A style beats the tag: Google Docs wraps everything in <b style="font-weight:normal">
+      now.b = weight && !/inherit|initial|unset/.test(weight) ? /^bold/.test(weight) || Number(weight) >= 600 : on.b || tag === "B" || tag === "STRONG";
+      now.i = /italic|oblique|normal/.test(css.fontStyle) ? css.fontStyle !== "normal" : on.i || tag === "I" || tag === "EM";
+      now.u = /underline/.test(line) || (!line && (tag === "U" || tag === "INS")) || on.u;
+      now.s = /line-through/.test(line) || (!line && /^(S|DEL|STRIKE)$/.test(tag)) || on.s;
+      now.keep = /pre|break-spaces/.test(space) ? true : /normal|nowrap|collapse/.test(space) ? false : on.keep;
+      if (/^H[1-6]$/.test(tag)) now.head = true;
+      if (tag === "PRE" || tag === "CODE" || tag === "KBD" || tag === "SAMP" || tag === "TT") {
+        // Some pages put a title and a Copy button inside the block
+        const code = tag === "PRE" && n.querySelector("code"), text = codeText(code || n);
+        if (on.flat || (tag !== "PRE" && (!/\n/.test(text) || !now.keep))) { const t = text.replace(/\s+/g, " "); return t.trim() ? "<code>" + esc(t) + "</code>" : t; }
+        return text ? "<pre>" + (text[0] === "\n" ? "<br>" + esc(text.slice(1)) : esc(text)) + "</pre>" : "";
+      }
+      if (tag === "A") {
+        const text = n.textContent.trim(), to = markdown.showAddress(n.getAttribute("href"));
+        if (!text || /^[#\u00b6\u00a7]$/.test(text)) return ""; // the little link beside a heading
+        now.link = true;
+        if (to) extra = true;
+        return walk(n, now) + (to && !markdown.sameAddress(text, to) ? " (" + esc(to) + ")" : "");
+      }
+      if (tag === "TABLE" && !on.flat) {
+        const rows = Array.from(n.rows), wide = Math.max(0, ...rows.map((r) => r.cells.length));
+        // Pages and emails also use tables only to place things
+        if (wide > 1 && !n.querySelector("table, h1, h2, h3, ul, ol, pre")) {
+          extra = true;
+          now.flat = true; now.keep = false;
+          return "<p>" + rows.map((r) => Array.from(r.cells).map((c) => walk(c, now).replace(/<br>/g, " ").trim()).join(" | ")).filter((r) => /[^ |]/.test(r)).join("<br>") + "</p>";
+        }
+      }
+      const inner = walk(n, now);
+      if (!WEB_BLOCK.test(tag)) return inner;
+      if (on.flat) return " " + inner + " ";
+      if (/^H[1-6]$/.test(tag)) return "<h" + Math.min(4, Math.max(2, tag[1])) + ">" + inner + "</h" + Math.min(4, Math.max(2, tag[1])) + ">";
+      if (/\bMsoTitle\b/.test(n.className)) return "<h2>" + inner.replace(/<\/?strong>/g, "") + "</h2>";
+      if (/^(UL|OL|LI)$/.test(tag)) return "<" + tag.toLowerCase() + ">" + inner + "</" + tag.toLowerCase() + ">";
+      // Browsers and mail apps also use a borderless quote just to indent
+      if (tag === "BLOCKQUOTE" && !/border(-style)?:\s*(none|0)/i.test(styleOf(n))) return "<blockquote>" + inner + "</blockquote>";
+      return tag === "P" ? "<p>" + inner + "</p>" : "<div>" + inner + "</div>";
+    }
+    const out = markdown.tidy(walk(tpl.content, {}), { paste: true });
+    return { html: out, blocks: /<(h[2-4]|ul|ol|blockquote|pre|hr)>/.test(out), marks: extra || /<(strong|em|u|s|code)>/.test(out) };
+  }
+  // Code editors copy text with colors, which says nothing about its structure
+  function fromCodeEditor(html, isMarkdown) {
+    const tpl = document.createElement("template");
+    tpl.innerHTML = html;
+    const top = Array.from(tpl.content.children).filter((x) => !DROP_TAGS[x.tagName]), el = top[0];
+    if (top.length !== 1 || el.querySelector("pre, code, ul, ol, table, h1, h2, h3, h4, blockquote")) return false;
+    if (el.tagName === "PRE") return isMarkdown && !el.className && !!styleOf(el);
+    return /font-family:[^;]*(mono|consolas|courier|menlo)/i.test(styleOf(el)) && /white-space(-collapse)?:\s*pre/i.test(styleOf(el));
+  }
+  // What to put in for a paste: { html } or { text }
+  function readPaste(cb) {
+    const get = (type) => { try { return cb.getData(type) || ""; } catch (e) { return ""; } };
+    const text = get("text/plain"), html = get("text/html");
+    if (caretIn("pre, code")) return { text: text || pastedHtml(html).html.replace(/<br>/g, "\n").replace(/<[^>]+>/g, "") };
     // Copied from inside this app: keep the formatting. The second type is the
     // old clipboard marker, still read so a copy made before the rename pastes.
-    const cb = e.clipboardData;
-    const own = cb && (cb.getData("application/x-liferig") || cb.getData("application/x-lifeos"));
-    if (own) { document.execCommand("insertHTML", false, sanitizeJournalHtml(own)); onEditorInput(); return; }
-    const text = (e.clipboardData || window.clipboardData).getData("text/plain") || "";
-    if (text) { document.execCommand("insertText", false, text); onEditorInput(); }
+    const own = get("application/x-liferig") || get("application/x-lifeos");
+    if (own) return { html: own };
+    let mode = "";
+    try { mode = JSON.parse(get("vscode-editor-data") || "{}").mode || ""; } catch (e) {}
+    if (mode && mode !== "markdown" && mode !== "plaintext") return { text: text }; // a # in code is not a heading
+    const md = markdown.parse(text), web = html && !(text && fromCodeEditor(html, md.hits > 0)) ? pastedHtml(html) : null;
+    if (web && web.blocks) return { html: web.html };
+    // Bold words around typed "- " lines: keep the one and convert the other
+    if (web && web.marks) return { html: markdown.format(web.html).html };
+    if (md.hits) return { html: md.html.replace(/^<p>((?:(?!<\/?p>)[\s\S])*)<\/p>$/, "$1") };
+    return text ? { text: text } : { html: web ? web.html : "" };
+  }
+  els.body.addEventListener("paste", (e) => {
+    if (!e.clipboardData) return;
+    e.preventDefault();
+    const got = readPaste(e.clipboardData);
+    let html = got.html ? sanitizeJournalHtml(got.html) : "";
+    if (html) {
+      // A word copied with the space beside it keeps the space
+      const text = e.clipboardData.getData("text/plain") || "";
+      if (!/<(p|div|h[2-4]|ul|ol|blockquote|pre|hr)>/.test(html)) html = (/^[ \t]/.test(text) && !/^\s/.test(html) ? " " : "") + html + (/[ \t]$/.test(text) && !/\s$/.test(html) ? " " : "");
+      // Leave a line to write on after a block that would otherwise end the text
+      const rest = document.createRange();
+      rest.selectNodeContents(els.body);
+      const at = window.getSelection().getRangeAt(0);
+      rest.setStart(at.endContainer, at.endOffset);
+      if (/(<hr>|<\/pre>|<\/blockquote>)$/.test(html) && !rest.toString().trim()) html += "<p><br></p>";
+      document.execCommand("insertHTML", false, html);
+    } else if (got.text) document.execCommand("insertText", false, got.text.replace(/\r\n?/g, "\n"));
+    else return;
+    onEditorInput();
   });
+
+  // ---------- copy ----------
   // Copy as clean text with real bullets and numbers, plus simple formatting
   // for apps that take it
   function copyParts(range) {
-    const root = document.createElement("div"), box = range.cloneContents();
-    const near = range.commonAncestorContainer, host = (near.nodeType === 1 ? near : near.parentElement).closest("ul,ol,.jr-text");
-    if (host && host.tagName !== "DIV" && box.querySelector("li")) {
-      // Part of a list: put the list back around the items, with the right first number
-      const list = document.createElement(host.tagName), start = range.startContainer;
-      const item = (start.nodeType === 1 && start === host ? host.children[range.startOffset] : (start.nodeType === 1 ? start : start.parentElement).closest("li"));
-      list.appendChild(box);
-      const n = Array.prototype.indexOf.call(host.children, item);
-      if (host.tagName === "OL" && n > 0) list.setAttribute("start", n + 1);
-      root.appendChild(list);
-    } else root.appendChild(box);
-    const lines = [""], BLOCK = /^(P|DIV|H2|H3|H4|UL|OL|LI)$/;
-    const fresh = () => { if (lines[lines.length - 1] !== "") lines.push(""); };
+    const near = range.commonAncestorContainer, same = (s) => s.replace(/\s+/g, " ").trim();
+    let box = document.createElement("div"), el = near.nodeType === 1 ? near : near.parentElement;
+    box.appendChild(range.cloneContents());
+    // A selection that ends at the start of the next line leaves an empty shell of that line
+    for (let last = box; (last = last.lastElementChild) && !last.nextSibling;) {
+      if (last.textContent || last.querySelector("br, hr") || /^(BR|HR)$/.test(last.tagName)) continue;
+      const up = last.parentElement;
+      last.remove();
+      last = up === box ? box : up.parentElement;
+    }
+    // cloneContents leaves out the tags around the selection. Put them back: always for
+    // bold and such, but for a heading, list item or quote only when all of it is selected,
+    // so one word out of a heading is still just a word.
+    const picked = same(range.toString());
+    for (; !el.classList.contains("jr-text"); el = el.parentElement) {
+      const tag = el.tagName, top = Array.from(box.children);
+      let wrap = !BLOCKS.test(tag);
+      if (tag === "UL" || tag === "OL") wrap = top.some((c) => c.tagName === "LI");
+      else if (tag === "P" || tag === "DIV") wrap = el.parentElement.tagName === "BLOCKQUOTE" && picked === same(el.textContent);
+      else if (tag === "LI") {
+        const own = el.cloneNode(true);
+        own.querySelectorAll("ul, ol").forEach((l) => l.remove());
+        wrap = !!picked && ((el === near && !!box.querySelector("li")) || picked === same(own.textContent) || picked === same(el.textContent));
+      } else if (BLOCKS.test(tag)) wrap = (!!picked && picked === same(el.textContent)) || (tag === "BLOCKQUOTE" && top.filter((c) => BLOCKS.test(c.tagName)).length > 1) || (tag === "PRE" && /\n/.test(codeText(box)));
+      if (!wrap) continue;
+      const shell = document.createElement(tag), out = document.createElement("div");
+      if (tag === "OL") {
+        // The right first number, for part of a list
+        const s = range.startContainer, from = s === el ? el.children[range.startOffset] : Array.prototype.find.call(el.children, (c) => c.contains(s));
+        const n = Array.prototype.indexOf.call(el.children, from);
+        if (n > 0) shell.setAttribute("start", n + 1);
+      }
+      shell.append(...box.childNodes);
+      out.appendChild(shell);
+      box = out;
+    }
+    const lines = [""];
+    let mark = false; // the line has only its bullet so far
+    const fresh = () => { if (lines[lines.length - 1] !== "" && !mark) lines.push(""); mark = false; };
     (function walk(node, depth) {
       node.childNodes.forEach((c) => {
-        if (c.nodeType === 3) { c.nodeValue.split("\n").forEach((t, i) => { if (i) lines.push(""); lines[lines.length - 1] += t; }); return; }
+        if (c.nodeType === 3) { c.nodeValue.split("\n").forEach((t, i) => { if (i) lines.push(""); lines[lines.length - 1] += t; }); if (c.nodeValue) mark = false; return; }
         if (c.nodeType !== 1) return;
         const tag = c.tagName;
-        if (tag === "BR") { if (c.nextSibling || !c.parentElement || !BLOCK.test(c.parentElement.tagName) || !c.previousSibling) lines.push(""); return; }
+        if (tag === "BR") { if (c.nextSibling || !c.parentElement || !BLOCKS.test(c.parentElement.tagName) || !c.previousSibling) lines.push(""); return; }
+        if (tag === "HR") { fresh(); lines[lines.length - 1] = "\u2014\u2014\u2014"; lines.push(""); return; }
         if (tag === "UL" || tag === "OL") {
           let n = Number(c.getAttribute("start")) || 1;
           Array.prototype.forEach.call(c.children, (li) => {
             fresh();
             lines[lines.length - 1] = "  ".repeat(depth) + (tag === "OL" ? n++ + ". " : "\u2022 ");
+            mark = true;
             walk(li, depth + 1);
+            mark = false;
           });
           fresh();
-        } else if (BLOCK.test(tag)) { fresh(); walk(c, depth); fresh(); } else walk(c, depth);
+        } else if (BLOCKS.test(tag)) { fresh(); walk(c, depth); fresh(); } else walk(c, depth);
       });
-    })(root, 0);
-    const start = root.querySelector("ol[start]"), first = start && start.getAttribute("start");
-    let html = sanitizeJournalHtml(root.innerHTML);
-    if (first) html = html.replace("<ol>", '<ol start="' + first + '">');
-    return { text: lines.join("\n").replace(/\n+$/, "").replace(/\u00a0/g, " "), html: html };
+    })(box, 0);
+    const start = box.querySelector("ol[start]"), first = start && start.getAttribute("start");
+    const html = sanitizeJournalHtml(box.innerHTML), web = document.createElement("div");
+    // Other apps, and phones that drop our own type, read new lines and double spaces as one space
+    web.innerHTML = html;
+    const words = document.createTreeWalker(web, 4), found = [];
+    while (words.nextNode()) if (!words.currentNode.parentElement.closest("pre")) found.push(words.currentNode);
+    found.forEach((t) => {
+      const parts = t.nodeValue.replace(/ {2}/g, " \u00a0").split("\n");
+      if (parts.length > 1 || parts[0] !== t.nodeValue) t.replaceWith(...parts.flatMap((p, i) => (i ? [document.createElement("br"), p] : [p])));
+    });
+    const numbered = (h) => (first ? h.replace("<ol>", '<ol start="' + first + '">') : h);
+    return { text: lines.join("\n").replace(/\n+$/, "").replace(/\u00a0/g, " "), html: numbered(html), webHtml: numbered(web.innerHTML) };
   }
   ["copy", "cut"].forEach((kind) => $("page-journal").addEventListener(kind, (e) => {
     const sel = window.getSelection();
@@ -645,7 +986,7 @@
     if (!inside || (kind === "cut" && inside !== els.body)) return;
     const part = copyParts(sel.getRangeAt(0));
     e.clipboardData.setData("text/plain", part.text);
-    e.clipboardData.setData("text/html", part.html);
+    e.clipboardData.setData("text/html", part.webHtml);
     try { e.clipboardData.setData("application/x-liferig", part.html); } catch (err) {}
     e.preventDefault();
     if (kind === "cut") { document.execCommand("delete"); onEditorInput(); }
