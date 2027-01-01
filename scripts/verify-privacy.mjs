@@ -53,6 +53,7 @@ const EXPECTED_PUBLIC = [
   "js/export-import.js",
   "js/home.js",
   "js/ledger.js",
+  "js/markdown.js",
   "js/sample-data.js",
   "js/sw-register.js",
   "liferig-data.js",

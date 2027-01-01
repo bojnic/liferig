@@ -168,6 +168,9 @@
     note(-3, "Things the goose has stolen", "<ul><li>Half a bagel</li><li>One glove</li><li>My confidence</li></ul>", "cat_goose", { pin: "cat", sub: "An ongoing investigation" });
     note(-7, "Business ideas", "<ol><li>Hats for cats</li><li>Cats for hats</li><li>Lemonade (urgent)</li></ol>", "cat_ideas", { sub: "Investors welcome. Geese are not." });
     note(-15, "Lasagna, allegedly", "<h2>Ingredients</h2><p>Cheese. More cheese. The emergency cheese.</p><h2>Method</h2><p>Stack it. Bake it. Do not open the door to look at it, it can tell.</p>", "", { sub: "Serves four, or one after a long day" });
+    // One of everything the editor can format, and one with Markdown nobody converted yet
+    note(-5, "Goose protocol", "<h2>Goose protocol</h2><p>Read this <strong>before</strong> going outside. The <s>friendly</s> goose is <em>not</em> friendly.</p><h3>Supplies</h3><ul><li>Bread<ul><li>White, for peace</li><li>Rye, for war</li></ul></li><li>A very small cowboy hat</li></ul><h3>Steps</h3><ol><li>Open the door <u>slowly</u></li><li>Say the password, <code>honk_honk</code></li><li>Run</li></ol><h4>If it follows you</h4><blockquote><p>Do not look back. It can tell.</p></blockquote><pre>if goose is near:\n    drop bread\n    leave</pre><hr><p>Last incident: today.</p>", "cat_goose", { sub: "What to do, in order" });
+    note(-9, "Pasted from somewhere", "<div># Lemon plan</div><div>- Sell **forty** lemons</div><div>- Keep one</div><div><br></div><div>\u2022 Name it</div>", "cat_ideas", { sub: "Format text tidies this one up" });
     note(-30, "Biscuit's list of demands", "<p>Snacks at 5. Snacks at 5:10. A reason.</p>", "cat_biscuit");
     note(-80, "Passwords I will definitely remember", "<p>I did not remember them.</p>", "", { archived: true });
 

@@ -21,6 +21,20 @@
   Liferig.plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
   Liferig.num = (v) => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
 
+  // Hands the user a file to save. It is made on the device and sent nowhere.
+  Liferig.downloadFile = (filename, text, mime) => {
+    const blob = new Blob([text], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.rel = "noopener";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) {} }, 1500);
+  };
+
   // Every save goes through here. If the phone refuses it, the user is told, and
   // the unsaved copy stays in memory so an exported backup still includes it.
   const unsaved = Liferig.unsaved = {};

@@ -39,7 +39,7 @@ public/                  Everything deployed to Cloudflare. Nothing else is uplo
   icon-*.png             App icons
 scripts/verify-privacy.mjs   Executable privacy and assets-only checks
 scripts/make-sample-data.mjs Writes the app's made-up test data to the file below
-tests/                   Data contract, sample data, and service worker tests
+tests/                   Data contract, Markdown, sample data, and service worker tests
   liferig-sample-data.json   Made-up data to load on `test` (Settings > Backup & restore)
 .github/                 CI workflow and pull request template
 wrangler.jsonc           Cloudflare Worker config (assets-only)
@@ -53,7 +53,7 @@ Run from the repository root. If PowerShell blocks `npm`, use `npm.cmd`.
 | --- | --- |
 | Install tooling | `npm ci` |
 | All tests and privacy checks | `npm test` |
-| Data and offline-cache tests only | `node --test tests` |
+| Data, Markdown, and offline-cache tests only | `node --test tests` |
 | Privacy checks only | `node scripts/verify-privacy.mjs` |
 | Refresh the sample data's dates | `npm run sample` |
 | Local preview (Wrangler) | `npm run preview` |
@@ -71,12 +71,13 @@ LifeRig is one page with no build step. `public/index.html` loads `liferig-data.
 3. **`debt-math.js`:** pure simulation helpers on `Liferig.debtMath`. Keep free of DOM code.
 4. **`debts.js`:** debts, strategies, payoff plan, minimum-payment baseline.
 5. **`ledger.js`:** overview, transactions, accounts, bills, budget, CSV import, summary getters.
-6. **`daybook.js`:** journal entries, notes, rich-text editor and sanitizer, categories, reminders UI.
-7. **`calendar.js`:** month, week, and day views, event editor, upcoming list, read-only overlays from Daybook and Ledger.
-8. **`home.js`:** read-only cards driven by the modules' `get*Summary()` getters.
-9. **`sample-data.js`:** the made-up test data, dated from today. Pure; also used by `scripts/make-sample-data.mjs`.
-10. **`export-import.js`:** backup and restore, JSON export/import, loading the test data, transactions CSV export, reset.
-11. **`sw-register.js`:** registers the service worker and asks the browser to keep the app's data.
+6. **`markdown.js`:** Markdown to HTML and back, "Format text", and reading and writing entry files (`.md`, `.txt`), on `LiferigMarkdown`. Pure; keep free of DOM code.
+7. **`daybook.js`:** journal entries, notes, rich-text editor, sanitizer, copy and paste, importing `.md` and `.txt` files, categories, reminders UI.
+8. **`calendar.js`:** month, week, and day views, event editor, upcoming list, read-only overlays from Daybook and Ledger.
+9. **`home.js`:** read-only cards driven by the modules' `get*Summary()` getters.
+10. **`sample-data.js`:** the made-up test data, dated from today. Pure; also used by `scripts/make-sample-data.mjs`.
+11. **`export-import.js`:** backup and restore, JSON export/import, loading the test data, transactions CSV export, reset.
+12. **`sw-register.js`:** registers the service worker and asks the browser to keep the app's data.
 
 ### Adding or renaming a file in `public/`
 
@@ -93,7 +94,9 @@ Update all three, or `npm test` fails: the reference in `index.html`, `FILES` in
 - Settings has one card per module, marked `data-set-card="<page>"`. `core.js` keeps them in side menu order; cards of modules that are off stay visible.
 - Share data between modules through `Liferig` getters and events. Do not reach into another module's private state or duplicate its math.
 - Events: `liferig:currencychange`, `pagechange`, `tabchange`, `datachange`, `orderchange`, and `resume` (all with the `liferig:` prefix).
-- Escape all user text with `Liferig.esc` or build it through DOM APIs. Journal HTML must go through `sanitizeJournalHtml` before storing or rendering. Insert pasted content as plain text, except LifeRig's own clipboard format (`application/x-liferig`, or the older `application/x-lifeos`).
+- Escape all user text with `Liferig.esc` or build it through DOM APIs. Journal HTML must go through `sanitizeJournalHtml` before storing or rendering. Pasted content may keep its formatting: LifeRig's own clipboard format (`application/x-liferig`, or the older `application/x-lifeos`), then HTML with real structure, then Markdown, then plain text. All of it must go through `sanitizeJournalHtml`, which strips every attribute, and pasting inside a code block stays plain text.
+- Entries are stored as HTML. Markdown is only a way in and out, and saved entries are never converted unless the user asks. Imported `.txt` files stay as written. Imports only ever add entries.
+- A tag the sanitizer allows also needs a style in `.jr-text`, support in `markdown.js` both ways, and a round-trip test. Note text keeps a computed font-weight of 400; tags that look bold also need a `.bold-notes` rule.
 - Do not weaken the sanitizer, clipboard safeguards, CSP, or headers to make a feature easier.
 
 ## Data contract
