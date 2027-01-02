@@ -12,7 +12,8 @@ permissions:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # A new push replaces any older run on the same branch or pull request
+  cancel-in-progress: true
 
 jobs:
   test:
