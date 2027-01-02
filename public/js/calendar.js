@@ -228,7 +228,7 @@
             ? '<button type="button" class="btn small danger" data-cal-del="' + esc(e.id) + '">Delete?</button>' +
               '<button type="button" class="btn secondary small" data-cal-nodel="' + esc(e.id) + '">Cancel</button>'
             : '<button type="button" class="btn secondary small" data-cal-edit="' + esc(e.id) + '">Edit</button>' +
-              '<button type="button" class="btn secondary small" data-cal-del="' + esc(e.id) + '">Delete</button>') +
+              '<button type="button" class="btn danger small" data-cal-del="' + esc(e.id) + '">Delete</button>') +
         '</div>'
       : "";
     return '<div class="cal-row">' +
