@@ -451,34 +451,40 @@
     $("jr-pin-cat").textContent = (e.pin === "cat" ? "Pinned in " : "Pin in ") + cat;
     $("jr-pin-cat").setAttribute("aria-pressed", String(e.pin === "cat"));
     $("jr-archive").textContent = e.archived ? "Move out of archive" : "Archive";
-    $("jr-format").hidden = !plainTextOf(e.body);
     const undo = beforeFormat && beforeFormat.id === e.id && beforeFormat.after === e.body;
     if (!undo) beforeFormat = null;
     $("jr-formatted").hidden = !undo;
     setDeleteArmed(false);
   }
-  // Turns typed Markdown and lists into formatting and tidies the spacing, for this entry only
-  // and only when asked. It can be undone until the entry changes or you leave it.
+  // Turns typed Markdown and lists into formatting and tidies the spacing, for this note only
+  // and only when asked. It can be undone until the note changes or you leave it.
   let beforeFormat = null;
   function formatEntry() {
-    const e = state.entries.find((x) => x.id === reading), made = e && markdown.formatText(e.body), body = e && sanitizeJournalHtml(made.html);
+    const raw = sanitizeJournalHtml(els.body.innerHTML);
+    const made = markdown.formatText(raw), body = sanitizeJournalHtml(made.html);
+    if (!made.changed || body === raw) { toast("Nothing to format"); return; }
+    if (editor.dirty) persistEditor();
+    if (!editor.id) persistEditor();
+    const e = state.entries.find((x) => x.id === editor.id);
     if (!e) return;
-    if (!made.changed || body === e.body) { toast("Nothing to format"); return; }
-    beforeFormat = { id: e.id, body: e.body, updatedAt: e.updatedAt, after: body };
-    e.body = body; e.updatedAt = Date.now();
-    const ok = save();
-    fillReading(e);
-    $("jr-format-undo").focus();
-    toast(ok ? "Formatted" : "Not saved");
+    const wasBody = e.body, wasUpdatedAt = e.updatedAt;
+    els.body.innerHTML = body;
+    normalizeBody();
+    editor.dirty = true;
+    persistEditor();
+    updateWordCount();
+    beforeFormat = { id: e.id, body: wasBody, updatedAt: wasUpdatedAt, after: body };
+    els.body.focus();
+    toast("Formatted");
   }
   function undoFormat() {
     const e = state.entries.find((x) => x.id === reading), was = beforeFormat;
     beforeFormat = null;
     if (!e || !was || was.id !== e.id || was.after !== e.body) return;
     e.body = was.body; e.updatedAt = was.updatedAt;
-    save(); fillReading(e);
-    $("jr-format").focus();
-    toast("Back to how it was");
+    const ok = save(); fillReading(e);
+    $("jr-edit").focus();
+    toast(ok ? "Back to how it was" : "Not saved");
   }
   function exportEntry() {
     const e = state.entries.find((x) => x.id === reading);
@@ -602,7 +608,9 @@
     editor.id = e ? e.id : null; editor.createdAt = e ? e.createdAt : Date.now(); editor.dirty = false;
     els.title.value = e ? e.title : "";
     els.sub.value = (e && e.sub) || "";
-    $("jr-sub-row").hidden = (e ? e.kind : state.kind) !== "note";
+    const note = (e ? e.kind : state.kind) === "note";
+    $("jr-sub-row").hidden = !note;
+    $("jr-format").hidden = !note;
     els.body.innerHTML = e ? e.body : "";
     normalizeBody();
     renderCats();

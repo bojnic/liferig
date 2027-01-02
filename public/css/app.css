@@ -959,7 +959,8 @@ main .editor { padding: 16px; border-radius: 10px; text-align: left; white-space
 .jr-item-snippet { font-size: .86rem; color: var(--text-muted); margin-top: 4px; overflow-wrap: anywhere; line-height: 1.5; }
 
 .jr-editor-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
-.jr-save-state { font-size: .82rem; color: var(--text-muted); }
+.jr-editor-acts { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.jr-save-state { font-size: .82rem; color: var(--text-muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .jr-editor { margin-bottom: 12px; }
 .jr-editor-meta { font-size: .82rem; color: var(--text-muted); font-weight: 600; letter-spacing: .02em; }
 .jr-title-input {
