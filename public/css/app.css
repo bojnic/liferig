@@ -213,16 +213,9 @@ nav .icon { width: 20px; text-align: center; flex-shrink: 0; }
 .nav-bottom { margin-top: auto; padding-top: 8px; }
 
 /* Reorder menu (Edit order mode) */
-.nav-edit-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 2px; }
-.nav-edit-btn {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 6px 10px; border-radius: 8px;
-  background: transparent; color: var(--text-muted);
-  font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer;
-}
-@media (hover: hover) and (pointer: fine) { .nav-edit-btn:hover { background: var(--accent-soft); color: var(--text); } }
-.nav-edit-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.nav-edit-btn.active { background: var(--accent-soft); color: var(--accent); }
+.nav-edit-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.nav-edit-btn { display: inline-flex; align-items: center; gap: 6px; }
+.nav-edit-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .nav-edit-icon { flex-shrink: 0; }
 .nav-edit-hint { font-size: .8rem; line-height: 1.45; color: var(--text-muted); margin: 2px 2px 8px; }
 .nav-drag {
@@ -929,7 +922,7 @@ main .editor { padding: 16px; border-radius: 10px; text-align: left; white-space
 .home-card-foot.stack .home-open { margin-left: 0; }
 .home-due { text-align: left; font-size: .9rem; font-weight: 600; }
 .home-jr-note { font-size: .9rem; color: var(--text); margin-top: 0; }
-.home-card-foot .home-open { margin-left: auto; }
+.home-card-foot .home-acts { margin-left: auto; }
 
 /* ---------- Journal ---------- */
 .jr-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
