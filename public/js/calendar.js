@@ -228,7 +228,7 @@
             ? '<button type="button" class="btn small danger" data-cal-del="' + esc(e.id) + '">Delete?</button>' +
               '<button type="button" class="btn secondary small" data-cal-nodel="' + esc(e.id) + '">Cancel</button>'
             : '<button type="button" class="btn secondary small" data-cal-edit="' + esc(e.id) + '">Edit</button>' +
-              '<button type="button" class="btn secondary small" data-cal-del="' + esc(e.id) + '">Delete</button>') +
+              '<button type="button" class="btn danger small" data-cal-del="' + esc(e.id) + '">Delete</button>') +
         '</div>'
       : "";
     return '<div class="cal-row">' +
@@ -271,7 +271,8 @@
   // ---------- main render ----------
   const addDays = (d, n) => { const x = isoToDate(d); x.setDate(x.getDate() + n); return isoOf(x); };
   const weekOf = (d) => { const m = addDays(d, -window.Liferig.daysIntoWeek(isoToDate(d))); return Array.from({ length: 7 }, (_, i) => addDays(m, i)); };
-  const wide = () => $("cal-card").clientWidth >= 460;
+  // Seven columns need roughly 110px each to stay readable; below that, week view is a day list
+  const wide = () => $("cal-card").clientWidth >= 800;
 
   // Everything on the given days: timed events, and the things that last all day
   function dayParts(days) {

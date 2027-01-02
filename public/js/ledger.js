@@ -649,7 +649,7 @@
             ? '<button type="button" class="btn small danger" data-tx-del="' + esc(t.id) + '">Delete?</button>' +
               '<button type="button" class="btn secondary small" data-tx-nodel="' + esc(t.id) + '">Cancel</button>'
             : '<button type="button" class="btn secondary small" data-tx-edit="' + esc(t.id) + '">Edit</button>' +
-              '<button type="button" class="btn secondary small" data-tx-del="' + esc(t.id) + '">Delete</button>') +
+              '<button type="button" class="btn danger small" data-tx-del="' + esc(t.id) + '">Delete</button>') +
         '</div>'
       : "";
     return '<div class="tx-row" data-tx-row="' + esc(t.id) + '">' +
@@ -2165,7 +2165,7 @@
       '<div class="tx-actions">' + (pendingBillDelete === b.id
         ? '<button type="button" class="btn small danger" data-bill-del="' + id + '">Delete?</button><button type="button" class="btn secondary small" data-bill-nodel="1">Cancel</button>'
         : (waiting ? '<button type="button" class="btn small" data-bill-log="' + id + '">Log it</button>' : "") +
-          '<button type="button" class="btn secondary small" data-bill-edit="' + id + '">Edit</button><button type="button" class="btn secondary small" data-bill-del="' + id + '">Delete</button>') +
+          '<button type="button" class="btn secondary small" data-bill-edit="' + id + '">Edit</button><button type="button" class="btn danger small" data-bill-del="' + id + '">Delete</button>') +
       '</div></div>';
   }
   const shortDay = (d) => isoToDate(d).toLocaleDateString(undefined, { month: "short", day: "numeric", year: d.slice(0, 4) === todayIso().slice(0, 4) ? undefined : "numeric" });

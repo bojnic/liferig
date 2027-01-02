@@ -241,7 +241,7 @@
             ? '<button type="button" class="btn small danger" data-del="' + id + '">Delete?</button>' +
               '<button type="button" class="btn secondary small" data-nodel="' + id + '">Cancel</button>'
             : '<button type="button" class="btn secondary small" data-edit="' + id + '" aria-label="Edit ' + esc(d.name) + '">Edit</button>' +
-              '<button type="button" class="btn secondary small" data-del="' + id + '" aria-label="Delete ' + esc(d.name) + '">Delete</button>') +
+              '<button type="button" class="btn danger small" data-del="' + id + '" aria-label="Delete ' + esc(d.name) + '">Delete</button>') +
         "</div></div></div>";
     }).join("");
 

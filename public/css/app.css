@@ -46,7 +46,7 @@
   --frame-journal: #EACB7C;
   --frame-spending: #A3CBAF;
   --frame-plain: #C9C9C9; /* Home and Settings in the menu */
-  --nav-fill: 64%; --nav-hover: 80%; --nav-on: 100%; /* how much module color a menu button shows */
+  --nav-fill: 82%; --nav-hover: 92%; --nav-on: 72%; --nav-shade: #1C1C1C; /* menu key fill, hover, and pressed fill mixed with shade */
 }
 [data-theme="dark"] {
   color-scheme: dark;
@@ -76,7 +76,7 @@
   --frame-journal: #94793A;
   --frame-spending: #4B7F5F;
   --frame-plain: #5E5E5E;
-  --nav-fill: 56%; --nav-hover: 68%; --nav-on: 82%; /* any higher and text on the gold drops under 4.5:1 */
+  --nav-fill: 78%; --nav-hover: 82%; --nav-on: 56%; --nav-shade: #111111; /* hover is the lightest; any higher and text on the gold drops under 4.5:1 */
 }
 /* Each module has its own card color, on its page and on Home */
 #page-calendar, [data-home-card="calendar"], [data-set-card="calendar"], #nav [data-page="calendar"] { --frame: var(--frame-calendar); }
@@ -186,11 +186,11 @@ nav button[data-page] {
   display: flex;
   align-items: center;
   gap: 10px;
-  width: calc(100% - 2px);
+  width: 100%;
   text-align: left;
-  padding: 10px 12px;
-  margin: 0 -12px 10px 14px;
-  border-radius: 10px 0 0 10px;
+  padding: 11px 14px;
+  margin: 0 0 12px;
+  border-radius: 8px;
   color: var(--text);
   font-size: .95rem;
   cursor: pointer;
@@ -198,25 +198,24 @@ nav button[data-page] {
   background-color: color-mix(in srgb, var(--frame) var(--nav-fill), var(--surface));
   --side: color-mix(in srgb, var(--frame) 50%, #000);
 }
-@media (hover: hover) and (pointer: fine) { nav button[data-page]:hover { background: color-mix(in srgb, var(--frame) var(--nav-hover), var(--surface)); } }
-/* The current tab is pulled out further and joins the page */
-nav button[data-page].active { width: calc(100% + 12px); margin-left: 0; background: color-mix(in srgb, var(--frame) var(--nav-on), var(--surface)); font-weight: 700; }
-nav button[data-page]:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
+@media (hover: hover) and (pointer: fine) { nav button[data-page]:hover { background-color: color-mix(in srgb, var(--frame) var(--nav-hover), var(--surface)); } }
+/* The current page is the key held down: same travel and shaded top as a pressed button */
+#nav:not(.edit-mode) button[data-page].active {
+  background-color: color-mix(in srgb, var(--frame) var(--nav-on), var(--nav-shade));
+  background-image: none;
+  font-weight: 700;
+  transform: translateY(3px);
+  box-shadow: inset 0 3px 0 var(--cut), 0 1px 0 var(--shine);
+}
+nav button[data-page]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* Reserve space for future SVG icons: put an <span class="icon"> inside a nav button */
 nav .icon { width: 20px; text-align: center; flex-shrink: 0; }
 .nav-bottom { margin-top: auto; padding-top: 8px; }
 
 /* Reorder menu (Edit order mode) */
-.nav-edit-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 2px; }
-.nav-edit-btn {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 6px 10px; border-radius: 8px;
-  background: transparent; color: var(--text-muted);
-  font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer;
-}
-@media (hover: hover) and (pointer: fine) { .nav-edit-btn:hover { background: var(--accent-soft); color: var(--text); } }
-.nav-edit-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.nav-edit-btn.active { background: var(--accent-soft); color: var(--accent); }
+.nav-edit-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.nav-edit-btn { display: inline-flex; align-items: center; gap: 6px; }
+.nav-edit-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .nav-edit-icon { flex-shrink: 0; }
 .nav-edit-hint { font-size: .8rem; line-height: 1.45; color: var(--text-muted); margin: 2px 2px 8px; }
 .nav-drag {
@@ -923,7 +922,7 @@ main .editor { padding: 16px; border-radius: 10px; text-align: left; white-space
 .home-card-foot.stack .home-open { margin-left: 0; }
 .home-due { text-align: left; font-size: .9rem; font-weight: 600; }
 .home-jr-note { font-size: .9rem; color: var(--text); margin-top: 0; }
-.home-card-foot .home-open { margin-left: auto; }
+.home-card-foot .home-acts { margin-left: auto; }
 
 /* ---------- Journal ---------- */
 .jr-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
@@ -953,7 +952,8 @@ main .editor { padding: 16px; border-radius: 10px; text-align: left; white-space
 .jr-item-snippet { font-size: .86rem; color: var(--text-muted); margin-top: 4px; overflow-wrap: anywhere; line-height: 1.5; }
 
 .jr-editor-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
-.jr-save-state { font-size: .82rem; color: var(--text-muted); }
+.jr-editor-acts { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.jr-save-state { font-size: .82rem; color: var(--text-muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .jr-editor { margin-bottom: 12px; }
 .jr-editor-meta { font-size: .82rem; color: var(--text-muted); font-weight: 600; letter-spacing: .02em; }
 .jr-title-input {
