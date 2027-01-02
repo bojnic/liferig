@@ -271,7 +271,8 @@
   // ---------- main render ----------
   const addDays = (d, n) => { const x = isoToDate(d); x.setDate(x.getDate() + n); return isoOf(x); };
   const weekOf = (d) => { const m = addDays(d, -window.Liferig.daysIntoWeek(isoToDate(d))); return Array.from({ length: 7 }, (_, i) => addDays(m, i)); };
-  const wide = () => $("cal-card").clientWidth >= 460;
+  // Seven columns need roughly 110px each to stay readable; below that, week view is a day list
+  const wide = () => $("cal-card").clientWidth >= 800;
 
   // Everything on the given days: timed events, and the things that last all day
   function dayParts(days) {
