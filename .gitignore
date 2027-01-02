@@ -15,6 +15,9 @@ backups/
 *-backup-*.json
 *-transactions-*.csv
 
+# Local visual demos and mockups — never commit these
+demos/
+
 # OS and editor files
 .DS_Store
 Thumbs.db

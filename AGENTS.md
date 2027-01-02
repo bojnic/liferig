@@ -43,6 +43,7 @@ tests/                   Data contract, Markdown, sample data, and service worke
   liferig-sample-data.json   Made-up data to load on `test` (Settings > Backup & restore)
 .github/                 CI workflow and pull request template
 wrangler.jsonc           Cloudflare Worker config (assets-only)
+demos/                   Local visual mockups and experiments (gitignored; not part of the app)
 ```
 
 ## Commands
@@ -172,6 +173,7 @@ When describing hosting, be accurate: Cloudflare, like any web host, processes s
 - Never commit on a detached head or rewrite shared history without explicit maintainer approval.
 - Update this file only when architecture, commands, storage, deployment, or rules change. Keep task notes in issues and PRs.
 - Personal AI agent configuration stays untracked. Do not commit it.
+- Files in `demos/` are local visual mockups, ignored by git and not part of LifeRig. Ignore them unless the maintainer asks to build a demo of a feature being implemented.
 
 ## Goals
 
